@@ -23,6 +23,7 @@ let usuarios = {};
 let bib = {};
 let seleccion = null;
 let borrador = null;
+let original = null; // la ficha tal como estaba al abrirla
 let verTodasLasCartas = false;
 
 function nuevoPersonaje() {
@@ -251,6 +252,7 @@ function pintarLista() {
 function abrir(id) {
   seleccion = id;
   borrador = id ? structuredClone(personajes[id]) : nuevoPersonaje();
+  original = id ? structuredClone(personajes[id]) : null;
   const base = nuevoPersonaje();
   for (const k of Object.keys(base)) if (borrador[k] === undefined) borrador[k] = base[k];
   if (!Array.isArray(borrador.ascendencias)) borrador.ascendencias = ["", ""];
@@ -350,10 +352,22 @@ async function guardar(evento) {
     armas: borrador.armas.filter((a) => String(a.nombre).trim()),
     actualizado: serverTimestamp()
   };
-  datos.creado = anterior?.creado ?? serverTimestamp();
+  if (!anterior) datos.creado = serverTimestamp();
 
   const lote = writeBatch(db);
-  lote.set(doc(db, "personajes", id), datos);
+  if (anterior) {
+    // Lo que el jugador puede cambiar por su cuenta (recursos, oro, inventario y notas)
+    // solo se sobrescribe si el DJ lo ha tocado en el formulario.
+    delete datos.recursos;
+    delete datos.notas;
+    delete datos.creado;
+    for (const campo of ["oro", "inventario"]) {
+      if (JSON.stringify(datos[campo]) === JSON.stringify(original?.[campo])) delete datos[campo];
+    }
+    lote.update(doc(db, "personajes", id), datos);
+  } else {
+    lote.set(doc(db, "personajes", id), datos);
+  }
   // Asignación al usuario: el personaje activo anterior de ese usuario pasa a archivados.
   if (anterior?.jugadorUid && anterior.jugadorUid !== datos.jugadorUid && usuarios[anterior.jugadorUid]?.personajeActivo === id) {
     lote.update(doc(db, "usuarios", anterior.jugadorUid), { personajeActivo: null, personajeActivoNombre: null });
@@ -367,6 +381,7 @@ async function guardar(evento) {
   try {
     await lote.commit();
     seleccion = id;
+    original = structuredClone(borrador);
     $("ficha-titulo").textContent = `Editar: ${datos.nombre}`;
     aviso.textContent = datos.jugadorUid
       ? `Ficha guardada y asignada a ${usuarios[datos.jugadorUid]?.usuario}.`

@@ -17,8 +17,52 @@
       </div>
       <button id="salir" class="fantasma">Cerrar sesión</button>
     </header>
+
     <p id="mensaje" class="suave panel" style="margin:0">Cargando…</p>
-    <div id="ficha" class="oculto" style="display:flex;flex-direction:column;gap:16px"></div>
+
+    <div id="zona" class="oculto" style="display:flex;flex-direction:column;gap:16px">
+      <section id="f-cabecera" class="panel ficha-cabecera"></section>
+
+      <nav id="j-pestanas" class="pestanas" role="tablist" aria-label="Secciones">
+        <button role="tab" aria-selected="true" data-pestana="ficha">Ficha</button>
+        <button role="tab" aria-selected="false" data-pestana="solicitudes">Solicitudes de cambio</button>
+        <button role="tab" aria-selected="false" data-pestana="historial">Historial</button>
+      </nav>
+
+      <div id="p-ficha" style="display:flex;flex-direction:column;gap:16px">
+        <section id="f-recursos" class="panel" style="display:flex;flex-direction:column;gap:12px"></section>
+        <div class="columnas">
+          <section id="f-cuerpo" class="panel ancha" style="display:flex;flex-direction:column;gap:10px"></section>
+          <div class="estrecha" style="display:flex;flex-direction:column;gap:16px">
+            <section id="f-equipo" class="panel" style="display:flex;flex-direction:column;gap:10px"></section>
+            <section class="panel formulario" aria-labelledby="titulo-cosas">
+              <h2 id="titulo-cosas" style="margin:0;font-size:18px">Mis cosas</h2>
+              <label>Oro<input id="c-oro" autocomplete="off" placeholder="Un puñado"></label>
+              <label>Inventario (un objeto por línea)<textarea id="c-inventario" rows="5"></textarea></label>
+              <label>Notas personales<textarea id="c-notas" rows="5" placeholder="Pistas, nombres, sospechas… Solo las ves tú y tu DJ."></textarea></label>
+              <p id="c-estado" class="suave" role="status" style="margin:0;font-size:13px"></p>
+              <button id="c-guardar" class="principal" type="button">Guardar</button>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <div id="p-solicitudes" class="oculto" style="display:flex;flex-direction:column;gap:12px">
+        <section class="panel" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+          <p class="suave" style="margin:0;font-size:13px">Los cambios grandes (subir de nivel, cartas, rasgos, armas y armadura) los aprueba tu DJ.</p>
+          <button id="s-nueva" class="principal" type="button">Nueva solicitud</button>
+        </section>
+        <p id="s-aviso-pendiente" class="suave oculto" style="margin:0;font-size:13px">Tienes una solicitud pendiente. Puedes modificarla o cancelarla mientras tu DJ no la resuelva.</p>
+        <form id="s-form" class="panel formulario oculto" novalidate></form>
+        <div id="s-lista" style="display:flex;flex-direction:column;gap:10px"></div>
+      </div>
+
+      <section id="p-historial" class="panel oculto" style="display:flex;flex-direction:column;gap:10px">
+        <h2 style="margin:0;font-size:18px">Historial de tu personaje</h2>
+        <ul id="h-lista" class="lista-historial"></ul>
+      </section>
+    </div>
+
     <footer class="suave" style="font-size:11px;line-height:1.5">
       Incluye material del Daggerheart System Reference Document 1.0, © Critical Role, LLC, bajo la Darrington Press Community Gaming License (DPCGL). Traducción no oficial.
     </footer>

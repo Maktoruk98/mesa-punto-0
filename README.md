@@ -23,7 +23,7 @@ Mesa de juego online para la campaña de Daggerheart **Punto 0**: fichas vivas, 
 
 ## Estado
 
-Fase 1 en construcción. Hecho: acceso, gestión de usuarios, biblioteca de cartas, creador de fichas y vista de la ficha del jugador. Siguiente: fichas vivas (recursos en tiempo real, solicitudes e historial).
+Fase 1 en construcción. Hecho: acceso, usuarios, biblioteca de cartas, creador de fichas, fichas vivas (recursos en tiempo real), solicitudes de cambio e historial. Siguiente: objetos y carpeta de pistas, notas del DJ y próxima sesión.
 
 ## Licencia del contenido de juego
 

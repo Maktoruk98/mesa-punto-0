@@ -19,18 +19,19 @@
     </header>
 
     <nav class="pestanas" role="tablist" aria-label="Secciones">
-      <button role="tab" aria-selected="true" data-seccion="usuarios">Usuarios</button>
+      <button role="tab" aria-selected="true" data-seccion="mesa">La mesa</button>
       <button role="tab" aria-selected="false" data-seccion="fichas">Fichas</button>
+      <button role="tab" aria-selected="false" data-seccion="solicitudes">Solicitudes</button>
       <button role="tab" aria-selected="false" data-seccion="biblioteca">Biblioteca de cartas</button>
-      <button role="tab" disabled title="Próximamente">Solicitudes</button>
+      <button role="tab" aria-selected="false" data-seccion="usuarios">Usuarios</button>
+      <button role="tab" aria-selected="false" data-seccion="historial">Historial</button>
       <button role="tab" disabled title="Próximamente">Objetos</button>
       <button role="tab" disabled title="Próximamente">Notas del DJ</button>
-      <button role="tab" disabled title="Próximamente">Historial</button>
     </nav>
 
     <p id="estado" class="error" role="alert"></p>
 
-    <div class="columnas" id="seccion-usuarios">
+    <div class="columnas oculto" id="seccion-usuarios">
       <section class="panel ancha" aria-labelledby="titulo-usuarios">
         <h2 id="titulo-usuarios" style="margin:0 0 4px;font-size:18px">Usuarios</h2>
         <p class="suave" style="margin:0 0 12px;font-size:13px">Solo tú puedes ver esta lista. Los jugadores no pueden cambiar su contraseña.</p>
@@ -62,6 +63,28 @@
         </form>
       </section>
     </div>
+
+    <section id="seccion-mesa" aria-label="La mesa">
+      <div id="mesa-lista" class="rejilla-mesa"></div>
+    </section>
+
+    <section class="oculto panel" id="seccion-solicitudes" aria-labelledby="titulo-solicitudes" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <h2 id="titulo-solicitudes" style="margin:0;font-size:18px">Solicitudes de cambio</h2>
+        <div id="sol-filtros" class="chips">
+          <button type="button" data-filtro="pendiente" aria-pressed="true">Pendientes</button>
+          <button type="button" data-filtro="todas" aria-pressed="false">Todas</button>
+        </div>
+      </div>
+      <p class="suave" style="margin:0;font-size:13px">Al aprobar, el cambio se aplica a la ficha y se recalculan los valores automáticos.</p>
+      <div id="sol-lista" style="display:flex;flex-direction:column;gap:10px"></div>
+    </section>
+
+    <section class="oculto panel" id="seccion-historial" aria-labelledby="titulo-historial" style="display:flex;flex-direction:column;gap:12px">
+      <h2 id="titulo-historial" style="margin:0;font-size:18px">Historial</h2>
+      <div id="hist-filtros" class="chips"></div>
+      <ul id="hist-lista" class="lista-historial"></ul>
+    </section>
 
     <div class="columnas oculto" id="seccion-fichas">
       <section class="panel estrecha" aria-labelledby="titulo-fichas">

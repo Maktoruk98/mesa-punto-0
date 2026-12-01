@@ -4,6 +4,7 @@ import {
 } from "./firebase.js";
 import { iniciarBiblioteca } from "./biblioteca.js";
 import { iniciarFichas } from "./fichas.js";
+import { iniciarMesa } from "./mesa-dj.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
   getAuth, onAuthStateChanged, signOut, createUserWithEmailAndPassword
@@ -56,6 +57,7 @@ onAuthStateChanged(auth, (usuario) => {
   escuchar();
   iniciarBiblioteca();
   iniciarFichas();
+  iniciarMesa();
 });
 
 function avisoPermisos(e) {

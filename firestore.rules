@@ -14,6 +14,11 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    // ¿La ficha indicada pertenece a quien hace la petición?
+    function fichaPropia(personajeId) {
+      return get(/databases/$(database)/documents/personajes/$(personajeId)).data.jugadorUid == request.auth.uid;
+    }
+
     // Cada jugador puede leer sus propios datos de usuario. Solo el DJ los cambia.
     match /usuarios/{uid} {
       allow read: if esDJ() || (conSesion() && request.auth.uid == uid);
@@ -31,10 +36,50 @@ service cloud.firestore {
       allow write: if esDJ();
     }
 
-    // Cada jugador lee su propia ficha. De momento, solo el DJ la cambia.
+    // Cada jugador lee su ficha y solo puede cambiar sus recursos, oro, inventario y notas.
+    // Los cambios grandes van por solicitud.
     match /personajes/{id} {
       allow read: if esDJ() || (conSesion() && resource.data.jugadorUid == request.auth.uid);
-      allow write: if esDJ();
+      allow update: if esDJ() || (
+        conSesion()
+        && resource.data.jugadorUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['recursos', 'oro', 'inventario', 'notas', 'actualizado'])
+      );
+      allow create, delete: if esDJ();
+    }
+
+    // Solicitudes de cambio: el jugador crea las suyas y puede modificarlas o
+    // cancelarlas mientras estén pendientes. Solo el DJ las aprueba o rechaza.
+    match /solicitudes/{id} {
+      allow read: if esDJ() || (conSesion() && resource.data.jugadorUid == request.auth.uid);
+      allow create: if esDJ() || (
+        conSesion()
+        && request.resource.data.jugadorUid == request.auth.uid
+        && request.resource.data.estado == 'pendiente'
+        && fichaPropia(request.resource.data.personajeId)
+      );
+      allow update: if esDJ() || (
+        conSesion()
+        && resource.data.jugadorUid == request.auth.uid
+        && resource.data.estado == 'pendiente'
+        && request.resource.data.estado in ['pendiente', 'cancelada']
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['cambios', 'nota', 'estado', 'actualizada'])
+      );
+      allow delete: if esDJ();
+    }
+
+    // Historial: cada jugador lee el suyo y puede añadir entradas de su ficha.
+    // Nadie salvo el DJ puede cambiar ni borrar lo ya registrado.
+    match /historial/{id} {
+      allow read: if esDJ() || (conSesion() && resource.data.jugadorUid == request.auth.uid);
+      allow create: if esDJ() || (
+        conSesion()
+        && request.resource.data.jugadorUid == request.auth.uid
+        && fichaPropia(request.resource.data.personajeId)
+      );
+      allow update, delete: if esDJ();
     }
 
     // Todo lo demás, de momento, solo el DJ.
