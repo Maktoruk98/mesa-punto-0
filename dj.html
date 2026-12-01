@@ -93,6 +93,12 @@
           <button id="fichas-nueva" class="principal pequeno" type="button">Nueva ficha</button>
         </div>
         <ul id="fichas-lista" class="lista-biblioteca"></ul>
+        <div class="importar">
+          <label class="pequeno" style="color:var(--texto)">Importar ficha (archivo .json)
+            <input id="fichas-importar" type="file" accept=".json,application/json" style="min-height:0;padding:8px">
+          </label>
+          <p id="fichas-importar-estado" class="aviso" role="status" style="margin:0;font-size:13px"></p>
+        </div>
       </section>
       <section class="panel ancha" aria-label="Editor de ficha">
         <p id="fichas-vacio" class="suave" style="margin:0">Elige una ficha de la lista o pulsa «Nueva ficha».</p>

@@ -2,7 +2,7 @@ import { auth, db, DJ_UID, escapar, formatearTexto } from "./firebase.js";
 import { htmlEntrada, RASGOS_PJ } from "./biblioteca.js";
 import {
   CLAVES_RASGOS, RECURSOS, valorRecurso, textoRecurso, registrar, htmlCambios, ESTADOS,
-  formatearFecha, ordenarPorFecha
+  formatearFecha, ordenarPorFecha, rasgosHeredados
 } from "./comun.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
@@ -62,15 +62,12 @@ function pintarFicha() {
   const linea = [clase?.nombre, subclase?.nombre, ascs.join("-"), comunidad?.nombre, `Nivel ${p.nivel || 1}`]
     .filter(Boolean).map(escapar).join(" · ");
 
-  const propios = [];
-  if (clase?.rasgoEsperanza?.nombre) propios.push({ ...clase.rasgoEsperanza, origen: `${clase.nombre} · rasgo de Esperanza (3 de Esperanza)` });
-  for (const x of clase?.rasgos || []) propios.push({ ...x, origen: clase.nombre });
-  for (const x of subclase?.rasgos || []) propios.push({ ...x, origen: subclase.nombre });
-  for (const x of p.rasgosAscendencia || []) {
-    const r = (bib[x.asc]?.rasgos || []).find((y) => y.nombre === x.nombre);
-    if (r) propios.push({ ...r, origen: bib[x.asc].nombre });
-  }
-  for (const x of comunidad?.rasgos || []) propios.push({ ...x, origen: comunidad.nombre });
+  const propios = rasgosHeredados(p, bib).map((x) => ({
+    ...x,
+    origen: !x.sustituido ? x.origen
+      : x.nombre === x.nombreOriginal ? `${x.origen} · versión de Punto 0`
+      : `${x.origen} · versión de Punto 0 (sustituye a ${x.nombreOriginal})`
+  }));
   const cartas = (p.cartas || []).map((id) => bib[id]).filter(Boolean);
 
   $("f-cabecera").innerHTML = `

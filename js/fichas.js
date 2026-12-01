@@ -1,6 +1,7 @@
 // Creador de fichas del panel del DJ.
 import { db, DJ_UID, escapar } from "./firebase.js";
 import { RASGOS_PJ, DOMINIOS } from "./biblioteca.js";
+import { rasgosHeredados } from "./comun.js";
 import {
   collection, doc, onSnapshot, writeBatch, serverTimestamp, arrayUnion
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -35,7 +36,7 @@ function nuevoPersonaje() {
     valores: {}, manual: [],
     experiencias: [{ nombre: "", bonus: 2 }, { nombre: "", bonus: 2 }],
     armas: [], armadura: { nombre: "", umbralMayor: 0, umbralGrave: 0, puntuacion: 0, especial: "" },
-    cartas: [], inventario: "", oro: "", trasfondo: "",
+    cartas: [], inventario: "", oro: "", trasfondo: "", sustituciones: {},
     recursos: { vida: 0, estres: 0, esperanza: 2, armadura: 0 }
   };
 }
@@ -220,6 +221,22 @@ function pintarFormulario() {
       </div>
     </fieldset>
 
+    <fieldset><legend>Rasgos heredados</legend>
+      <p class="suave" style="font-size:12px;margin:0">Los rasgos que vienen de la clase, la subclase, la ascendencia y la comunidad. Si en Punto 0 este personaje tiene su propia versión, pulsa «Personalizar»: solo cambia en esta ficha.</p>
+      ${rasgosHeredados(b, bib).map((r) => `
+        <div class="rasgo-fila">
+          <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center">
+            <span><strong>${escapar(r.nombre)}</strong> <span class="suave" style="font-size:12px">· ${escapar(r.origen)}${r.sustituido ? (r.nombre === r.nombreOriginal ? " · versión propia" : ` · sustituye a ${escapar(r.nombreOriginal)}`) : ""}</span></span>
+            ${r.sustituido
+              ? `<button type="button" class="pequeno fantasma" data-despersonalizar="${escapar(r.clave)}">Volver al original</button>`
+              : `<button type="button" class="pequeno" data-personalizar="${escapar(r.clave)}">Personalizar</button>`}
+          </div>
+          ${r.sustituido ? `
+            <label>Nombre<input data-sust="${escapar(r.clave)}" data-prop="nombre" value="${escapar(r.nombre)}" autocomplete="off"></label>
+            <label>Texto<textarea data-sust="${escapar(r.clave)}" data-prop="texto" rows="4">${escapar(r.texto)}</textarea></label>` : ""}
+        </div>`).join("") || '<span class="suave" style="font-size:13px">Elige clase, subclase, ascendencia y comunidad.</span>'}
+    </fieldset>
+
     <fieldset><legend>Inventario y oro</legend>
       <label>Inventario (un objeto por línea)<textarea data-campo="inventario" rows="4">${escapar(b.inventario)}</textarea></label>
       ${campo("Oro", "oro", "text", 'placeholder="Un puñado"')}
@@ -256,6 +273,7 @@ function abrir(id) {
   const base = nuevoPersonaje();
   for (const k of Object.keys(base)) if (borrador[k] === undefined) borrador[k] = base[k];
   if (!Array.isArray(borrador.ascendencias)) borrador.ascendencias = ["", ""];
+  if (!borrador.sustituciones || typeof borrador.sustituciones !== "object") borrador.sustituciones = {};
   $("fichas-vacio").classList.add("oculto");
   $("ficha-form").classList.remove("oculto");
   pintarFormulario();
@@ -295,6 +313,10 @@ function alCambiar(evento) {
     aplicarCalculo();
     return;
   }
+  if (el.dataset.sust) {
+    borrador.sustituciones[el.dataset.sust][el.dataset.prop] = el.value;
+    return;
+  }
   if (el.dataset.lista) {
     const lista = borrador[el.dataset.lista];
     const v = el.type === "number" ? Number(el.value) : el.value;
@@ -327,6 +349,11 @@ function alPulsar(evento) {
   else if (boton.dataset.anadir === "armas") borrador.armas.push({ nombre: "", rasgo: "", alcance: "", dano: "", carga: "", especial: "" });
   else if (boton.dataset.quitar) borrador[boton.dataset.quitar].splice(Number(boton.dataset.i), 1);
   else if (boton.dataset.accion === "recalcular") borrador.manual = [];
+  else if (boton.dataset.personalizar) {
+    const r = rasgosHeredados(borrador, bib).find((x) => x.clave === boton.dataset.personalizar);
+    if (r) borrador.sustituciones[r.clave] = { nombre: r.nombreOriginal, texto: r.textoOriginal };
+  }
+  else if (boton.dataset.despersonalizar) delete borrador.sustituciones[boton.dataset.despersonalizar];
   else if (boton.dataset.accion === "borrar") return borrar();
   else return;
   pintarFormulario();
@@ -334,6 +361,7 @@ function alPulsar(evento) {
 
 async function guardar(evento) {
   evento.preventDefault();
+  repintarAlCargarBiblioteca = false;
   const error = $("ficha-error");
   const aviso = $("ficha-aviso");
   error.textContent = "";
@@ -413,7 +441,40 @@ async function borrar() {
   }
 }
 
+let repintarAlCargarBiblioteca = false;
+
+async function importarArchivo(archivo) {
+  const estado = $("fichas-importar-estado");
+  estado.className = "aviso";
+  estado.textContent = "Importando…";
+  try {
+    const paquete = JSON.parse(await archivo.text());
+    if (!paquete.personaje || !paquete.personaje.nombre) throw new Error("formato");
+    const nuevas = (paquete.biblioteca || []).filter((e) => e.id && !bib[e.id]);
+    if (nuevas.length) {
+      const lote = writeBatch(db);
+      for (const { id, ...datos } of nuevas) {
+        lote.set(doc(db, "biblioteca", id), { ...datos, origen: "homebrew", editado: false, actualizado: serverTimestamp() });
+      }
+      await lote.commit();
+    }
+    abrir(null);
+    borrador = { ...nuevoPersonaje(), ...structuredClone(paquete.personaje), jugadorUid: "" };
+    repintarAlCargarBiblioteca = true;
+    pintarFormulario();
+    estado.textContent = `Ficha de ${paquete.personaje.nombre} cargada en el editor${nuevas.length ? ` y ${nuevas.length} cartas añadidas a la biblioteca` : ""}. Revísala, asígnale usuario y pulsa «Guardar ficha».`;
+  } catch (e) {
+    estado.className = "error";
+    estado.textContent = "No se ha podido leer el archivo. ¿Es una ficha exportada para la Mesa Punto 0?";
+  }
+}
+
 export function iniciarFichas() {
+  $("fichas-importar").addEventListener("change", (e) => {
+    const archivo = e.target.files?.[0];
+    if (archivo) importarArchivo(archivo);
+    e.target.value = "";
+  });
   $("fichas-nueva").addEventListener("click", () => abrir(null));
   $("fichas-lista").addEventListener("click", (e) => {
     const id = e.target.closest("button")?.dataset.id;
@@ -439,6 +500,7 @@ export function iniciarFichas() {
     bib = {};
     s.forEach((d) => { bib[d.id] = d.data(); });
     pintarLista();
+    if (repintarAlCargarBiblioteca && borrador) { repintarAlCargarBiblioteca = false; pintarFormulario(); }
   });
 }
 

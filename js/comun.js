@@ -109,6 +109,32 @@ export function htmlCambios(cambios, actual, bib) {
     : '<p class="suave" style="margin:0;font-size:13px">Sin cambios.</p>';
 }
 
+// Rasgos que el personaje hereda de su clase, subclase, ascendencia y comunidad,
+// aplicando las versiones personalizadas (sustituciones) de esa ficha.
+export function rasgosHeredados(p, bib) {
+  const lista = [];
+  const clase = bib[p.claseId];
+  const sub = bib[p.subclaseId];
+  const com = bib[p.comunidadId];
+  const anadir = (origenId, r, origen) => {
+    const clave = `${origenId}|${r.nombre}`;
+    const s = p.sustituciones?.[clave];
+    lista.push({
+      clave, origen, nombreOriginal: r.nombre, textoOriginal: r.texto,
+      nombre: s?.nombre || r.nombre, texto: s?.texto || r.texto, sustituido: !!s
+    });
+  };
+  if (clase?.rasgoEsperanza?.nombre) anadir(p.claseId, clase.rasgoEsperanza, `${clase.nombre} · rasgo de Esperanza`);
+  for (const r of clase?.rasgos || []) anadir(p.claseId, r, clase.nombre);
+  for (const r of sub?.rasgos || []) anadir(p.subclaseId, r, sub.nombre);
+  for (const x of p.rasgosAscendencia || []) {
+    const r = (bib[x.asc]?.rasgos || []).find((y) => y.nombre === x.nombre);
+    if (r) anadir(x.asc, r, bib[x.asc].nombre);
+  }
+  for (const r of com?.rasgos || []) anadir(p.comunidadId, r, com.nombre);
+  return lista;
+}
+
 export const ESTADOS = {
   pendiente: { texto: "PENDIENTE", color: "#F2B544" },
   aprobada: { texto: "APROBADA", color: "#86EFAC" },
