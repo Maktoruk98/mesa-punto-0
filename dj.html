@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Punto 0 · Panel del DJ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <div class="contenedor">
+    <header class="cabecera panel">
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+        <span class="marca">PUNTO 0</span>
+        <span class="suave">Panel del DJ</span>
+      </div>
+      <button id="salir" class="fantasma">Cerrar sesión</button>
+    </header>
+
+    <nav class="pestanas" role="tablist" aria-label="Secciones">
+      <button role="tab" aria-selected="true">Usuarios</button>
+      <button role="tab" disabled title="Próximamente">Fichas</button>
+      <button role="tab" disabled title="Próximamente">Biblioteca de cartas</button>
+      <button role="tab" disabled title="Próximamente">Solicitudes</button>
+      <button role="tab" disabled title="Próximamente">Objetos</button>
+      <button role="tab" disabled title="Próximamente">Notas del DJ</button>
+      <button role="tab" disabled title="Próximamente">Historial</button>
+    </nav>
+
+    <p id="estado" class="error" role="alert"></p>
+
+    <div class="columnas">
+      <section class="panel ancha" aria-labelledby="titulo-usuarios">
+        <h2 id="titulo-usuarios" style="margin:0 0 4px;font-size:18px">Usuarios</h2>
+        <p class="suave" style="margin:0 0 12px;font-size:13px">Solo tú puedes ver esta lista. Los jugadores no pueden cambiar su contraseña.</p>
+        <div class="tabla-envoltorio">
+          <table>
+            <thead>
+              <tr><th>Usuario</th><th>Contraseña</th><th>Personaje activo</th><th>Archivados</th><th></th></tr>
+            </thead>
+            <tbody id="lista">
+              <tr><td colspan="5" class="suave">Cargando…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel estrecha" aria-labelledby="titulo-crear">
+        <h2 id="titulo-crear" style="margin:0 0 12px;font-size:18px">Crear usuario</h2>
+        <form id="crear" class="formulario" novalidate>
+          <label>Usuario (letras, números, punto o guion; de 3 a 30)
+            <input id="nuevo-usuario" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="user22123">
+          </label>
+          <label>Contraseña (mínimo 6 caracteres, inventada por ti)
+            <input id="nueva-contrasena" autocomplete="off" spellcheck="false">
+          </label>
+          <p class="suave" style="margin:0;font-size:12px">La ficha se asignará cuando esté listo el creador de fichas.</p>
+          <p id="error-crear" class="error" role="alert"></p>
+          <p id="aviso-crear" class="aviso" role="status"></p>
+          <button id="boton-crear" class="principal" type="submit">Crear usuario</button>
+        </form>
+      </section>
+    </div>
+  </div>
+  <script type="module" src="js/dj.js"></script>
+</body>
+</html>

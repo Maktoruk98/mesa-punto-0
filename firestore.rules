@@ -1,0 +1,30 @@
+rules_version = '2';
+
+// Reglas de seguridad de la Mesa Punto 0.
+// Se pegan a mano en la consola de Firebase: Firestore Database → Reglas → Publicar.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // El director de juego. Tiene que coincidir con DJ_UID en js/firebase.js.
+    function esDJ() {
+      return request.auth != null && request.auth.uid == 'vPECVhrTVFPxtmeDVfYb56vqzWx2';
+    }
+
+    // Cada jugador puede leer sus propios datos de usuario. Solo el DJ los cambia.
+    match /usuarios/{uid} {
+      allow read: if esDJ() || (request.auth != null && request.auth.uid == uid);
+      allow write: if esDJ();
+    }
+
+    // Las contraseñas solo las ve el DJ.
+    match /credenciales/{uid} {
+      allow read, write: if esDJ();
+    }
+
+    // Todo lo demás, de momento, solo el DJ. Se irá abriendo a los jugadores
+    // a medida que se construyan las fichas, las cartas y los objetos.
+    match /{documento=**} {
+      allow read, write: if esDJ();
+    }
+  }
+}
