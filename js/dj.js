@@ -2,6 +2,7 @@ import {
   auth, db, firebaseConfig, DJ_UID,
   normalizarUsuario, usuarioAEmail, usuarioValido, escapar
 } from "./firebase.js";
+import { iniciarBiblioteca } from "./biblioteca.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
   getAuth, onAuthStateChanged, signOut, createUserWithEmailAndPassword
@@ -33,10 +34,26 @@ document.getElementById("salir").addEventListener("click", async () => {
   window.location.replace("index.html");
 });
 
+// Pestañas del panel.
+document.querySelector(".pestanas").addEventListener("click", (evento) => {
+  const seccion = evento.target.closest("button")?.dataset.seccion;
+  if (!seccion) return;
+  document.querySelectorAll(".pestanas [data-seccion]").forEach((b) => {
+    b.setAttribute("aria-selected", String(b.dataset.seccion === seccion));
+  });
+  document.querySelectorAll("[id^='seccion-']").forEach((s) => {
+    s.classList.toggle("oculto", s.id !== `seccion-${seccion}`);
+  });
+});
+
+let iniciado = false;
 onAuthStateChanged(auth, (usuario) => {
   if (!usuario) return window.location.replace("index.html");
   if (usuario.uid !== DJ_UID) return window.location.replace("jugador.html");
+  if (iniciado) return;
+  iniciado = true;
   escuchar();
+  iniciarBiblioteca();
 });
 
 function avisoPermisos(e) {

@@ -1,0 +1,1453 @@
+{
+ "atribucion": "Incluye material del Daggerheart System Reference Document 1.0, © Critical Role, LLC, bajo la Darrington Press Community Gaming License (DPCGL). Traducción al español no oficial para la Mesa Punto 0.",
+ "glosario": {
+  "Hope / Fear / Stress": "Esperanza / Miedo / Estrés",
+  "Hit Points / Armor Slots / Armor Score": "puntos de Vida / casillas de Armadura / puntuación de Armadura",
+  "Minor / Major / Severe": "Leve / Mayor / Grave",
+  "Spellcast Roll / Spellcast trait": "tirada de Lanzamiento / rasgo de Lanzamiento",
+  "Proficiency / Tier / Difficulty": "Competencia / grado / Dificultad",
+  "Melee / Very Close / Close / Far / Very Far": "Cuerpo a cuerpo / Muy cercana / Cercana / Lejana / Muy lejana",
+  "Recall Cost / loadout / vault": "coste de recuperación / equipo / reserva",
+  "Agility / Strength / Finesse / Instinct / Presence / Knowledge": "Agilidad / Fuerza / Destreza / Instinto / Presencia / Conocimiento",
+  "Vulnerable / Restrained / Hidden / Cloaked": "Vulnerable / Inmovilizado / Oculto / Encubierto"
+ },
+ "entradas": [
+  {
+   "id": "dom-rune-ward",
+   "tipo": "dominio",
+   "nombre": "Salvaguarda rúnica",
+   "nombreOriginal": "Rune Ward",
+   "dominio": "Arcana",
+   "nivel": 1,
+   "categoria": "Hechizo",
+   "costeRecuperacion": 0,
+   "coste": {
+    "tipo": "esperanza",
+    "cantidad": 1
+   },
+   "frecuencia": "libre",
+   "dado": "d8",
+   "texto": "Tienes un objeto muy personal que puede imbuirse de magia protectora y que tú o un aliado podéis llevar como salvaguarda. Describe qué es y por qué es importante para ti. Quien lleve la salvaguarda puede gastar 1 de Esperanza para reducir el daño que recibe en **1d8**.\nSi el dado de la salvaguarda saca un 8, su poder se agota después de reducir el daño este turno. Se puede recargar gratis en tu próximo descanso."
+  },
+  {
+   "id": "dom-unleash-chaos",
+   "tipo": "dominio",
+   "nombre": "Desatar el caos",
+   "nombreOriginal": "Unleash Chaos",
+   "dominio": "Arcana",
+   "nivel": 1,
+   "categoria": "Hechizo",
+   "costeRecuperacion": 1,
+   "coste": {
+    "tipo": "ninguno",
+    "cantidad": 0
+   },
+   "frecuencia": "libre",
+   "dado": "",
+   "texto": "Al empezar una sesión, pon en esta carta tantas fichas como tu rasgo de Lanzamiento.\nHaz una **tirada de Lanzamiento** contra un objetivo a distancia Lejana y gasta las fichas que quieras para canalizar energía pura desde tu interior y desatarla contra él. Si tienes éxito, tira tantos **d10** como fichas hayas gastado y causa ese daño mágico al objetivo. **Marca 1 de Estrés** para reponer las fichas de esta carta (hasta tu rasgo de Lanzamiento).\nAl final de cada sesión, retira todas las fichas que no hayas gastado."
+  },
+  {
+   "id": "dom-wall-walk",
+   "tipo": "dominio",
+   "nombre": "Caminar por paredes",
+   "nombreOriginal": "Wall Walk",
+   "dominio": "Arcana",
+   "nivel": 1,
+   "categoria": "Hechizo",
+   "costeRecuperacion": 1,
+   "coste": {
+    "tipo": "esperanza",
+    "cantidad": 1
+   },
+   "frecuencia": "libre",
+   "dado": "",
+   "texto": "**Gasta 1 de Esperanza** para que una criatura que puedas tocar trepe por paredes y techos con la misma facilidad con la que camina por el suelo. Dura hasta el final de la escena o hasta que vuelvas a lanzar Caminar por paredes."
+  },
+  {
+   "id": "dom-get-back-up",
+   "tipo": "dominio",
+   "nombre": "Levántate",
+   "nombreOriginal": "Get Back Up",
+   "dominio": "Blade",
+   "nivel": 1,
+   "categoria": "Habilidad",
+   "costeRecuperacion": 1,
+   "coste": {
+    "tipo": "estres",
+    "cantidad": 1
+   },
+   "frecuencia": "libre",
+   "dado": "",
+   "texto": "Cuando recibes daño Grave, puedes **marcar 1 de Estrés** para reducir la gravedad un umbral."
+  },
+  {
+   "id": "dom-not-good-enough",
+   "tipo": "dominio",
+   "nombre": "No es suficiente",
+   "nombreOriginal": "Not Good Enough",
+   "dominio": "Blade",
+   "nivel": 1,
+   "categoria": "Habilidad",
+   "costeRecuperacion": 1,
+   "coste": {
+    "tipo": "ninguno",
+    "cantidad": 0
+   },
+   "frecuencia": "libre",
+   "dado": "",
+   "texto": "Cuando tiras tus dados de daño, puedes repetir los que saquen 1 o 2."
+  },
+  {
+   "id": "dom-whirlwind",
+   "tipo": "dominio",
+   "nombre": "Torbellino",
+   "nombreOriginal": "Whirlwind",
+   "dominio": "Blade",
+   "nivel": 1,
+   "categoria": "Habilidad",
+   "costeRecuperacion": 0,
+   "coste": {
+    "tipo": "esperanza",
+    "cantidad": 1
+   },
+   "frecuencia": "libre",
+   "dado": "",
+   "texto": "Cuando tienes éxito en un ataque contra un objetivo a distancia Muy cercana, puedes **gastar 1 de Esperanza** para aplicar ese ataque a todos los demás objetivos a distancia Muy cercana. Los adversarios adicionales contra los que tengas éxito con esta habilidad reciben la mitad del daño."
+  },
+  {
+   "id": "dom-deft-maneuvers",
+   "tipo": "dominio",
+   "nombre": "Maniobras hábiles",
+   "nombreOriginal": "Deft Maneuvers",
+   "dominio": "Bone",
+   "nivel": 1,
+   "categoria": "Habilidad",
+   "costeRecuperacion": 0,
+   "coste": {
+    "tipo": "estres",
+    "cantidad": 1
+   },
+   "frecuencia": "descanso",
+   "dado": "",
+   "texto": "Una vez por descanso, **marca 1 de Estrés** para esprintar a cualquier punto a distancia Lejana sin hacer una tirada de Agilidad para llegar.\nSi terminas este movimiento a distancia Cuerpo a cuerpo de un adversario y lo atacas de inmediato, obtienes un +1 a la tirada de ataque."
+  },
+  {
+   "id": "dom-i-see-it-coming",
+   "tipo": "dominio",
+   "nombre": "Lo veo venir",
+   "nombreOriginal": "I See It Coming",
+   "dominio": "Bone",
+   "nivel": 1,
+   "categoria": "Habilidad",
+   "costeRecuperacion": 1,
+   "coste": {
+    "tipo": "estres",
+    "cantidad": 1
+   },
+   "frecuencia": "libre",
+   "dado": "d4",
+   "texto": "Cuando eres objetivo de un ataque hecho desde más allá de la distancia Cuerpo a cuerpo, puedes **marcar 1 de Estrés** para tirar un **d4** y sumar el resultado a tu Evasión contra ese ataque."
+  },
+  {
+   "id": "dom-untouchable",
+   "tipo": "dominio",
+   "nombre": "Intocable",
+   "nombreOriginal": "Untouchable",
+   "dominio": "Bone",
+   "nivel": 1,
+   "categoria": "Habilidad",
+   "costeRecuperacion": 1,
+   "coste": {
+    "tipo": "ninguno",
+    "cantidad": 0
+   },
+   "frecuencia": "libre",
+   "dado": "",
+   "texto": "Obtienes un bonificador a tu Evasión igual a la mitad de tu Agilidad."
+  },
+  {
+   "id": "dom-book-of-ava",
+   "tipo": "dominio",
+   "nombre": "Libro de Ava",
+   "nombreOriginal": "Book of Ava",
+   "dominio": "Codex",
+   "nivel": 1,
+   "categoria": "Grimorio",
+   "costeRecuperacion": 2,
+   "coste": {
+    "tipo": "ninguno",
+    "cantidad": 0
+   },
+   "frecuencia": "libre",
+   "dado": "",
+   "texto": "_Empuje de poder:_ Haz una **tirada de Lanzamiento** contra un objetivo a distancia Cuerpo a cuerpo. Si tienes éxito, sale despedido hasta distancia Lejana y recibe **d10+2** de daño mágico usando tu Competencia.\n_Armadura de Tava:_ **Gasta 1 de Esperanza** para dar a un objetivo que puedas tocar un +1 a su puntuación de Armadura hasta su próximo descanso o hasta que vuelvas a lanzar Armadura de Tava.\n_Pico de hielo:_ Haz una **tirada de Lanzamiento (12)** para invocar un gran pico de hielo a distancia Lejana. Si lo usas como arma, haz la tirada de Lanzamiento contra la Dificultad del objetivo. Si tienes éxito, causas **d6** de daño físico usando tu Competencia."
+  },
+  {
+   "id": "dom-book-of-illiat",
+   "tipo": "dominio",
+   "nombre": "Libro de Illiat",
+   "nombreOriginal": "Book of Illiat",
+   "dominio": "Codex",
+   "nivel": 1,
+   "categoria": "Grimorio",
+   "costeRecuperacion": 2,
+   "coste": {
+    "tipo": "ninguno",
+    "cantidad": 0
+   },
+   "frecuencia": "libre",
+   "dado": "",
+   "texto": "_Sopor:_ Haz una **tirada de Lanzamiento** contra un objetivo a distancia Muy cercana. Si tienes éxito, queda _Dormido_ hasta que reciba daño o hasta que el DJ gaste 1 de Miedo en su turno para eliminar esta condición.\n_Andanada arcana:_ Una vez por descanso, **gasta la Esperanza que quieras** y dispara proyectiles mágicos que golpean a un objetivo de tu elección a distancia Cercana. Tira tantos **d6** como Esperanza hayas gastado y causa ese daño mágico al objetivo.\n_Telepatía:_ **Gasta 1 de Esperanza** para abrir una línea de comunicación mental con un objetivo que puedas ver. La conexión dura hasta tu próximo descanso o hasta que vuelvas a lanzar Telepatía."
+  },
+  {
+   "id": "dom-book-of-tyfar",
+   "tipo": "dominio",
+   "nombre": "Libro de Tyfar",
+   "nombreOriginal": "Book of Tyfar",
+   "dominio": "Codex",
+   "nivel": 1,
+   "categoria": "Grimorio",
+   "costeRecuperacion": 2,
+   "coste": {
+    "tipo": "ninguno",
+    "cantidad": 0
+   },
+   "frecuencia": "libre",
+   "dado": "",
+   "texto": "_Llama salvaje:_ Haz una **tirada de Lanzamiento** contra hasta tres adversarios a distancia Cuerpo a cuerpo. Los objetivos contra los que tengas éxito reciben **2d6** de daño mágico y deben marcar 1 de Estrés mientras las llamas brotan de tu mano.\n_Mano mágica:_ Conjuras una mano mágica del mismo tamaño y fuerza que la tuya a distancia Lejana.\n_Niebla misteriosa:_ Haz una **tirada de Lanzamiento (13)** para crear una niebla espesa temporal que se acumula en una zona fija a distancia Muy cercana. La niebla oculta por completo esa zona y todo lo que hay en ella."
+  },
+  {
+   "id": "dom-deft-deceiver",
+   "tipo": "dominio",
+   "nombre": "Embaucador hábil",
+   "nombreOriginal": "Deft Deceiver",
+   "dominio": "Grace",
+   "nivel": 1,
+   "categoria": "Habilidad",
+   "costeRecuperacion": 0,
+   "coste": {
+    "tipo": "esperanza",
+    "cantidad": 1
+   },
+   "frecuencia": "libre",
+   "dado": "",
+   "texto": "**Gasta 1 de Esperanza** para tener ventaja en una tirada para engañar a alguien o hacerle creer una mentira que le cuentas."
+  },
+  {
+   "id": "dom-enrapture",
+   "tipo": "dominio",
+   "nombre": "Embelesar",
+   "nombreOriginal": "Enrapture",
+   "dominio": "Grace",
+   "nivel": 1,
+   "categoria": "Hechizo",
+   "costeRecuperacion": 0,
+   "coste": {
+    "tipo": "ninguno",
+    "cantidad": 0
+   },
+   "frecuencia": "libre",
+   "dado": "",
+   "texto": "Haz una **tirada de Lanzamiento** contra un objetivo a distancia Cercana. Si tienes éxito, queda _Embelesado_ de forma temporal. Mientras está _Embelesado_, su atención se fija en ti: su campo de visión se estrecha y no oye nada más que tu voz. Una vez por descanso, al tener éxito, puedes **marcar 1 de Estrés** para obligar al objetivo _Embelesado_ a marcar también 1 de Estrés."
+  },
+  {
+   "id": "dom-inspirational-words",
+   "tipo": "dominio",
+   "nombre": "Palabras inspiradoras",
+   "nombreOriginal": "Inspirational Words",
+   "dominio": "Grace",
+   "nivel": 1,
+   "categoria": "Habilidad",
+   "costeRecuperacion": 1,
+   "coste": {
+    "tipo": "ninguno",
+    "cantidad": 0
+   },
+   "frecuencia": "libre",
+   "dado": "",
+   "texto": "Tus palabras están cargadas de poder. Después de un descanso largo, pon en esta carta tantas fichas como tu Presencia. Cuando hables con un aliado, puedes gastar una ficha de esta carta para darle uno de estos beneficios:\n- Tu aliado recupera 1 de Estrés.\n- Tu aliado recupera 1 punto de Vida.\n- Tu aliado gana 1 de Esperanza.\nCuando hagas un descanso largo, retira todas las fichas que no hayas gastado."
+  },
+  {
+   "id": "dom-pick-and-pull",
+   "tipo": "dominio",
+   "nombre": "Forzar y hurtar",
+   "nombreOriginal": "Pick and Pull",
+   "dominio": "Midnight",
+   "nivel": 1,
+   "categoria": "Habilidad",
+   "costeRecuperacion": 0,
+   "coste": {
+    "tipo": "ninguno",
+    "cantidad": 0
+   },
+   "frecuencia": "libre",
+   "dado": "",
+   "texto": "Tienes ventaja en las tiradas de acción para forzar cerraduras no mágicas, desactivar trampas no mágicas o robar objetos a un objetivo (con sigilo o por la fuerza)."
+  },
+  {
+   "id": "dom-rain-of-blades",
+   "tipo": "dominio",
+   "nombre": "Lluvia de cuchillas",
+   "nombreOriginal": "Rain of Blades",
+   "dominio": "Midnight",
+   "nivel": 1,
+   "categoria": "Hechizo",
+   "costeRecuperacion": 1,
+   "coste": {
+    "tipo": "esperanza",
+    "cantidad": 1
+   },
+   "frecuencia": "libre",
+   "dado": "d8+2",
+   "texto": "**Gasta 1 de Esperanza** para hacer una **tirada de Lanzamiento** y conjurar cuchillas arrojadizas que golpean a todos los objetivos a distancia Muy cercana. Los objetivos contra los que tengas éxito reciben **d8+2** de daño mágico usando tu Competencia.\nSi un objetivo al que aciertas está _Vulnerable_, recibe **1d8** de daño adicional."
+  },
+  {
+   "id": "dom-uncanny-disguise",
+   "tipo": "dominio",
+   "nombre": "Disfraz inquietante",
+   "nombreOriginal": "Uncanny Disguise",
+   "dominio": "Midnight",
+   "nivel": 1,
+   "categoria": "Hechizo",
+   "costeRecuperacion": 0,
+   "coste": {
+    "tipo": "estres",
+    "cantidad": 1
+   },
+   "frecuencia": "libre",
+   "dado": "",
+   "texto": "Cuando tienes unos minutos para prepararte, puedes **marcar 1 de Estrés** para adoptar el aspecto de cualquier humanoide que puedas imaginar con claridad. Mientras vas disfrazado, tienes ventaja en las tiradas de Presencia para no levantar sospechas.\nPon en esta carta tantas fichas como tu rasgo de Lanzamiento. Cuando hagas una acción disfrazado, gasta una ficha de esta carta. Después de resolver la acción que gaste la última ficha, el disfraz desaparece."
+  },
+  {
+   "id": "dom-gifted-tracker",
+   "tipo": "dominio",
+   "nombre": "Rastreador dotado",
+   "nombreOriginal": "Gifted Tracker",
+   "dominio": "Sage",
+   "nivel": 1,
+   "categoria": "Habilidad",
+   "costeRecuperacion": 0,
+   "coste": {
+    "tipo": "ninguno",
+    "cantidad": 0
+   },
+   "frecuencia": "libre",
+   "dado": "",
+   "texto": "Cuando rastreas a una criatura o un grupo concreto siguiendo las señales de su paso, puedes **gastar la Esperanza que quieras** y hacer al DJ tantas preguntas de esta lista:\n- ¿Hacia dónde fueron?\n- ¿Hace cuánto pasaron por aquí?\n- ¿Qué estaban haciendo en este lugar?\n- ¿Cuántos había?\nCuando te encuentres con criaturas que hayas rastreado así, obtienes un +1 a tu Evasión contra ellas."
+  },
+  {
+   "id": "dom-nature-s-tongue",
+   "tipo": "dominio",
+   "nombre": "Lengua de la naturaleza",
+   "nombreOriginal": "Nature's Tongue",
+   "dominio": "Sage",
+   "nivel": 1,
+   "categoria": "Habilidad",
+   "costeRecuperacion": 0,
+   "coste": {
+    "tipo": "ninguno",
+    "cantidad": 0
+   },
+   "frecuencia": "libre",
+   "dado": "",
+   "texto": "Puedes hablar el idioma del mundo natural. Cuando quieras hablar con las plantas y los animales que te rodean, haz una **tirada de Instinto (12)**. Si tienes éxito, te darán la información que conocen. Si la tirada sale con Miedo, lo que saben puede ser limitado o tener un precio.\nAdemás, antes de hacer una tirada de Lanzamiento en un entorno natural, puedes **gastar 1 de Esperanza** para obtener un +2 a la tirada."
+  },
+  {
+   "id": "dom-vicious-entangle",
+   "tipo": "dominio",
+   "nombre": "Enredo feroz",
+   "nombreOriginal": "Vicious Entangle",
+   "dominio": "Sage",
+   "nivel": 1,
+   "categoria": "Hechizo",
+   "costeRecuperacion": 1,
+   "coste": {
+    "tipo": "ninguno",
+    "cantidad": 0
+   },
+   "frecuencia": "libre",
+   "dado": "1d8+1",
+   "texto": "Haz una **tirada de Lanzamiento** contra un objetivo a distancia Lejana. Si tienes éxito, raíces y enredaderas brotan del suelo, le causan **1d8+1** de daño físico y lo dejan _Inmovilizado_ de forma temporal.\nAdemás, si tienes éxito, puedes **gastar 1 de Esperanza** para dejar _Inmovilizado_ de forma temporal a otro adversario a distancia Muy cercana de tu objetivo."
+  },
+  {
+   "id": "dom-bolt-beacon",
+   "tipo": "dominio",
+   "nombre": "Baliza de rayo",
+   "nombreOriginal": "Bolt Beacon",
+   "dominio": "Splendor",
+   "nivel": 1,
+   "categoria": "Hechizo",
+   "costeRecuperacion": 1,
+   "coste": {
+    "tipo": "esperanza",
+    "cantidad": 1
+   },
+   "frecuencia": "libre",
+   "dado": "d8+2",
+   "texto": "Haz una **tirada de Lanzamiento** contra un objetivo a distancia Lejana. Si tienes éxito, **gasta 1 de Esperanza** para lanzarle un rayo de luz resplandeciente que le causa **d8+2** de daño mágico usando tu Competencia. El objetivo queda _Vulnerable_ de forma temporal y brilla con intensidad hasta que se elimine esta condición."
+  },
+  {
+   "id": "dom-mending-touch",
+   "tipo": "dominio",
+   "nombre": "Toque sanador",
+   "nombreOriginal": "Mending Touch",
+   "dominio": "Splendor",
+   "nivel": 1,
+   "categoria": "Hechizo",
+   "costeRecuperacion": 1,
+   "coste": {
+    "tipo": "esperanza",
+    "cantidad": 2
+   },
+   "frecuencia": "libre",
+   "dado": "",
+   "texto": "Pones las manos sobre una criatura y canalizas magia curativa para cerrar sus heridas. Cuando puedas dedicar unos minutos a concentrarte en ella, puedes **gastar 2 de Esperanza** para que recupere 1 punto de Vida o 1 de Estrés.\nUna vez por descanso largo, si durante ese tiempo de curación descubres algo nuevo sobre ella o le revelas algo sobre ti, recupera 2 puntos de Vida o 2 de Estrés."
+  },
+  {
+   "id": "dom-reassurance",
+   "tipo": "dominio",
+   "nombre": "Consuelo",
+   "nombreOriginal": "Reassurance",
+   "dominio": "Splendor",
+   "nivel": 1,
+   "categoria": "Habilidad",
+   "costeRecuperacion": 0,
+   "coste": {
+    "tipo": "ninguno",
+    "cantidad": 0
+   },
+   "frecuencia": "descanso",
+   "dado": "",
+   "texto": "Una vez por descanso, después de que un aliado intente una tirada de acción pero antes de que se apliquen las consecuencias, puedes ofrecerle ayuda o palabras de apoyo. Si lo haces, tu aliado puede repetir sus dados."
+  },
+  {
+   "id": "dom-bare-bones",
+   "tipo": "dominio",
+   "nombre": "Huesos desnudos",
+   "nombreOriginal": "Bare Bones",
+   "dominio": "Valor",
+   "nivel": 1,
+   "categoria": "Habilidad",
+   "costeRecuperacion": 0,
+   "coste": {
+    "tipo": "ninguno",
+    "cantidad": 0
+   },
+   "frecuencia": "libre",
+   "dado": "",
+   "texto": "Cuando decides no equiparte armadura, tienes una puntuación de Armadura base de 3 + tu Fuerza y usas estos umbrales de daño base:\n- _Grado 1:_ 9/19\n- _Grado 2:_ 11/24\n- _Grado 3:_ 13/31\n- _Grado 4:_ 15/38"
+  },
+  {
+   "id": "dom-forceful-push",
+   "tipo": "dominio",
+   "nombre": "Empujón contundente",
+   "nombreOriginal": "Forceful Push",
+   "dominio": "Valor",
+   "nivel": 1,
+   "categoria": "Habilidad",
+   "costeRecuperacion": 0,
+   "coste": {
+    "tipo": "ninguno",
+    "cantidad": 0
+   },
+   "frecuencia": "libre",
+   "dado": "",
+   "texto": "Ataca con tu arma principal a un objetivo a distancia Cuerpo a cuerpo. Si tienes éxito, le causas daño y lo empujas hasta distancia Cercana. Si tienes éxito con Esperanza, añade un **d6** a tu tirada de daño.\nAdemás, puedes **gastar 1 de Esperanza** para dejarlo _Vulnerable_ de forma temporal."
+  },
+  {
+   "id": "dom-i-am-your-shield",
+   "tipo": "dominio",
+   "nombre": "Soy tu escudo",
+   "nombreOriginal": "I Am Your Shield",
+   "dominio": "Valor",
+   "nivel": 1,
+   "categoria": "Habilidad",
+   "costeRecuperacion": 1,
+   "coste": {
+    "tipo": "estres",
+    "cantidad": 1
+   },
+   "frecuencia": "libre",
+   "dado": "",
+   "texto": "Cuando un aliado a distancia Muy cercana va a recibir daño, puedes **marcar 1 de Estrés** para interponerte y convertirte tú en el objetivo del ataque. Cuando recibas el daño de ese ataque, puedes marcar tantas casillas de Armadura como quieras."
+  },
+  {
+   "id": "clase-bard",
+   "tipo": "clase",
+   "nombre": "Bardo",
+   "nombreOriginal": "Bard",
+   "dominios": [
+    "Grace",
+    "Codex"
+   ],
+   "evasion": 10,
+   "vida": 5,
+   "objetos": "Una novela romántica o una carta que nunca se abrió",
+   "rasgoEsperanza": {
+    "nombre": "Montar una escena",
+    "texto": "**Gasta 3 de Esperanza** para dejar _Distraído_ de forma temporal a un objetivo a distancia Cercana, lo que le da un −2 a su Dificultad."
+   },
+   "rasgos": [
+    {
+     "nombre": "Arenga",
+     "texto": "Una vez por sesión, describe cómo arengas al grupo y date a ti y a cada uno de tus aliados un dado de Arenga. A nivel 1, tu dado de Arenga es un **d6**. Un PJ puede gastar su dado de Arenga tirándolo y sumando el resultado a su tirada de acción, de reacción o de daño, o para recuperar tanto Estrés como el resultado. Al final de cada sesión, se retiran los dados de Arenga no gastados. A nivel 5, tu dado de Arenga pasa a ser un **d8**."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "clase-druid",
+   "tipo": "clase",
+   "nombre": "Druida",
+   "nombreOriginal": "Druid",
+   "dominios": [
+    "Sage",
+    "Arcana"
+   ],
+   "evasion": 10,
+   "vida": 6,
+   "objetos": "Una bolsita de piedras y huesos o un colgante extraño encontrado en la tierra",
+   "rasgoEsperanza": {
+    "nombre": "Evolución",
+    "texto": "**Gasta 3 de Esperanza** para transformarte en una Forma bestial sin marcar Estrés. Cuando lo hagas, elige un rasgo y súmale +1 hasta que abandones esa Forma bestial."
+   },
+   "rasgos": [
+    {
+     "nombre": "Forma bestial",
+     "texto": "Marca 1 de Estrés para transformarte mágicamente en una criatura de tu grado o inferior de la lista de Formas bestiales. Puedes abandonar esta forma cuando quieras. Mientras estás transformado no puedes usar armas ni lanzar hechizos de cartas de dominio, pero sí usar tus otros rasgos o habilidades. Los hechizos que lanzaste antes de transformarte siguen activos durante su duración normal, y puedes hablar y comunicarte con normalidad. Además, obtienes los rasgos de la Forma bestial, sumas su bonificador de Evasión a tu Evasión y usas el rasgo indicado en su perfil para atacar. Mientras estás en una Forma bestial, tu armadura pasa a formar parte de tu cuerpo y marcas casillas de Armadura como siempre; al abandonar la forma, esas casillas siguen marcadas. Si marcas tu último punto de Vida, abandonas la forma automáticamente."
+    },
+    {
+     "nombre": "Toque salvaje",
+     "texto": "Puedes crear a voluntad efectos sutiles e inofensivos relacionados con la naturaleza, como hacer que una flor crezca de golpe, invocar una ligera ráfaga de viento o encender una hoguera."
+    }
+   ],
+   "texto": "Nota: la lista de Formas bestiales todavía no está en la biblioteca."
+  },
+  {
+   "id": "clase-guardian",
+   "tipo": "clase",
+   "nombre": "Guardián",
+   "nombreOriginal": "Guardian",
+   "dominios": [
+    "Valor",
+    "Blade"
+   ],
+   "evasion": 9,
+   "vida": 7,
+   "objetos": "Un tótem de tu mentor o una llave secreta",
+   "rasgoEsperanza": {
+    "nombre": "Tanque de primera línea",
+    "texto": "**Gasta 3 de Esperanza** para recuperar 2 casillas de Armadura."
+   },
+   "rasgos": [
+    {
+     "nombre": "Imparable",
+     "texto": "Una vez por descanso largo, puedes volverte _Imparable_. Obtienes un dado de Imparable. A nivel 1, tu dado de Imparable es un **d4**. Colócalo en tu hoja de personaje, en su espacio, empezando con el 1 hacia arriba. Después de hacer una tirada de daño que quite 1 o más puntos de Vida a un objetivo, sube en uno el valor del dado. Cuando el valor fuera a superar su máximo o cuando termine la escena, retira el dado y dejas de estar _Imparable_. A nivel 5, tu dado de Imparable pasa a ser un **d6**.\nMientras estás _Imparable_, obtienes estos beneficios:\n- Reduces la gravedad del daño físico un umbral (Grave a Mayor, Mayor a Leve, Leve a ninguno).\n- Sumas el valor actual del dado de Imparable a tu tirada de daño.\n- No puedes quedar _Inmovilizado_ ni _Vulnerable_."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "clase-ranger",
+   "tipo": "clase",
+   "nombre": "Explorador",
+   "nombreOriginal": "Ranger",
+   "dominios": [
+    "Bone",
+    "Sage"
+   ],
+   "evasion": 12,
+   "vida": 6,
+   "objetos": "Un trofeo de tu primera presa o una brújula que parece rota",
+   "rasgoEsperanza": {
+    "nombre": "Contenerlos",
+    "texto": "**Gasta 3 de Esperanza** cuando tengas éxito en un ataque con un arma para usar esa misma tirada contra otros dos adversarios dentro del alcance del ataque."
+   },
+   "rasgos": [
+    {
+     "nombre": "Concentración del explorador",
+     "texto": "**Gasta 1 de Esperanza** y ataca a un objetivo. Si tienes éxito, causas el daño normal del ataque y conviertes temporalmente al objetivo en tu _Presa_. Hasta que este rasgo termine o conviertas a otra criatura en tu _Presa_, obtienes estos beneficios contra tu _Presa_:\n- Sabes exactamente en qué dirección está.\n- Cuando le causas daño, debe marcar 1 de Estrés.\n- Cuando fallas un ataque contra ella, puedes terminar este rasgo para repetir tus dados de Dualidad."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "clase-rogue",
+   "tipo": "clase",
+   "nombre": "Pícaro",
+   "nombreOriginal": "Rogue",
+   "dominios": [
+    "Midnight",
+    "Grace"
+   ],
+   "evasion": 12,
+   "vida": 6,
+   "objetos": "Un juego de herramientas de falsificación o un garfio de escalada",
+   "rasgoEsperanza": {
+    "nombre": "Esquiva del pícaro",
+    "texto": "**Gasta 3 de Esperanza** para obtener un +2 a tu Evasión hasta la próxima vez que un ataque tenga éxito contra ti. Si no, el bonificador dura hasta tu próximo descanso."
+   },
+   "rasgos": [
+    {
+     "nombre": "Encubierto",
+     "texto": "Siempre que fueras a quedar _Oculto_, quedas _Encubierto_. Además de los beneficios de _Oculto_, mientras estás _Encubierto_ sigues sin ser visto si te quedas quieto cuando un adversario se mueve a donde normalmente te vería. Después de atacar o de terminar un movimiento en la línea de visión de un adversario, dejas de estar _Encubierto_."
+    },
+    {
+     "nombre": "Ataque furtivo",
+     "texto": "Cuando tienes éxito en un ataque mientras estás _Encubierto_ o mientras un aliado está a distancia Cuerpo a cuerpo de tu objetivo, suma a tu tirada de daño tantos **d6** como tu grado.\n- Nivel 1 → grado 1\n- Niveles 2-4 → grado 2\n- Niveles 5-7 → grado 3\n- Niveles 8-10 → grado 4"
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "clase-seraph",
+   "tipo": "clase",
+   "nombre": "Serafín",
+   "nombreOriginal": "Seraph",
+   "dominios": [
+    "Splendor",
+    "Valor"
+   ],
+   "evasion": 9,
+   "vida": 7,
+   "objetos": "Un hatillo de ofrendas o un sigilo de tu dios",
+   "rasgoEsperanza": {
+    "nombre": "Soporte vital",
+    "texto": "**Gasta 3 de Esperanza** para que un aliado a distancia Cercana recupere 1 punto de Vida."
+   },
+   "rasgos": [
+    {
+     "nombre": "Dados de Plegaria",
+     "texto": "Al empezar cada sesión, tira tantos **d4** como el rasgo de Lanzamiento de tu subclase y colócalos en tu hoja, en su espacio. Son tus dados de Plegaria. Puedes gastar los que quieras para ayudarte a ti o a un aliado a distancia Lejana. Puedes usar el valor de un dado gastado para reducir el daño recibido, sumarlo al resultado de una tirada después de hacerla o ganar tanta Esperanza como el resultado. Al final de cada sesión, se retiran los dados de Plegaria no gastados."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "clase-sorcerer",
+   "tipo": "clase",
+   "nombre": "Hechicero",
+   "nombreOriginal": "Sorcerer",
+   "dominios": [
+    "Arcana",
+    "Midnight"
+   ],
+   "evasion": 10,
+   "vida": 6,
+   "objetos": "Un orbe que susurra o una reliquia familiar",
+   "rasgoEsperanza": {
+    "nombre": "Magia volátil",
+    "texto": "**Gasta 3 de Esperanza** para repetir los dados de daño que quieras en un ataque que cause daño mágico."
+   },
+   "rasgos": [
+    {
+     "nombre": "Sentido arcano",
+     "texto": "Percibes la presencia de personas y objetos mágicos a distancia Cercana."
+    },
+    {
+     "nombre": "Ilusión menor",
+     "texto": "Haz una **tirada de Lanzamiento (10)**. Si tienes éxito, creas una pequeña ilusión visual no más grande que tú a distancia Cercana. La ilusión resulta convincente para cualquiera que esté a distancia Cercana o más lejos."
+    },
+    {
+     "nombre": "Canalizar poder puro",
+     "texto": "Una vez por descanso largo, puedes pasar una carta de dominio de tu equipo a tu reserva y elegir una opción:\n- Ganar tanta Esperanza como el nivel de la carta.\n- Potenciar un hechizo que cause daño, con un bonificador a la tirada de daño igual al doble del nivel de la carta."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "clase-warrior",
+   "tipo": "clase",
+   "nombre": "Guerrero",
+   "nombreOriginal": "Warrior",
+   "dominios": [
+    "Blade",
+    "Bone"
+   ],
+   "evasion": 11,
+   "vida": 6,
+   "objetos": "El dibujo de un amor o una piedra de afilar",
+   "rasgoEsperanza": {
+    "nombre": "Sin piedad",
+    "texto": "**Gasta 3 de Esperanza** para obtener un +1 a tus tiradas de ataque hasta tu próximo descanso."
+   },
+   "rasgos": [
+    {
+     "nombre": "Ataque de oportunidad",
+     "texto": "Si un adversario a distancia Cuerpo a cuerpo intenta salir de esa distancia, haz una tirada de reacción con el rasgo que elijas contra su Dificultad. Si tienes éxito, elige un efecto (dos si es un éxito crítico):\n- No puede moverse de donde está.\n- Le causas tanto daño como el de tu arma principal.\n- Te mueves con él."
+    },
+    {
+     "nombre": "Entrenamiento de combate",
+     "texto": "Ignoras la carga al equiparte armas. Cuando causas daño físico, obtienes un bonificador a la tirada de daño igual a tu nivel."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "clase-wizard",
+   "tipo": "clase",
+   "nombre": "Mago",
+   "nombreOriginal": "Wizard",
+   "dominios": [
+    "Codex",
+    "Splendor"
+   ],
+   "evasion": 11,
+   "vida": 5,
+   "objetos": "Un libro que intentas traducir o una diminuta mascota elemental inofensiva",
+   "rasgoEsperanza": {
+    "nombre": "Esta vez no",
+    "texto": "**Gasta 3 de Esperanza** para obligar a un adversario a distancia Lejana a repetir una tirada de ataque o de daño."
+   },
+   "rasgos": [
+    {
+     "nombre": "Prestidigitación",
+     "texto": "Puedes crear a voluntad efectos mágicos sutiles e inofensivos. Por ejemplo, cambiar el color de un objeto, crear un olor, encender una vela, hacer flotar un objeto diminuto, iluminar una habitación o reparar un objeto pequeño."
+    },
+    {
+     "nombre": "Patrones extraños",
+     "texto": "Elige un número del 1 al 12. Cuando saques ese número en un dado de Dualidad, ganas 1 de Esperanza o recuperas 1 de Estrés.\nPuedes cambiar el número cuando hagas un descanso largo."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "sub-troubadour",
+   "tipo": "subclase",
+   "nombre": "Trovador",
+   "nombreOriginal": "Troubadour",
+   "clase": "Bardo",
+   "rasgoLanzamiento": "Presencia",
+   "rasgos": [
+    {
+     "nombre": "Intérprete dotado",
+     "texto": "Puedes tocar tres tipos de canciones, cada una una vez por descanso largo; describe cómo actúas para los demás y obtén el beneficio:\n- _Canción relajante:_ Tú y todos los aliados a distancia Cercana recuperáis 1 punto de Vida.\n- _Canción épica:_ Deja _Vulnerable_ de forma temporal a un objetivo a distancia Cercana.\n- _Canción desgarradora:_ Tú y todos los aliados a distancia Cercana ganáis 1 de Esperanza."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "sub-wordsmith",
+   "tipo": "subclase",
+   "nombre": "Maestro de la palabra",
+   "nombreOriginal": "Wordsmith",
+   "clase": "Bardo",
+   "rasgoLanzamiento": "Presencia",
+   "rasgos": [
+    {
+     "nombre": "Discurso enardecedor",
+     "texto": "Una vez por descanso largo, puedes dar un discurso sincero e inspirador. Todos los aliados a distancia Lejana recuperan 2 de Estrés."
+    },
+    {
+     "nombre": "Corazón de poeta",
+     "texto": "Después de hacer una tirada de acción para impresionar, persuadir u ofender a alguien, puedes **gastar 1 de Esperanza** para sumar un **d4** a la tirada."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "sub-warden-of-the-elements",
+   "tipo": "subclase",
+   "nombre": "Guardián de los Elementos",
+   "nombreOriginal": "Warden of the Elements",
+   "clase": "Druida",
+   "rasgoLanzamiento": "Instinto",
+   "rasgos": [
+    {
+     "nombre": "Encarnación elemental",
+     "texto": "**Marca 1 de Estrés** para _Canalizar_ uno de estos elementos hasta que recibas daño Grave o hasta tu próximo descanso:\n- _Fuego:_ Cuando un adversario a distancia Cuerpo a cuerpo te causa daño, recibe **1d10** de daño mágico.\n- _Tierra:_ Obtienes un bonificador a tus umbrales de daño igual a tu Competencia.\n- _Agua:_ Cuando causas daño a un adversario a distancia Cuerpo a cuerpo, todos los demás adversarios a distancia Muy cercana deben marcar 1 de Estrés.\n- _Aire:_ Puedes levitar y tienes ventaja en las tiradas de Agilidad."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "sub-warden-of-renewal",
+   "tipo": "subclase",
+   "nombre": "Guardián de la Renovación",
+   "nombreOriginal": "Warden of Renewal",
+   "clase": "Druida",
+   "rasgoLanzamiento": "Instinto",
+   "rasgos": [
+    {
+     "nombre": "Claridad de la naturaleza",
+     "texto": "Una vez por descanso largo, puedes crear un espacio de serenidad natural a distancia Cercana. Cuando pasas unos minutos descansando en ese espacio, recuperas tanto Estrés como tu Instinto, repartido como quieras entre tú y tus aliados."
+    },
+    {
+     "nombre": "Regeneración",
+     "texto": "Toca a una criatura y **gasta 3 de Esperanza**. Esa criatura recupera **1d4** puntos de Vida."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "sub-stalwart",
+   "tipo": "subclase",
+   "nombre": "Inquebrantable",
+   "nombreOriginal": "Stalwart",
+   "clase": "Guardián",
+   "rasgoLanzamiento": "",
+   "rasgos": [
+    {
+     "nombre": "Firme",
+     "texto": "Obtienes un +1 permanente a tus umbrales de daño."
+    },
+    {
+     "nombre": "Voluntad de hierro",
+     "texto": "Cuando recibes daño físico, puedes **marcar una casilla de Armadura adicional** para reducir la gravedad."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "sub-vengeance",
+   "tipo": "subclase",
+   "nombre": "Venganza",
+   "nombreOriginal": "Vengeance",
+   "clase": "Guardián",
+   "rasgoLanzamiento": "",
+   "rasgos": [
+    {
+     "nombre": "Tranquilo",
+     "texto": "Obtienes una casilla de Estrés adicional."
+    },
+    {
+     "nombre": "Revancha",
+     "texto": "Cuando un adversario a distancia Cuerpo a cuerpo tiene éxito en un ataque contra ti, puedes **marcar 2 de Estrés** para obligar al atacante a marcar 1 punto de Vida."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "sub-beastbound",
+   "tipo": "subclase",
+   "nombre": "Vinculado a una bestia",
+   "nombreOriginal": "Beastbound",
+   "clase": "Explorador",
+   "rasgoLanzamiento": "Agilidad",
+   "rasgos": [
+    {
+     "nombre": "Compañero",
+     "texto": "Tienes un compañero animal de tu elección (a discreción del DJ). Se queda a tu lado salvo que le digas lo contrario.\nUsa la hoja de Compañero del Explorador. Cuando subas de nivel a tu personaje, elige también una mejora para tu compañero en esa hoja."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "sub-wayfinder",
+   "tipo": "subclase",
+   "nombre": "Buscasendas",
+   "nombreOriginal": "Wayfinder",
+   "clase": "Explorador",
+   "rasgoLanzamiento": "Agilidad",
+   "rasgos": [
+    {
+     "nombre": "Depredador implacable",
+     "texto": "Cuando haces una tirada de daño, puedes **marcar 1 de Estrés** para obtener un +1 a tu Competencia. Además, cuando causas daño Grave a un adversario, debe marcar 1 de Estrés."
+    },
+    {
+     "nombre": "Camino adelante",
+     "texto": "Cuando viajas a un lugar que ya has visitado o llevas un objeto que ha estado allí, puedes identificar el camino más corto y directo a tu destino."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "sub-nightwalker",
+   "tipo": "subclase",
+   "nombre": "Caminante nocturno",
+   "nombreOriginal": "Nightwalker",
+   "clase": "Pícaro",
+   "rasgoLanzamiento": "Destreza",
+   "rasgos": [
+    {
+     "nombre": "Paso de sombra",
+     "texto": "Puedes moverte de sombra en sombra. Cuando entras en una zona de oscuridad o en la sombra de otra criatura u objeto, puedes **marcar 1 de Estrés** para desaparecer y reaparecer dentro de otra sombra a distancia Lejana. Al reaparecer, quedas _Encubierto_."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "sub-syndicate",
+   "tipo": "subclase",
+   "nombre": "Sindicato",
+   "nombreOriginal": "Syndicate",
+   "clase": "Pícaro",
+   "rasgoLanzamiento": "Destreza",
+   "rasgos": [
+    {
+     "nombre": "Bien relacionado",
+     "texto": "Cuando llegas a una ciudad o un entorno importante, conoces a alguien que vive allí. Ponle nombre, anota en qué crees que podría serte útil y elige un dato de esta lista:\n- Me debe un favor, pero será difícil de encontrar.\n- Me va a pedir algo a cambio.\n- Siempre está metido en algún lío.\n- Estuvimos juntos. Es una larga historia.\n- No acabamos bien."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "sub-divine-wielder",
+   "tipo": "subclase",
+   "nombre": "Portador divino",
+   "nombreOriginal": "Divine Wielder",
+   "clase": "Serafín",
+   "rasgoLanzamiento": "Fuerza",
+   "rasgos": [
+    {
+     "nombre": "Arma espiritual",
+     "texto": "Cuando tienes equipada un arma con alcance Cuerpo a cuerpo o Muy cercano, puede salir volando de tu mano para atacar a un adversario a distancia Cercana y volver a ti. Puedes **marcar 1 de Estrés** para alcanzar con la misma tirada de ataque a otro adversario dentro del alcance."
+    },
+    {
+     "nombre": "Toque compasivo",
+     "texto": "Una vez por descanso largo, toca a una criatura para que recupere 2 puntos de Vida o 2 de Estrés."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "sub-winged-sentinel",
+   "tipo": "subclase",
+   "nombre": "Centinela alado",
+   "nombreOriginal": "Winged Sentinel",
+   "clase": "Serafín",
+   "rasgoLanzamiento": "Fuerza",
+   "rasgos": [
+    {
+     "nombre": "Alas de luz",
+     "texto": "Puedes volar. Mientras vuelas, puedes hacer lo siguiente:\n- **Marcar 1 de Estrés** para levantar y llevar a otra criatura dispuesta de tu tamaño o menor.\n- **Gastar 1 de Esperanza** para causar **1d8** de daño adicional en un ataque con éxito."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "sub-elemental-origin",
+   "tipo": "subclase",
+   "nombre": "Origen elemental",
+   "nombreOriginal": "Elemental Origin",
+   "clase": "Hechicero",
+   "rasgoLanzamiento": "Instinto",
+   "rasgos": [
+    {
+     "nombre": "Elementalista",
+     "texto": "Al crear tu personaje, elige uno de estos elementos: aire, tierra, fuego, rayo o agua.\nPuedes moldear este elemento para crear efectos inofensivos. Además, **gasta 1 de Esperanza** y describe cómo tu control del elemento ayuda en una tirada de acción que estás a punto de hacer; después elige entre obtener un +2 a la tirada o un +3 a su daño."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "sub-primal-origin",
+   "tipo": "subclase",
+   "nombre": "Origen primigenio",
+   "nombreOriginal": "Primal Origin",
+   "clase": "Hechicero",
+   "rasgoLanzamiento": "Instinto",
+   "rasgos": [
+    {
+     "nombre": "Manipular la magia",
+     "texto": "Tu origen primigenio te permite modificar la esencia de la propia magia. Después de lanzar un hechizo o atacar con un arma que cause daño mágico, puedes **marcar 1 de Estrés** para elegir una opción:\n- Ampliar el alcance del hechizo o del ataque un escalón.\n- Obtener un +2 al resultado de la tirada de acción.\n- Duplicar un dado de daño de tu elección.\n- Alcanzar a un objetivo adicional dentro del alcance."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "sub-call-of-the-brave",
+   "tipo": "subclase",
+   "nombre": "Llamada del Valiente",
+   "nombreOriginal": "Call of the Brave",
+   "clase": "Guerrero",
+   "rasgoLanzamiento": "",
+   "rasgos": [
+    {
+     "nombre": "Valor",
+     "texto": "Cuando fallas una tirada con Miedo, ganas 1 de Esperanza."
+    },
+    {
+     "nombre": "Ritual de batalla",
+     "texto": "Una vez por descanso largo, antes de intentar algo increíblemente peligroso o de enfrentarte a un enemigo claramente superior, describe qué ritual haces o cómo te preparas. Al hacerlo, recuperas 2 de Estrés y ganas 2 de Esperanza."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "sub-call-of-the-slayer",
+   "tipo": "subclase",
+   "nombre": "Llamada del Matador",
+   "nombreOriginal": "Call of the Slayer",
+   "clase": "Guerrero",
+   "rasgoLanzamiento": "",
+   "rasgos": [
+    {
+     "nombre": "Matador",
+     "texto": "Obtienes una reserva de dados llamados dados de Matador. En una tirada con Esperanza, puedes poner un **d6** en esta carta en vez de ganar Esperanza, añadiéndolo a la reserva. Puedes guardar tantos dados de Matador como tu Competencia. Cuando hagas una tirada de ataque o de daño, puedes gastar los que quieras, tirarlos y sumar su resultado. Al final de cada sesión, retira los dados de Matador no gastados y gana 1 de Esperanza por cada uno."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "sub-school-of-knowledge",
+   "tipo": "subclase",
+   "nombre": "Escuela del Conocimiento",
+   "nombreOriginal": "School of Knowledge",
+   "clase": "Mago",
+   "rasgoLanzamiento": "Conocimiento",
+   "rasgos": [
+    {
+     "nombre": "Preparado",
+     "texto": "Toma una carta de dominio adicional de tu nivel o inferior de un dominio al que tengas acceso."
+    },
+    {
+     "nombre": "Experto",
+     "texto": "Cuando uses una Experiencia, puedes **marcar 1 de Estrés** en vez de gastar Esperanza. Si lo haces, duplica el modificador de esa Experiencia en la tirada."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "sub-school-of-war",
+   "tipo": "subclase",
+   "nombre": "Escuela de la Guerra",
+   "nombreOriginal": "School of War",
+   "clase": "Mago",
+   "rasgoLanzamiento": "Conocimiento",
+   "rasgos": [
+    {
+     "nombre": "Mago de batalla",
+     "texto": "Has centrado tus estudios en convertirte en una fuerza invencible en el campo de batalla. Obtienes una casilla de Vida adicional."
+    },
+    {
+     "nombre": "Enfrenta tu miedo",
+     "texto": "Cuando tienes éxito con Miedo en una tirada de ataque, causas **1d10** de daño mágico adicional."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "asc-clank",
+   "tipo": "ascendencia",
+   "nombre": "Clank",
+   "nombreOriginal": "Clank",
+   "rasgos": [
+    {
+     "nombre": "Diseño con propósito",
+     "texto": "Decide quién te fabricó y con qué propósito. Al crear tu personaje, elige la Experiencia que mejor encaje con ese propósito y obtén un +1 permanente a ella."
+    },
+    {
+     "nombre": "Eficiente",
+     "texto": "Cuando haces un descanso corto, puedes elegir una acción de descanso largo en vez de una de descanso corto."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "asc-drakona",
+   "tipo": "ascendencia",
+   "nombre": "Drakona",
+   "nombreOriginal": "Drakona",
+   "rasgos": [
+    {
+     "nombre": "Escamas",
+     "texto": "Tus escamas te protegen de forma natural. Cuando fueras a recibir daño Grave, puedes **marcar 1 de Estrés** para marcar 1 punto de Vida menos."
+    },
+    {
+     "nombre": "Aliento elemental",
+     "texto": "Elige un elemento para tu aliento (por ejemplo, electricidad, fuego o hielo). Puedes usarlo contra un objetivo o grupo de objetivos a distancia Muy cercana, tratándolo como un arma de Instinto que causa **d8** de daño mágico usando tu Competencia."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "asc-dwarf",
+   "tipo": "ascendencia",
+   "nombre": "Enano",
+   "nombreOriginal": "Dwarf",
+   "rasgos": [
+    {
+     "nombre": "Piel gruesa",
+     "texto": "Cuando recibes daño Leve, puedes **marcar 2 de Estrés** en vez de marcar 1 punto de Vida."
+    },
+    {
+     "nombre": "Fortaleza aumentada",
+     "texto": "**Gasta 3 de Esperanza** para reducir a la mitad el daño físico que recibes."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "asc-elf",
+   "tipo": "ascendencia",
+   "nombre": "Elfo",
+   "nombreOriginal": "Elf",
+   "rasgos": [
+    {
+     "nombre": "Reflejos rápidos",
+     "texto": "**Marca 1 de Estrés** para tener ventaja en una tirada de reacción."
+    },
+    {
+     "nombre": "Trance celestial",
+     "texto": "Durante un descanso, puedes entrar en trance para elegir una acción de descanso adicional."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "asc-faerie",
+   "tipo": "ascendencia",
+   "nombre": "Faerie",
+   "nombreOriginal": "Faerie",
+   "rasgos": [
+    {
+     "nombre": "Doblasuerte",
+     "texto": "Una vez por sesión, después de que tú o un aliado dispuesto a distancia Cercana haga una tirada de acción, puedes **gastar 3 de Esperanza** para repetir los dados de Dualidad."
+    },
+    {
+     "nombre": "Alas",
+     "texto": "Puedes volar. Mientras vuelas, puedes **marcar 1 de Estrés** después de que un adversario te ataque para obtener un +2 a tu Evasión contra ese ataque."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "asc-faun",
+   "tipo": "ascendencia",
+   "nombre": "Fauno",
+   "nombreOriginal": "Faun",
+   "rasgos": [
+    {
+     "nombre": "Salto caprino",
+     "texto": "Puedes saltar a cualquier punto a distancia Cercana como si fuera un movimiento normal, lo que te permite sortear obstáculos, saltar huecos o superar barreras con facilidad."
+    },
+    {
+     "nombre": "Coz",
+     "texto": "Cuando tienes éxito en un ataque contra un objetivo a distancia Cuerpo a cuerpo, puedes **marcar 1 de Estrés** para impulsarte con una patada contra él, causar **2d6** de daño adicional y empujar hasta distancia Muy cercana a ti mismo o al objetivo."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "asc-firbolg",
+   "tipo": "ascendencia",
+   "nombre": "Firbolg",
+   "nombreOriginal": "Firbolg",
+   "rasgos": [
+    {
+     "nombre": "Carga",
+     "texto": "Cuando tienes éxito en una tirada de Agilidad para moverte desde distancia Lejana o Muy lejana hasta distancia Cuerpo a cuerpo de uno o más objetivos, puedes **marcar 1 de Estrés** para causar **1d12** de daño físico a todos los objetivos a distancia Cuerpo a cuerpo."
+    },
+    {
+     "nombre": "Inquebrantable",
+     "texto": "Cuando fueras a marcar Estrés, tira un **d6**. Si sale un 6, no lo marcas."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "asc-fungril",
+   "tipo": "ascendencia",
+   "nombre": "Fungril",
+   "nombreOriginal": "Fungril",
+   "rasgos": [
+    {
+     "nombre": "Red fungril",
+     "texto": "Haz una **tirada de Instinto (12)** para usar tu red micelial y hablar con otros de tu ascendencia. Si tienes éxito, puedes comunicarte a cualquier distancia."
+    },
+    {
+     "nombre": "Conexión con la muerte",
+     "texto": "Mientras tocas un cadáver que haya muerto hace poco, puedes **marcar 1 de Estrés** para extraer de él un recuerdo relacionado con una emoción o sensación concreta que elijas."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "asc-galapa",
+   "tipo": "ascendencia",
+   "nombre": "Galapa",
+   "nombreOriginal": "Galapa",
+   "rasgos": [
+    {
+     "nombre": "Caparazón",
+     "texto": "Obtienes un bonificador a tus umbrales de daño igual a tu Competencia."
+    },
+    {
+     "nombre": "Replegarse",
+     "texto": "**Marca 1 de Estrés** para meterte en tu caparazón. Mientras estás dentro, tienes resistencia al daño físico, desventaja en las tiradas de acción y no puedes moverte."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "asc-giant",
+   "tipo": "ascendencia",
+   "nombre": "Gigante",
+   "nombreOriginal": "Giant",
+   "rasgos": [
+    {
+     "nombre": "Resistencia",
+     "texto": "Al crear tu personaje, obtienes una casilla de Vida adicional."
+    },
+    {
+     "nombre": "Alcance",
+     "texto": "Trata cualquier arma, habilidad, hechizo u otro rasgo con alcance Cuerpo a cuerpo como si tuviera alcance Muy cercano."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "asc-goblin",
+   "tipo": "ascendencia",
+   "nombre": "Goblin",
+   "nombreOriginal": "Goblin",
+   "rasgos": [
+    {
+     "nombre": "Pies firmes",
+     "texto": "Ignoras la desventaja en las tiradas de Agilidad."
+    },
+    {
+     "nombre": "Sentido del peligro",
+     "texto": "Una vez por descanso, **marca 1 de Estrés** para obligar a un adversario a repetir un ataque contra ti o contra un aliado a distancia Muy cercana."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "asc-halfling",
+   "tipo": "ascendencia",
+   "nombre": "Mediano",
+   "nombreOriginal": "Halfling",
+   "rasgos": [
+    {
+     "nombre": "Traesuerte",
+     "texto": "Al empezar cada sesión, todo tu grupo gana 1 de Esperanza."
+    },
+    {
+     "nombre": "Brújula interior",
+     "texto": "Cuando sacas un 1 en tu dado de Esperanza, puedes repetirlo."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "asc-human",
+   "tipo": "ascendencia",
+   "nombre": "Humano",
+   "nombreOriginal": "Human",
+   "rasgos": [
+    {
+     "nombre": "Gran aguante",
+     "texto": "Al crear tu personaje, obtienes una casilla de Estrés adicional."
+    },
+    {
+     "nombre": "Adaptabilidad",
+     "texto": "Cuando fallas una tirada en la que usaste una de tus Experiencias, puedes **marcar 1 de Estrés** para repetirla."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "asc-infernis",
+   "tipo": "ascendencia",
+   "nombre": "Infernis",
+   "nombreOriginal": "Infernis",
+   "rasgos": [
+    {
+     "nombre": "Intrépido",
+     "texto": "Cuando sacas una tirada con Miedo, puedes **marcar 2 de Estrés** para convertirla en una tirada con Esperanza."
+    },
+    {
+     "nombre": "Semblante terrible",
+     "texto": "Tienes ventaja en las tiradas para intimidar a criaturas hostiles."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "asc-katari",
+   "tipo": "ascendencia",
+   "nombre": "Katari",
+   "nombreOriginal": "Katari",
+   "rasgos": [
+    {
+     "nombre": "Instintos felinos",
+     "texto": "Cuando haces una tirada de Agilidad, puedes **gastar 2 de Esperanza** para repetir tu dado de Esperanza."
+    },
+    {
+     "nombre": "Garras retráctiles",
+     "texto": "Haz una **tirada de Agilidad** para arañar a un objetivo a distancia Cuerpo a cuerpo. Si tienes éxito, queda _Vulnerable_ de forma temporal."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "asc-orc",
+   "tipo": "ascendencia",
+   "nombre": "Orco",
+   "nombreOriginal": "Orc",
+   "rasgos": [
+    {
+     "nombre": "Robusto",
+     "texto": "Cuando te queda 1 punto de Vida, los ataques contra ti tienen desventaja."
+    },
+    {
+     "nombre": "Colmillos",
+     "texto": "Cuando tienes éxito en un ataque contra un objetivo a distancia Cuerpo a cuerpo, puedes **gastar 1 de Esperanza** para cornearlo con tus colmillos y causar **1d6** de daño adicional."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "asc-ribbet",
+   "tipo": "ascendencia",
+   "nombre": "Ribbet",
+   "nombreOriginal": "Ribbet",
+   "rasgos": [
+    {
+     "nombre": "Anfibio",
+     "texto": "Puedes respirar y moverte con naturalidad bajo el agua."
+    },
+    {
+     "nombre": "Lengua larga",
+     "texto": "Puedes usar tu larga lengua para agarrar cosas a distancia Cercana. **Marca 1 de Estrés** para usar tu lengua como un arma de Destreza de alcance Cercano que causa **d12** de daño físico usando tu Competencia."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "asc-simiah",
+   "tipo": "ascendencia",
+   "nombre": "Simiah",
+   "nombreOriginal": "Simiah",
+   "rasgos": [
+    {
+     "nombre": "Trepador nato",
+     "texto": "Tienes ventaja en las tiradas de Agilidad para mantener el equilibrio y trepar."
+    },
+    {
+     "nombre": "Ágil",
+     "texto": "Al crear tu personaje, obtienes un +1 permanente a tu Evasión."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "com-highborne",
+   "tipo": "comunidad",
+   "nombre": "Alta cuna",
+   "nombreOriginal": "Highborne",
+   "adjetivos": "afables, francos, intrigantes, emprendedores, ostentosos e imperturbables",
+   "rasgos": [
+    {
+     "nombre": "Privilegio",
+     "texto": "Tienes ventaja en las tiradas para tratar con nobles, negociar precios o aprovechar tu reputación para conseguir lo que quieres."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "com-loreborne",
+   "tipo": "comunidad",
+   "nombre": "Cuna del saber",
+   "nombreOriginal": "Loreborne",
+   "adjetivos": "directos, elocuentes, curiosos, pacientes, apasionados e ingeniosos",
+   "rasgos": [
+    {
+     "nombre": "Leído",
+     "texto": "Tienes ventaja en las tiradas relacionadas con la historia, la cultura o la política de una persona o un lugar importantes."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "com-orderborne",
+   "tipo": "comunidad",
+   "nombre": "Cuna del orden",
+   "nombreOriginal": "Orderborne",
+   "adjetivos": "ambiciosos, benévolos, reflexivos, prudentes, sarcásticos y estoicos",
+   "rasgos": [
+    {
+     "nombre": "Entregado",
+     "texto": "Anota tres dichos o valores que te inculcó tu educación. Una vez por descanso, cuando describas cómo encarnas uno de esos principios con tu acción actual, puedes tirar un **d20** como dado de Esperanza."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "com-ridgeborne",
+   "tipo": "comunidad",
+   "nombre": "Cuna de las cumbres",
+   "nombreOriginal": "Ridgeborne",
+   "adjetivos": "audaces, duros, indomables, leales, reservados y tozudos",
+   "rasgos": [
+    {
+     "nombre": "Paso seguro",
+     "texto": "Tienes ventaja en las tiradas para atravesar acantilados y cornisas peligrosos, orientarte en entornos hostiles y usar tus conocimientos de supervivencia."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "com-seaborne",
+   "tipo": "comunidad",
+   "nombre": "Cuna del mar",
+   "nombreOriginal": "Seaborne",
+   "adjetivos": "francos, colaboradores, exuberantes, fieros, resueltos y curtidos",
+   "rasgos": [
+    {
+     "nombre": "Conocer la marea",
+     "texto": "Percibes el flujo y reflujo de la vida. Cuando sacas una tirada con Miedo, pon una ficha en tu carta de comunidad. Puedes tener tantas fichas como tu nivel. Antes de hacer una tirada de acción, puedes gastar las fichas que quieras para obtener un +1 a la tirada por cada ficha gastada. Al final de cada sesión, retira todas las fichas que no hayas gastado."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "com-slyborne",
+   "tipo": "comunidad",
+   "nombre": "Cuna del hampa",
+   "nombreOriginal": "Slyborne",
+   "adjetivos": "calculadores, astutos, temibles, perspicaces, sagaces y tenaces",
+   "rasgos": [
+    {
+     "nombre": "Granuja",
+     "texto": "Tienes ventaja en las tiradas para negociar con criminales, detectar mentiras o encontrar un lugar seguro donde esconderte."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "com-underborne",
+   "tipo": "comunidad",
+   "nombre": "Cuna subterránea",
+   "nombreOriginal": "Underborne",
+   "adjetivos": "serenos, esquivos, indomables, innovadores, ingeniosos y sencillos",
+   "rasgos": [
+    {
+     "nombre": "Vida en penumbra",
+     "texto": "Cuando estás en una zona con poca luz o sombra densa, tienes ventaja en las tiradas para esconderte, investigar o percibir detalles en esa zona."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "com-wanderborne",
+   "tipo": "comunidad",
+   "nombre": "Cuna errante",
+   "nombreOriginal": "Wanderborne",
+   "adjetivos": "enigmáticos, generosos, alegres, fiables, espabilados y poco convencionales",
+   "rasgos": [
+    {
+     "nombre": "Hatillo nómada",
+     "texto": "Añade un hatillo nómada a tu inventario. Una vez por sesión, puedes **gastar 1 de Esperanza** para meter la mano en él y sacar un objeto corriente útil para la situación. Decide con el DJ qué objeto sacas."
+    }
+   ],
+   "texto": ""
+  },
+  {
+   "id": "com-wildborne",
+   "tipo": "comunidad",
+   "nombre": "Cuna salvaje",
+   "nombreOriginal": "Wildborne",
+   "adjetivos": "duros, leales, protectores, solitarios, sabios y vitales",
+   "rasgos": [
+    {
+     "nombre": "Pie ligero",
+     "texto": "Te mueves de forma naturalmente silenciosa. Tienes ventaja en las tiradas para moverte sin que te oigan."
+    }
+   ],
+   "texto": ""
+  }
+ ]
+}

@@ -38,6 +38,28 @@ export function usuarioValido(usuario) {
   return /^[a-z0-9._-]{3,30}$/.test(usuario);
 }
 
+// Convierte el texto de una carta en HTML seguro.
+// Admite **negrita**, _cursiva_ y líneas que empiezan por "- " como lista.
+export function formatearTexto(texto) {
+  const lineas = escapar(texto).split("\n");
+  let html = "";
+  let enLista = false;
+  for (const linea of lineas) {
+    const conFormato = linea
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/(^|[\s(])_(.+?)_(?=[\s.,;:)]|$)/g, "$1<em>$2</em>");
+    if (/^\s*-\s+/.test(linea)) {
+      if (!enLista) { html += "<ul>"; enLista = true; }
+      html += `<li>${conFormato.replace(/^\s*-\s+/, "")}</li>`;
+    } else {
+      if (enLista) { html += "</ul>"; enLista = false; }
+      if (conFormato.trim()) html += `<p>${conFormato}</p>`;
+    }
+  }
+  if (enLista) html += "</ul>";
+  return html;
+}
+
 export function escapar(texto) {
   return String(texto ?? "").replace(/[&<>"']/g, (c) => (
     { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]

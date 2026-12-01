@@ -16,8 +16,14 @@ Mesa de juego online para la campaña de Daggerheart **Punto 0**: fichas vivas, 
 | `dj.html` | Panel del DJ |
 | `jugador.html` | Pantalla del jugador |
 | `js/firebase.js` | Configuración común y utilidades |
+| `js/biblioteca.js` | Biblioteca de cartas del DJ: crear, editar, borrar e importar |
+| `datos/oficial-nivel1.json` | Contenido oficial de nivel 1 traducido al español, listo para importar |
 | `firestore.rules` | Reglas de seguridad; se pegan a mano en la consola de Firebase |
 
 ## Estado
 
-Fase 1 en construcción. Hecho: acceso y gestión de usuarios. Siguiente: biblioteca de cartas y creador de fichas.
+Fase 1 en construcción. Hecho: acceso, gestión de usuarios y biblioteca de cartas. Siguiente: creador de fichas.
+
+## Licencia del contenido de juego
+
+Este proyecto incluye material del Daggerheart System Reference Document 1.0, © Critical Role, LLC, bajo la Darrington Press Community Gaming License (DPCGL): https://darringtonpress.com/license. La traducción al español es no oficial. Daggerheart y sus marcas pertenecen a Critical Role, LLC. Proyecto no afiliado a Critical Role ni a Darrington Press.

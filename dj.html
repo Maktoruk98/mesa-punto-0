@@ -19,9 +19,9 @@
     </header>
 
     <nav class="pestanas" role="tablist" aria-label="Secciones">
-      <button role="tab" aria-selected="true">Usuarios</button>
+      <button role="tab" aria-selected="true" data-seccion="usuarios">Usuarios</button>
       <button role="tab" disabled title="Próximamente">Fichas</button>
-      <button role="tab" disabled title="Próximamente">Biblioteca de cartas</button>
+      <button role="tab" aria-selected="false" data-seccion="biblioteca">Biblioteca de cartas</button>
       <button role="tab" disabled title="Próximamente">Solicitudes</button>
       <button role="tab" disabled title="Próximamente">Objetos</button>
       <button role="tab" disabled title="Próximamente">Notas del DJ</button>
@@ -30,7 +30,7 @@
 
     <p id="estado" class="error" role="alert"></p>
 
-    <div class="columnas">
+    <div class="columnas" id="seccion-usuarios">
       <section class="panel ancha" aria-labelledby="titulo-usuarios">
         <h2 id="titulo-usuarios" style="margin:0 0 4px;font-size:18px">Usuarios</h2>
         <p class="suave" style="margin:0 0 12px;font-size:13px">Solo tú puedes ver esta lista. Los jugadores no pueden cambiar su contraseña.</p>
@@ -62,6 +62,101 @@
         </form>
       </section>
     </div>
+
+    <div class="columnas oculto" id="seccion-biblioteca">
+      <section class="panel estrecha" aria-labelledby="titulo-biblioteca">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+          <h2 id="titulo-biblioteca" style="margin:0;font-size:18px">Biblioteca</h2>
+          <button id="bib-nueva" class="principal pequeno" type="button">Nueva entrada</button>
+        </div>
+        <label>Buscar<input id="bib-buscar" placeholder="Nombre…" autocomplete="off"></label>
+        <div id="bib-filtros" class="chips" style="margin:10px 0"></div>
+        <p id="bib-contador" class="suave" style="font-size:12px;margin:0 0 8px"></p>
+        <ul id="bib-lista" class="lista-biblioteca"></ul>
+        <div class="importar">
+          <p class="suave" style="font-size:12px;margin:0">Contenido oficial de nivel 1 en español: cartas de dominio, clases, subclases, ascendencias y comunidades. Solo añade lo que falte; no toca lo que hayas editado.</p>
+          <button id="bib-importar" class="pequeno" type="button">Cargar contenido oficial</button>
+          <p id="bib-importar-estado" class="aviso" role="status"></p>
+        </div>
+      </section>
+
+      <section class="panel ancha" aria-labelledby="bib-titulo-form">
+        <p id="bib-vacio" class="suave" style="margin:0">Elige una entrada de la lista o pulsa «Nueva entrada».</p>
+        <form id="bib-form" class="formulario oculto" novalidate>
+          <h2 id="bib-titulo-form" style="margin:0;font-size:18px">Nueva entrada</h2>
+          <div class="rejilla-2">
+            <label>Tipo<select id="f-tipo"></select></label>
+            <label>Origen<input id="f-origen" disabled></label>
+            <label>Nombre<input id="f-nombre" autocomplete="off"></label>
+            <label>Nombre original (opcional)<input id="f-nombreOriginal" autocomplete="off"></label>
+          </div>
+
+          <fieldset data-tipos="dominio personal">
+            <legend>Carta</legend>
+            <div class="rejilla-3">
+              <label>Dominio<select id="f-dominio"></select></label>
+              <label>Nivel<input id="f-nivel" type="number" min="1" max="10"></label>
+              <label>Categoría<select id="f-categoria"><option>Habilidad</option><option>Hechizo</option><option>Grimorio</option></select></label>
+              <label>Coste de recuperación<input id="f-costeRecuperacion" type="number" min="0" max="10"></label>
+              <label>Coste al usarla<select id="f-costeTipo"></select></label>
+              <label>Cantidad<input id="f-costeCantidad" type="number" min="0" max="6"></label>
+              <label>Frecuencia<select id="f-frecuencia"></select></label>
+              <label>Dado (opcional)<input id="f-dado" placeholder="d6+2" autocomplete="off"></label>
+              <label data-tipos="personal">Exclusiva de<input id="f-exclusivaDe" placeholder="Nombre del personaje" autocomplete="off"></label>
+            </div>
+          </fieldset>
+
+          <fieldset data-tipos="clase">
+            <legend>Clase</legend>
+            <div class="rejilla-3">
+              <label>Dominio 1<select id="f-dominio1"></select></label>
+              <label>Dominio 2<select id="f-dominio2"></select></label>
+              <label>Evasión inicial<input id="f-evasion" type="number" min="0" max="20"></label>
+              <label>Vida inicial<input id="f-vida" type="number" min="1" max="12"></label>
+            </div>
+            <label>Objetos de clase<input id="f-objetos" autocomplete="off"></label>
+            <label>Rasgo de Esperanza: nombre<input id="f-esperanzaNombre" autocomplete="off"></label>
+            <label>Rasgo de Esperanza: texto<textarea id="f-esperanzaTexto" rows="3"></textarea></label>
+          </fieldset>
+
+          <fieldset data-tipos="subclase">
+            <legend>Subclase</legend>
+            <div class="rejilla-2">
+              <label>Clase<input id="f-clase" list="lista-clases" autocomplete="off"></label>
+              <label>Rasgo de Lanzamiento<select id="f-rasgoLanzamiento"></select></label>
+            </div>
+            <datalist id="lista-clases"></datalist>
+          </fieldset>
+
+          <label data-tipos="comunidad">Suelen ser…<input id="f-adjetivos" autocomplete="off"></label>
+
+          <label><span id="f-texto-etiqueta">Texto</span><textarea id="f-texto" rows="7"></textarea></label>
+          <p class="suave" style="font-size:12px;margin:-6px 0 0">Formato: **negrita**, _cursiva_ y líneas que empiezan por «- » para listas.</p>
+
+          <fieldset data-tipos="clase subclase ascendencia comunidad">
+            <legend>Rasgos</legend>
+            <div id="f-rasgos" class="formulario"></div>
+            <button id="f-anadir-rasgo" class="pequeno" type="button">Añadir rasgo</button>
+          </fieldset>
+
+          <div>
+            <p class="suave" style="font-size:12px;margin:0 0 6px">Vista previa</p>
+            <div id="f-vista" class="vista-carta"></div>
+          </div>
+
+          <p id="bib-error" class="error" role="alert"></p>
+          <p id="bib-aviso" class="aviso" role="status"></p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="principal" type="submit">Guardar</button>
+            <button id="bib-borrar" class="fantasma" type="button">Borrar</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <footer class="suave" style="font-size:11px;line-height:1.5">
+      Incluye material del Daggerheart System Reference Document 1.0, © Critical Role, LLC, bajo la Darrington Press Community Gaming License (DPCGL). Traducción no oficial. Proyecto no afiliado a Critical Role ni a Darrington Press.
+    </footer>
   </div>
   <script type="module" src="js/dj.js"></script>
 </body>

@@ -90,3 +90,41 @@ th { text-align: left; font-size: 12px; color: var(--suave); font-weight: 600; p
 td { padding: 8px; border-top: 1px solid var(--borde); vertical-align: middle; }
 
 .formulario { display: flex; flex-direction: column; gap: 12px; }
+
+textarea {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--borde);
+  background: var(--panel-2);
+  color: var(--texto);
+  width: 100%;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+fieldset { border: 1px solid var(--borde); border-radius: 10px; padding: 12px; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+legend { padding: 0 6px; color: var(--suave); font-size: 12px; font-weight: 600; }
+
+.rejilla-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.rejilla-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button { min-height: 32px; padding: 0 10px; border-radius: 999px; font-size: 12px; }
+.chips button[aria-pressed="true"] { background: var(--texto); color: var(--fondo); }
+
+.lista-biblioteca { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 60vh; overflow-y: auto; }
+.lista-biblioteca button { width: 100%; text-align: left; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding: 8px 10px; min-height: 48px; }
+.lista-biblioteca button[aria-current="true"] { border-color: var(--esperanza); }
+.lista-biblioteca .meta { font-size: 11px; color: var(--suave); }
+
+.importar { border-top: 1px solid var(--borde); margin-top: 12px; padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+
+.rasgo-fila { border: 1px solid var(--borde); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+
+.vista-carta { background: var(--panel-2); border-radius: 10px; padding: 14px; line-height: 1.5; }
+.vista-carta h3 { margin: 0 0 2px; font-family: "Space Grotesk", Inter, sans-serif; font-size: 18px; }
+.vista-carta .meta { color: var(--suave); font-size: 12px; margin-bottom: 8px; }
+.vista-carta p { margin: 0 0 8px; }
+.vista-carta ul { margin: 0 0 8px; padding-left: 20px; }
+.vista-carta strong { color: var(--texto); }
+.vista-carta .rasgo-nombre { color: var(--esperanza); font-weight: 600; }
