@@ -119,6 +119,31 @@ legend { padding: 0 6px; color: var(--suave); font-size: 12px; font-weight: 600;
 
 .importar { border-top: 1px solid var(--borde); margin-top: 12px; padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
 
+.rejilla-6 { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; }
+.casilla { flex-direction: row; align-items: center; gap: 8px; font-size: 13px; color: var(--texto); padding: 6px 10px; border: 1px solid var(--borde); border-radius: 8px; cursor: pointer; }
+.casilla input { width: 18px; height: 18px; min-height: 0; accent-color: var(--esperanza); }
+.fila-lista { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+.lista-cartas { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px; max-height: 320px; overflow-y: auto; }
+.carta-opcion { align-items: flex-start; }
+
+/* Ficha del jugador */
+.ficha-cabecera { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+.ficha-cabecera img { width: 88px; height: 88px; object-fit: cover; border-radius: 12px; border: 1px solid var(--borde); }
+.ficha-cabecera h1 { margin: 0; font-size: 30px; }
+.recursos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.recurso { background: var(--panel-2); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.recurso .cabeza { display: flex; justify-content: space-between; font-weight: 600; }
+.casillas { display: flex; flex-wrap: wrap; gap: 4px; }
+.casillas span { width: 22px; height: 22px; border-radius: 5px; border: 1.5px solid currentColor; }
+.casillas span.llena { background: currentColor; }
+.datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+.dato { background: var(--panel-2); border-radius: 10px; padding: 8px 10px; }
+.dato .etiqueta { font-size: 12px; color: var(--suave); }
+.dato .valor { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 20px; }
+details.carta { background: var(--panel-2); border-radius: 10px; padding: 10px 12px; }
+details.carta summary { cursor: pointer; font-weight: 600; min-height: 28px; }
+details.carta .vista-carta { padding: 8px 0 0; background: none; }
+
 .rasgo-fila { border: 1px solid var(--borde); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
 
 .vista-carta { background: var(--panel-2); border-radius: 10px; padding: 14px; line-height: 1.5; }

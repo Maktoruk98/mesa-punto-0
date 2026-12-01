@@ -3,6 +3,7 @@ import {
   normalizarUsuario, usuarioAEmail, usuarioValido, escapar
 } from "./firebase.js";
 import { iniciarBiblioteca } from "./biblioteca.js";
+import { iniciarFichas } from "./fichas.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
   getAuth, onAuthStateChanged, signOut, createUserWithEmailAndPassword
@@ -54,6 +55,7 @@ onAuthStateChanged(auth, (usuario) => {
   iniciado = true;
   escuchar();
   iniciarBiblioteca();
+  iniciarFichas();
 });
 
 function avisoPermisos(e) {
@@ -92,7 +94,7 @@ function pintar() {
     return `<tr>
       <td class="mono">${escapar(u.usuario)}</td>
       <td class="mono">${ver ? escapar(contrasena) : "••••••••"}</td>
-      <td>${u.personajeActivo ? escapar(u.personajeActivo) : '<span class="suave">Sin asignar</span>'}</td>
+      <td>${u.personajeActivo ? escapar(u.personajeActivoNombre || "Asignado") : '<span class="suave">Sin asignar</span>'}</td>
       <td class="suave">${archivados ? archivados : "—"}</td>
       <td><button class="pequeno fantasma" data-ver="${escapar(uid)}">${ver ? "Ocultar" : "Ver contraseña"}</button></td>
     </tr>`;

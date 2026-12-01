@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Punto 0 · Mesa de juego</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/estilo.css">
 </head>
 <body>
@@ -17,10 +17,11 @@
       </div>
       <button id="salir" class="fantasma">Cerrar sesión</button>
     </header>
-    <section class="panel">
-      <h1 style="margin:0 0 8px;font-size:24px">Tu ficha</h1>
-      <p id="mensaje" class="suave" style="margin:0">Cargando…</p>
-    </section>
+    <p id="mensaje" class="suave panel" style="margin:0">Cargando…</p>
+    <div id="ficha" class="oculto" style="display:flex;flex-direction:column;gap:16px"></div>
+    <footer class="suave" style="font-size:11px;line-height:1.5">
+      Incluye material del Daggerheart System Reference Document 1.0, © Critical Role, LLC, bajo la Darrington Press Community Gaming License (DPCGL). Traducción no oficial.
+    </footer>
   </div>
   <script type="module" src="js/jugador.js"></script>
 </body>

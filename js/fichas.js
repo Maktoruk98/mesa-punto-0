@@ -1,0 +1,430 @@
+// Creador de fichas del panel del DJ.
+import { db, DJ_UID, escapar } from "./firebase.js";
+import { RASGOS_PJ, DOMINIOS } from "./biblioteca.js";
+import {
+  collection, doc, onSnapshot, writeBatch, serverTimestamp, arrayUnion
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const $ = (id) => document.getElementById(id);
+
+export const CLAVES_RASGOS = ["agilidad", "fuerza", "destreza", "instinto", "presencia", "conocimiento"];
+const VALORES = {
+  evasion: "Evasión",
+  vidaMax: "Casillas de Vida",
+  estresMax: "Casillas de Estrés",
+  armaduraMax: "Casillas de Armadura",
+  umbralMayor: "Umbral Mayor",
+  umbralGrave: "Umbral Grave"
+};
+const ALCANCES = ["Cuerpo a cuerpo", "Muy cercana", "Cercana", "Lejana", "Muy lejana"];
+
+let personajes = {};
+let usuarios = {};
+let bib = {};
+let seleccion = null;
+let borrador = null;
+let verTodasLasCartas = false;
+
+function nuevoPersonaje() {
+  return {
+    nombre: "", jugadorUid: "", retrato: "", nivel: 1, competencia: 1,
+    claseId: "", subclaseId: "", comunidadId: "",
+    ascendencias: ["", ""], rasgosAscendencia: [],
+    rasgos: Object.fromEntries(CLAVES_RASGOS.map((k) => [k, 0])),
+    valores: {}, manual: [],
+    experiencias: [{ nombre: "", bonus: 2 }, { nombre: "", bonus: 2 }],
+    armas: [], armadura: { nombre: "", umbralMayor: 0, umbralGrave: 0, puntuacion: 0, especial: "" },
+    cartas: [], inventario: "", oro: "", trasfondo: "",
+    recursos: { vida: 0, estres: 0, esperanza: 2, armadura: 0 }
+  };
+}
+
+function porTipo(tipo) {
+  return Object.entries(bib).filter(([, e]) => e.tipo === tipo)
+    .sort(([, a], [, b]) => (a.nombre || "").localeCompare(b.nombre || ""));
+}
+
+// Rasgos de ascendencia disponibles según las ascendencias elegidas.
+function rasgosDeAscendencias(b) {
+  return b.ascendencias.filter(Boolean).flatMap((id) =>
+    (bib[id]?.rasgos || []).map((r) => ({ asc: id, nombre: r.nombre })));
+}
+
+function tieneRasgo(b, asc, nombre) {
+  return b.rasgosAscendencia.some((r) => r.asc === asc && r.nombre === nombre);
+}
+
+// Valores automáticos a partir de clase, subclase, ascendencia, nivel y armadura.
+export function calcular(b) {
+  const clase = bib[b.claseId];
+  const nivel = Number(b.nivel) || 1;
+  const comp = Number(b.competencia) || 1;
+  const arm = b.armadura || {};
+  const conArmadura = !!(arm.nombre || Number(arm.puntuacion));
+  let mayor = conArmadura ? Number(arm.umbralMayor || 0) + nivel : nivel;
+  let grave = conArmadura ? Number(arm.umbralGrave || 0) + nivel : nivel * 2;
+  let evasion = Number(clase?.evasion ?? 10);
+  let vida = Number(clase?.vida ?? 6);
+  let estres = 6;
+  if (tieneRasgo(b, "asc-simiah", "Ágil")) evasion += 1;
+  if (tieneRasgo(b, "asc-giant", "Resistencia")) vida += 1;
+  if (tieneRasgo(b, "asc-human", "Gran aguante")) estres += 1;
+  if (tieneRasgo(b, "asc-galapa", "Caparazón")) { mayor += comp; grave += comp; }
+  if (b.subclaseId === "sub-school-of-war") vida += 1;
+  if (b.subclaseId === "sub-vengeance") estres += 1;
+  if (b.subclaseId === "sub-stalwart") { mayor += 1; grave += 1; }
+  return {
+    evasion, vidaMax: vida, estresMax: estres, armaduraMax: Number(arm.puntuacion || 0),
+    umbralMayor: mayor, umbralGrave: grave
+  };
+}
+
+function aplicarCalculo() {
+  const reparto = CLAVES_RASGOS.map((k) => Number(borrador.rasgos[k]) || 0).sort((x, y) => y - x).join(",") === "2,1,1,0,0,-1";
+  const aviso = $("ficha-reparto");
+  if (aviso) {
+    aviso.className = reparto ? "aviso" : "suave";
+    aviso.textContent = reparto ? "Reparto inicial correcto (+2, +1, +1, 0, 0, −1)." : "El reparto inicial es +2, +1, +1, 0, 0 y −1.";
+  }
+  const auto = calcular(borrador);
+  for (const k of Object.keys(VALORES)) {
+    if (!borrador.manual.includes(k)) borrador.valores[k] = auto[k];
+  }
+  for (const k of Object.keys(VALORES)) {
+    const campo = document.querySelector(`[data-campo="valores.${k}"]`);
+    if (campo && document.activeElement !== campo) campo.value = borrador.valores[k];
+    const marca = document.querySelector(`[data-auto="${k}"]`);
+    if (marca) marca.textContent = borrador.manual.includes(k) ? `manual (auto: ${auto[k]})` : "automático";
+  }
+}
+
+function leerRuta(obj, ruta) { return ruta.split(".").reduce((o, k) => (o == null ? o : o[k]), obj); }
+function ponerRuta(obj, ruta, valor) {
+  const partes = ruta.split(".");
+  const ultima = partes.pop();
+  const destino = partes.reduce((o, k) => (o[k] ??= {}), obj);
+  destino[ultima] = valor;
+}
+
+function opcionesHtml(lista, actual, vacio = "—") {
+  return `<option value="">${vacio}</option>` + lista.map(([v, t]) =>
+    `<option value="${escapar(v)}" ${v === actual ? "selected" : ""}>${escapar(t)}</option>`).join("");
+}
+
+function campo(etiqueta, ruta, tipo = "text", extra = "") {
+  const v = leerRuta(borrador, ruta) ?? "";
+  return `<label>${etiqueta}<input data-campo="${ruta}" type="${tipo}" value="${escapar(v)}" ${extra} autocomplete="off"></label>`;
+}
+
+function pintarFormulario() {
+  const b = borrador;
+  const clase = bib[b.claseId];
+  const subclases = porTipo("subclase").filter(([, e]) => !clase || e.clase === clase.nombre);
+  const jugadores = Object.entries(usuarios).filter(([uid]) => uid !== DJ_UID)
+    .map(([uid, u]) => [uid, u.usuario]);
+  const disponibles = rasgosDeAscendencias(b);
+  const nivel = Number(b.nivel) || 1;
+  const dominios = clase?.dominios || [];
+  const cartas = Object.entries(bib)
+    .filter(([id, e]) => (e.tipo === "dominio" && (verTodasLasCartas || (dominios.includes(e.dominio) && (e.nivel || 1) <= nivel)))
+      || e.tipo === "personal" || b.cartas.includes(id))
+    .sort(([, a], [, x]) => (a.tipo === x.tipo ? 0 : a.tipo === "personal" ? -1 : 1)
+      || (a.dominio || "").localeCompare(x.dominio || "") || (a.nivel || 0) - (x.nivel || 0)
+      || (a.nombre || "").localeCompare(x.nombre || ""));
+
+  $("ficha-form").innerHTML = `
+    <h2 id="ficha-titulo" style="margin:0;font-size:18px">${seleccion ? `Editar: ${escapar(b.nombre || "Sin nombre")}` : "Nueva ficha"}</h2>
+
+    <fieldset><legend>Datos</legend>
+      <div class="rejilla-3">
+        ${campo("Nombre del personaje", "nombre")}
+        <label>Usuario asignado<select data-campo="jugadorUid">${opcionesHtml(jugadores, b.jugadorUid, "Sin asignar")}</select></label>
+        ${campo("Nivel", "nivel", "number", 'min="1" max="10"')}
+        <label>Clase<select data-campo="claseId" data-recargar>${opcionesHtml(porTipo("clase").map(([id, e]) => [id, e.nombre]), b.claseId)}</select></label>
+        <label>Subclase<select data-campo="subclaseId" data-recargar>${opcionesHtml(subclases.map(([id, e]) => [id, e.nombre]), b.subclaseId)}</select></label>
+        <label>Comunidad<select data-campo="comunidadId">${opcionesHtml(porTipo("comunidad").map(([id, e]) => [id, e.nombre]), b.comunidadId)}</select></label>
+        <label>Ascendencia<select data-campo="ascendencias.0" data-recargar>${opcionesHtml(porTipo("ascendencia").map(([id, e]) => [id, e.nombre]), b.ascendencias[0])}</select></label>
+        <label>Segunda ascendencia (si es mixta)<select data-campo="ascendencias.1" data-recargar>${opcionesHtml(porTipo("ascendencia").map(([id, e]) => [id, e.nombre]), b.ascendencias[1], "Ninguna")}</select></label>
+        ${campo("Competencia", "competencia", "number", 'min="1" max="6"')}
+      </div>
+      ${campo("Retrato (enlace a una imagen, opcional)", "retrato", "url")}
+      <div>
+        <p class="suave" style="font-size:12px;margin:0 0 6px">Rasgos de ascendencia${b.ascendencias[1] ? " (mixta: normalmente uno de cada)" : ""}</p>
+        <div class="chips">${disponibles.map((r) => `
+          <label class="casilla"><input type="checkbox" data-rasgo-asc="${escapar(r.asc)}|${escapar(r.nombre)}" ${tieneRasgo(b, r.asc, r.nombre) ? "checked" : ""}>
+          ${escapar(r.nombre)} <span class="suave">(${escapar(bib[r.asc]?.nombre)})</span></label>`).join("") || '<span class="suave" style="font-size:13px">Elige una ascendencia.</span>'}
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset><legend>Rasgos</legend>
+      <div class="rejilla-6">
+        ${CLAVES_RASGOS.map((k, i) => campo(RASGOS_PJ[i], `rasgos.${k}`, "number", 'min="-3" max="6"')).join("")}
+      </div>
+      <p id="ficha-reparto" class="suave" style="font-size:12px;margin:0"></p>
+    </fieldset>
+
+    <fieldset><legend>Valores</legend>
+      <div class="rejilla-3">
+        ${Object.entries(VALORES).map(([k, t]) => `
+          <label>${t}<input data-campo="valores.${k}" type="number" value="${escapar(b.valores[k] ?? "")}"><span class="suave" style="font-size:11px" data-auto="${k}"></span></label>`).join("")}
+      </div>
+      <p class="suave" style="font-size:12px;margin:0">Se calculan solos según clase, subclase, ascendencia, nivel y armadura. Si cambias uno a mano, se queda fijo.</p>
+      <button type="button" class="pequeno" data-accion="recalcular">Volver a los valores automáticos</button>
+    </fieldset>
+
+    <fieldset><legend>Experiencias</legend>
+      ${b.experiencias.map((x, i) => `
+        <div class="fila-lista">
+          <label style="flex:3 1 200px">Experiencia<input data-lista="experiencias" data-i="${i}" data-prop="nombre" value="${escapar(x.nombre)}" autocomplete="off"></label>
+          <label style="flex:1 1 80px">Bonificador<input data-lista="experiencias" data-i="${i}" data-prop="bonus" type="number" value="${escapar(x.bonus)}"></label>
+          <button type="button" class="pequeno fantasma" data-quitar="experiencias" data-i="${i}">Quitar</button>
+        </div>`).join("")}
+      <button type="button" class="pequeno" data-anadir="experiencias">Añadir experiencia</button>
+    </fieldset>
+
+    <fieldset><legend>Armas</legend>
+      ${b.armas.map((a, i) => `
+        <div class="rasgo-fila">
+          <div class="rejilla-3">
+            <label>Nombre<input data-lista="armas" data-i="${i}" data-prop="nombre" value="${escapar(a.nombre)}" autocomplete="off"></label>
+            <label>Rasgo<select data-lista="armas" data-i="${i}" data-prop="rasgo">${opcionesHtml(RASGOS_PJ.map((r) => [r, r]), a.rasgo)}</select></label>
+            <label>Alcance<select data-lista="armas" data-i="${i}" data-prop="alcance">${opcionesHtml(ALCANCES.map((r) => [r, r]), a.alcance)}</select></label>
+            <label>Daño<input data-lista="armas" data-i="${i}" data-prop="dano" value="${escapar(a.dano)}" placeholder="d8+2 físico" autocomplete="off"></label>
+            <label>Carga<select data-lista="armas" data-i="${i}" data-prop="carga">${opcionesHtml([["Una mano", "Una mano"], ["Dos manos", "Dos manos"]], a.carga)}</select></label>
+          </div>
+          <label>Rasgo especial (opcional)<input data-lista="armas" data-i="${i}" data-prop="especial" value="${escapar(a.especial)}" autocomplete="off"></label>
+          <button type="button" class="pequeno fantasma" data-quitar="armas" data-i="${i}">Quitar arma</button>
+        </div>`).join("")}
+      <button type="button" class="pequeno" data-anadir="armas">Añadir arma</button>
+    </fieldset>
+
+    <fieldset><legend>Armadura</legend>
+      <div class="rejilla-3">
+        ${campo("Nombre (vacío si no lleva)", "armadura.nombre")}
+        ${campo("Umbral Mayor base", "armadura.umbralMayor", "number")}
+        ${campo("Umbral Grave base", "armadura.umbralGrave", "number")}
+        ${campo("Puntuación base", "armadura.puntuacion", "number")}
+      </div>
+      ${campo("Rasgo especial (opcional)", "armadura.especial")}
+    </fieldset>
+
+    <fieldset><legend>Cartas</legend>
+      <p class="suave" style="font-size:12px;margin:0">${dominios.length ? `Cartas de ${dominios.join(" y ")} hasta nivel ${nivel}, y cartas personales.` : "Elige una clase para ver sus cartas de dominio."} Elegidas: ${b.cartas.length}.</p>
+      <label class="casilla"><input type="checkbox" data-accion="todas" ${verTodasLasCartas ? "checked" : ""}> Mostrar cartas de todos los dominios y niveles</label>
+      <div class="lista-cartas">${cartas.map(([id, e]) => `
+        <label class="casilla carta-opcion"><input type="checkbox" data-carta="${escapar(id)}" ${b.cartas.includes(id) ? "checked" : ""}>
+          <span><strong>${escapar(e.nombre)}</strong><br><span class="suave" style="font-size:11px">${e.tipo === "personal" ? `Personal${e.exclusivaDe ? " · " + escapar(e.exclusivaDe) : ""}` : `${escapar(e.dominio)} · nivel ${escapar(e.nivel)} · ${escapar(e.categoria)}`}</span></span>
+        </label>`).join("") || '<span class="suave" style="font-size:13px">No hay cartas disponibles.</span>'}
+      </div>
+    </fieldset>
+
+    <fieldset><legend>Inventario y oro</legend>
+      <label>Inventario (un objeto por línea)<textarea data-campo="inventario" rows="4">${escapar(b.inventario)}</textarea></label>
+      ${campo("Oro", "oro", "text", 'placeholder="Un puñado"')}
+    </fieldset>
+
+    <fieldset><legend>Trasfondo</legend>
+      <label>Trasfondo<textarea data-campo="trasfondo" rows="5">${escapar(b.trasfondo)}</textarea></label>
+    </fieldset>
+
+    <p id="ficha-error" class="error" role="alert"></p>
+    <p id="ficha-aviso" class="aviso" role="status"></p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="principal" type="submit">Guardar ficha</button>
+      ${seleccion ? '<button type="button" class="fantasma" data-accion="borrar">Borrar ficha</button>' : ""}
+    </div>`;
+  aplicarCalculo();
+}
+
+function pintarLista() {
+  const lista = Object.entries(personajes).sort(([, a], [, b]) => (a.nombre || "").localeCompare(b.nombre || ""));
+  $("fichas-lista").innerHTML = lista.length ? lista.map(([id, p]) => {
+    const u = usuarios[p.jugadorUid]?.usuario;
+    const clase = bib[p.claseId]?.nombre;
+    return `<li><button type="button" data-id="${escapar(id)}" aria-current="${id === seleccion}">
+      <span>${escapar(p.nombre || "Sin nombre")}</span>
+      <span class="meta">${escapar([clase, `nivel ${p.nivel || 1}`, u ? `de ${u}` : "sin asignar"].filter(Boolean).join(" · "))}</span></button></li>`;
+  }).join("") : '<li class="suave" style="font-size:13px">Todavía no hay fichas.</li>';
+}
+
+function abrir(id) {
+  seleccion = id;
+  borrador = id ? structuredClone(personajes[id]) : nuevoPersonaje();
+  const base = nuevoPersonaje();
+  for (const k of Object.keys(base)) if (borrador[k] === undefined) borrador[k] = base[k];
+  if (!Array.isArray(borrador.ascendencias)) borrador.ascendencias = ["", ""];
+  $("fichas-vacio").classList.add("oculto");
+  $("ficha-form").classList.remove("oculto");
+  pintarFormulario();
+  pintarLista();
+}
+
+function alCambiar(evento) {
+  const el = evento.target;
+  if (el.dataset.campo) {
+    const ruta = el.dataset.campo;
+    let valor = el.type === "number" ? (el.value === "" ? "" : Number(el.value)) : el.value;
+    ponerRuta(borrador, ruta, valor);
+    if (ruta.startsWith("valores.")) {
+      const k = ruta.split(".")[1];
+      if (!borrador.manual.includes(k)) borrador.manual.push(k);
+    }
+    if (ruta.startsWith("ascendencias.")) {
+      // Una ascendencia aporta sus dos rasgos. Si es mixta, por defecto el primer
+      // rasgo de la primera y el segundo de la segunda (luego se puede cambiar).
+      const ids = borrador.ascendencias.filter(Boolean);
+      const rasgo = (id, i) => bib[id]?.rasgos?.[i]?.nombre;
+      if (ids.length === 1) {
+        borrador.rasgosAscendencia = (bib[ids[0]]?.rasgos || []).map((r) => ({ asc: ids[0], nombre: r.nombre }));
+      } else if (ids.length === 2) {
+        borrador.rasgosAscendencia = [{ asc: ids[0], nombre: rasgo(ids[0], 0) }, { asc: ids[1], nombre: rasgo(ids[1], 1) }]
+          .filter((r) => r.nombre);
+      } else {
+        borrador.rasgosAscendencia = [];
+      }
+    }
+    if (ruta === "claseId" && borrador.subclaseId && bib[borrador.subclaseId]?.clase !== bib[borrador.claseId]?.nombre) {
+      borrador.subclaseId = "";
+    }
+    if (el.hasAttribute("data-recargar") || ruta === "nivel") {
+      if (evento.type === "change") return pintarFormulario();
+    }
+    aplicarCalculo();
+    return;
+  }
+  if (el.dataset.lista) {
+    const lista = borrador[el.dataset.lista];
+    const v = el.type === "number" ? Number(el.value) : el.value;
+    lista[Number(el.dataset.i)][el.dataset.prop] = v;
+    return;
+  }
+  if (el.dataset.rasgoAsc && evento.type === "change") {
+    const [asc, nombre] = el.dataset.rasgoAsc.split("|");
+    borrador.rasgosAscendencia = borrador.rasgosAscendencia.filter((r) => !(r.asc === asc && r.nombre === nombre));
+    if (el.checked) borrador.rasgosAscendencia.push({ asc, nombre });
+    aplicarCalculo();
+    return;
+  }
+  if (el.dataset.carta && evento.type === "change") {
+    borrador.cartas = borrador.cartas.filter((c) => c !== el.dataset.carta);
+    if (el.checked) borrador.cartas.push(el.dataset.carta);
+    pintarFormulario();
+    return;
+  }
+  if (el.dataset.accion === "todas" && evento.type === "change") {
+    verTodasLasCartas = el.checked;
+    pintarFormulario();
+  }
+}
+
+function alPulsar(evento) {
+  const boton = evento.target.closest("button");
+  if (!boton) return;
+  if (boton.dataset.anadir === "experiencias") borrador.experiencias.push({ nombre: "", bonus: 2 });
+  else if (boton.dataset.anadir === "armas") borrador.armas.push({ nombre: "", rasgo: "", alcance: "", dano: "", carga: "", especial: "" });
+  else if (boton.dataset.quitar) borrador[boton.dataset.quitar].splice(Number(boton.dataset.i), 1);
+  else if (boton.dataset.accion === "recalcular") borrador.manual = [];
+  else if (boton.dataset.accion === "borrar") return borrar();
+  else return;
+  pintarFormulario();
+}
+
+async function guardar(evento) {
+  evento.preventDefault();
+  const error = $("ficha-error");
+  const aviso = $("ficha-aviso");
+  error.textContent = "";
+  aviso.textContent = "";
+  if (!borrador.nombre.trim()) { error.textContent = "Ponle nombre al personaje."; return; }
+  if (!borrador.claseId) { error.textContent = "Elige una clase."; return; }
+
+  const id = seleccion || doc(collection(db, "personajes")).id;
+  const anterior = seleccion ? personajes[seleccion] : null;
+  const datos = {
+    ...borrador,
+    nombre: borrador.nombre.trim(),
+    nivel: Number(borrador.nivel) || 1,
+    competencia: Number(borrador.competencia) || 1,
+    experiencias: borrador.experiencias.filter((x) => String(x.nombre).trim()),
+    armas: borrador.armas.filter((a) => String(a.nombre).trim()),
+    actualizado: serverTimestamp()
+  };
+  datos.creado = anterior?.creado ?? serverTimestamp();
+
+  const lote = writeBatch(db);
+  lote.set(doc(db, "personajes", id), datos);
+  // Asignación al usuario: el personaje activo anterior de ese usuario pasa a archivados.
+  if (anterior?.jugadorUid && anterior.jugadorUid !== datos.jugadorUid && usuarios[anterior.jugadorUid]?.personajeActivo === id) {
+    lote.update(doc(db, "usuarios", anterior.jugadorUid), { personajeActivo: null, personajeActivoNombre: null });
+  }
+  if (datos.jugadorUid) {
+    const u = usuarios[datos.jugadorUid];
+    const cambios = { personajeActivo: id, personajeActivoNombre: datos.nombre };
+    if (u?.personajeActivo && u.personajeActivo !== id) cambios.archivados = arrayUnion(u.personajeActivo);
+    lote.update(doc(db, "usuarios", datos.jugadorUid), cambios);
+  }
+  try {
+    await lote.commit();
+    seleccion = id;
+    $("ficha-titulo").textContent = `Editar: ${datos.nombre}`;
+    aviso.textContent = datos.jugadorUid
+      ? `Ficha guardada y asignada a ${usuarios[datos.jugadorUid]?.usuario}.`
+      : "Ficha guardada.";
+  } catch (e) {
+    error.textContent = e.code === "permission-denied"
+      ? "Firebase ha bloqueado el guardado. ¿Has pegado las reglas nuevas de firestore.rules?"
+      : "No se ha podido guardar la ficha.";
+  }
+}
+
+async function borrar() {
+  if (!seleccion) return;
+  const p = personajes[seleccion];
+  if (!window.confirm(`¿Borrar la ficha de «${p.nombre}»? No se puede deshacer.`)) return;
+  const lote = writeBatch(db);
+  lote.delete(doc(db, "personajes", seleccion));
+  if (p.jugadorUid && usuarios[p.jugadorUid]?.personajeActivo === seleccion) {
+    lote.update(doc(db, "usuarios", p.jugadorUid), { personajeActivo: null, personajeActivoNombre: null });
+  }
+  try {
+    await lote.commit();
+    seleccion = null;
+    borrador = null;
+    $("ficha-form").classList.add("oculto");
+    $("fichas-vacio").classList.remove("oculto");
+  } catch (e) {
+    $("ficha-error").textContent = "No se ha podido borrar la ficha.";
+  }
+}
+
+export function iniciarFichas() {
+  $("fichas-nueva").addEventListener("click", () => abrir(null));
+  $("fichas-lista").addEventListener("click", (e) => {
+    const id = e.target.closest("button")?.dataset.id;
+    if (id) abrir(id);
+  });
+  const form = $("ficha-form");
+  form.addEventListener("input", alCambiar);
+  form.addEventListener("change", alCambiar);
+  form.addEventListener("click", alPulsar);
+  form.addEventListener("submit", guardar);
+
+  onSnapshot(collection(db, "personajes"), (s) => {
+    personajes = {};
+    s.forEach((d) => { personajes[d.id] = d.data(); });
+    pintarLista();
+  });
+  onSnapshot(collection(db, "usuarios"), (s) => {
+    usuarios = {};
+    s.forEach((d) => { usuarios[d.id] = d.data(); });
+    pintarLista();
+  });
+  onSnapshot(collection(db, "biblioteca"), (s) => {
+    bib = {};
+    s.forEach((d) => { bib[d.id] = d.data(); });
+    pintarLista();
+  });
+}
+
+export { DOMINIOS };

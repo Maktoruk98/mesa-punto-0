@@ -10,9 +10,13 @@ service cloud.firestore {
       return request.auth != null && request.auth.uid == 'vPECVhrTVFPxtmeDVfYb56vqzWx2';
     }
 
+    function conSesion() {
+      return request.auth != null;
+    }
+
     // Cada jugador puede leer sus propios datos de usuario. Solo el DJ los cambia.
     match /usuarios/{uid} {
-      allow read: if esDJ() || (request.auth != null && request.auth.uid == uid);
+      allow read: if esDJ() || (conSesion() && request.auth.uid == uid);
       allow write: if esDJ();
     }
 
@@ -21,8 +25,19 @@ service cloud.firestore {
       allow read, write: if esDJ();
     }
 
-    // Todo lo demás, de momento, solo el DJ. Se irá abriendo a los jugadores
-    // a medida que se construyan las fichas, las cartas y los objetos.
+    // La biblioteca la leen todos los que tienen sesión; solo el DJ la cambia.
+    match /biblioteca/{id} {
+      allow read: if conSesion();
+      allow write: if esDJ();
+    }
+
+    // Cada jugador lee su propia ficha. De momento, solo el DJ la cambia.
+    match /personajes/{id} {
+      allow read: if esDJ() || (conSesion() && resource.data.jugadorUid == request.auth.uid);
+      allow write: if esDJ();
+    }
+
+    // Todo lo demás, de momento, solo el DJ.
     match /{documento=**} {
       allow read, write: if esDJ();
     }

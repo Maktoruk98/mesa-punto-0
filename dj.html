@@ -20,7 +20,7 @@
 
     <nav class="pestanas" role="tablist" aria-label="Secciones">
       <button role="tab" aria-selected="true" data-seccion="usuarios">Usuarios</button>
-      <button role="tab" disabled title="Próximamente">Fichas</button>
+      <button role="tab" aria-selected="false" data-seccion="fichas">Fichas</button>
       <button role="tab" aria-selected="false" data-seccion="biblioteca">Biblioteca de cartas</button>
       <button role="tab" disabled title="Próximamente">Solicitudes</button>
       <button role="tab" disabled title="Próximamente">Objetos</button>
@@ -55,11 +55,25 @@
           <label>Contraseña (mínimo 6 caracteres, inventada por ti)
             <input id="nueva-contrasena" autocomplete="off" spellcheck="false">
           </label>
-          <p class="suave" style="margin:0;font-size:12px">La ficha se asignará cuando esté listo el creador de fichas.</p>
+          <p class="suave" style="margin:0;font-size:12px">La ficha se asigna desde la pestaña Fichas.</p>
           <p id="error-crear" class="error" role="alert"></p>
           <p id="aviso-crear" class="aviso" role="status"></p>
           <button id="boton-crear" class="principal" type="submit">Crear usuario</button>
         </form>
+      </section>
+    </div>
+
+    <div class="columnas oculto" id="seccion-fichas">
+      <section class="panel estrecha" aria-labelledby="titulo-fichas">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+          <h2 id="titulo-fichas" style="margin:0;font-size:18px">Fichas</h2>
+          <button id="fichas-nueva" class="principal pequeno" type="button">Nueva ficha</button>
+        </div>
+        <ul id="fichas-lista" class="lista-biblioteca"></ul>
+      </section>
+      <section class="panel ancha" aria-label="Editor de ficha">
+        <p id="fichas-vacio" class="suave" style="margin:0">Elige una ficha de la lista o pulsa «Nueva ficha».</p>
+        <form id="ficha-form" class="formulario oculto" novalidate></form>
       </section>
     </div>
 
