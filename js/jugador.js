@@ -404,7 +404,10 @@ function prepararEventos() {
       zona.dataset.creado = "1";
       zona.innerHTML = '<p class="suave" style="margin:8px 0 0;font-size:13px">Cargando el dado en 3D…</p>';
       // Si el 3D no puede cargarse (sin conexión al CDN o sin WebGL), se muestra el ejemplo plano.
-      crearEjemplo3D(zona).catch(() => crearEjemplo(zona));
+      // Tantos d8 de daño como la Competencia; el bonificador sale del arma con d8 (los guanteletes).
+      const arma = (personaje.armas || []).find((a) => /d8\s*\+\s*\d+/i.test(a.dano || ""));
+      const bonus = arma ? Number(arma.dano.match(/d8\s*\+\s*(\d+)/i)[1]) : 0;
+      crearEjemplo3D(zona, { dados: personaje.competencia || 1, bonus }).catch(() => crearEjemplo(zona));
     }
     zona.classList.toggle("oculto", !abrir);
     boton.textContent = abrir ? "Ocultar ejemplo visual" : "Ver ejemplo visual";
