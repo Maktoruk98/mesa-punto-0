@@ -165,3 +165,21 @@ details.carta .vista-carta { padding: 8px 0 0; background: none; }
 .cambios { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 2px; }
 .casillas button { width: 26px; height: 26px; min-height: 0; padding: 0; border-radius: 6px; border: 1.5px solid currentColor; background: transparent; }
 .casillas button.llena { background: currentColor; }
+
+/* Ejemplo visual de Desplazamiento */
+.d8-ejemplo { display: flex; flex-direction: column; gap: 10px; padding: 12px; margin-top: 8px; border: 1px solid var(--borde); border-radius: 10px; background: var(--fondo); }
+.d8-texto { margin: 0; min-height: 3em; }
+.d8-escena { position: relative; margin: 0 auto; max-width: 100%; perspective: 700px; }
+.d8-cara { position: absolute; inset: 0; background: #2A323D; transition: background 0.2s; backface-visibility: visible; }
+.d8-cara.d8-arriba { background: var(--esperanza); }
+.d8-cara.resaltada { background: #4B5563; }
+.d8-num { position: absolute; transform: translate(-50%, -50%); font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 26px; font-weight: 600; color: var(--texto); }
+.d8-arriba .d8-num { color: #1A1405; font-size: 34px; }
+.d8-etiqueta { position: absolute; transform: translate(-50%, 0); font-size: 11px; line-height: 1.2; text-align: center; color: #C3CBD5; white-space: nowrap; }
+.d8-lineas { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+.d8-lineas polygon { fill: none; stroke: var(--fondo); stroke-width: 3; transition: opacity 0.2s; }
+.d8-escena.animando .d8-lineas polygon { opacity: 0; }
+.d8-lineas line { stroke: var(--esperanza); stroke-width: 5; stroke-linecap: round; opacity: 0; transition: opacity 0.2s; }
+.d8-lineas line.activa { opacity: 1; }
+.d8-botones { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.d8-botones select { width: auto; min-height: 36px; }

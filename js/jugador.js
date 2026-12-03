@@ -4,6 +4,7 @@ import {
   CLAVES_RASGOS, RECURSOS, valorRecurso, textoRecurso, registrar, htmlCambios, ESTADOS,
   formatearFecha, ordenarPorFecha, rasgosHeredados
 } from "./comun.js";
+import { crearEjemplo } from "./ejemplo-desplazamiento.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   doc, collection, onSnapshot, updateDoc, addDoc, query, where, serverTimestamp
@@ -24,6 +25,11 @@ let pestana = "ficha";
 let cosasSinGuardar = false;
 let solicitudAbierta = null; // { id|null, borrador }
 let dejarDeEscucharFicha = null;
+let ultimoCuerpo = "";
+
+function esDesplazamiento(nombre) {
+  return String(nombre).normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase() === "desplazamiento";
+}
 
 $("salir").addEventListener("click", async () => {
   await signOut(auth);
@@ -94,12 +100,17 @@ function pintarFicha() {
     </div>
     <div class="datos">${CLAVES_RASGOS.map((k, i) => dato(RASGOS_PJ[i], signo(p.rasgos?.[k]))).join("")}</div>`;
 
-  $("f-cuerpo").innerHTML = `
+  const cuerpo = `
     <h2 style="margin:0;font-size:18px">Cartas</h2>
     ${cartas.length ? cartas.map((c) => `<details class="carta"><summary>${escapar(c.nombre)}</summary><div class="vista-carta">${htmlEntrada(c)}</div></details>`).join("") : '<p class="suave" style="margin:0">Sin cartas.</p>'}
     <h2 style="margin:8px 0 0;font-size:18px">Rasgos</h2>
-    ${propios.length ? propios.map((x) => `<details class="carta"><summary>${escapar(x.nombre)} <span class="suave" style="font-weight:400;font-size:12px">· ${escapar(x.origen)}</span></summary><div class="vista-carta">${formatearTexto(x.texto)}</div></details>`).join("") : '<p class="suave" style="margin:0">Sin rasgos.</p>'}
+    ${propios.length ? propios.map((x) => `<details class="carta"><summary>${escapar(x.nombre)} <span class="suave" style="font-weight:400;font-size:12px">· ${escapar(x.origen)}</span></summary><div class="vista-carta">${formatearTexto(x.texto)}${esDesplazamiento(x.nombre) ? '<button type="button" class="pequeno" data-ejemplo>Ver ejemplo visual</button><div class="oculto" data-ejemplo-zona></div>' : ""}</div></details>`).join("") : '<p class="suave" style="margin:0">Sin rasgos.</p>'}
     ${p.trasfondo ? `<h2 style="margin:8px 0 0;font-size:18px">Trasfondo</h2><div class="vista-carta" style="background:none;padding:0">${formatearTexto(p.trasfondo)}</div>` : ""}`;
+  // Solo se repinta si cambia, para no cerrar desplegables ni cortar el ejemplo animado.
+  if (cuerpo !== ultimoCuerpo) {
+    $("f-cuerpo").innerHTML = cuerpo;
+    ultimoCuerpo = cuerpo;
+  }
 
   $("f-equipo").innerHTML = `
     <h2 style="margin:0;font-size:18px">Experiencias</h2>
@@ -382,6 +393,15 @@ function prepararEventos() {
   $("f-recursos").addEventListener("click", (e) => {
     const b = e.target.closest("button[data-recurso]");
     if (b) tocarCasilla(b.dataset.recurso, Number(b.dataset.i));
+  });
+  $("f-cuerpo").addEventListener("click", (e) => {
+    const boton = e.target.closest("[data-ejemplo]");
+    if (!boton) return;
+    const zona = boton.nextElementSibling;
+    const abrir = zona.classList.contains("oculto");
+    if (abrir && !zona.dataset.creado) { crearEjemplo(zona); zona.dataset.creado = "1"; }
+    zona.classList.toggle("oculto", !abrir);
+    boton.textContent = abrir ? "Ocultar ejemplo visual" : "Ver ejemplo visual";
   });
   $("f-equipo").addEventListener("click", (e) => {
     if (e.target.closest("[data-ir]")) { mostrarPestana("solicitudes"); abrirSolicitud(null); }
