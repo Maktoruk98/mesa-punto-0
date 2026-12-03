@@ -183,3 +183,6 @@ details.carta .vista-carta { padding: 8px 0 0; background: none; }
 .d8-lineas line.activa { opacity: 1; }
 .d8-botones { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .d8-botones select { width: auto; min-height: 36px; }
+.d8-escena3d { position: relative; margin: 0 auto; max-width: 100%; }
+.d8-escena3d canvas { display: block; }
+.d8-rotulo { position: absolute; transform: translate(-50%, -50%); font-size: 11px; color: var(--texto); background: rgba(13, 16, 21, 0.82); padding: 2px 6px; border-radius: 6px; pointer-events: none; white-space: nowrap; transition: opacity 0.2s; opacity: 0; }

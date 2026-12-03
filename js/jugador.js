@@ -5,6 +5,7 @@ import {
   formatearFecha, ordenarPorFecha, rasgosHeredados
 } from "./comun.js";
 import { crearEjemplo } from "./ejemplo-desplazamiento.js";
+import { crearEjemplo3D } from "./ejemplo-desplazamiento-3d.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   doc, collection, onSnapshot, updateDoc, addDoc, query, where, serverTimestamp
@@ -399,7 +400,12 @@ function prepararEventos() {
     if (!boton) return;
     const zona = boton.nextElementSibling;
     const abrir = zona.classList.contains("oculto");
-    if (abrir && !zona.dataset.creado) { crearEjemplo(zona); zona.dataset.creado = "1"; }
+    if (abrir && !zona.dataset.creado) {
+      zona.dataset.creado = "1";
+      zona.innerHTML = '<p class="suave" style="margin:8px 0 0;font-size:13px">Cargando el dado en 3D…</p>';
+      // Si el 3D no puede cargarse (sin conexión al CDN o sin WebGL), se muestra el ejemplo plano.
+      crearEjemplo3D(zona).catch(() => crearEjemplo(zona));
+    }
     zona.classList.toggle("oculto", !abrir);
     boton.textContent = abrir ? "Ocultar ejemplo visual" : "Ver ejemplo visual";
   });
