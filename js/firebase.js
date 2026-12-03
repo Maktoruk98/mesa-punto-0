@@ -48,6 +48,12 @@ export function formatearTexto(texto) {
     const conFormato = linea
       .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
       .replace(/(^|[\s(])_(.+?)_(?=[\s.,;:)]|$)/g, "$1<em>$2</em>");
+    const img = linea.trim().match(/^!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)$/);
+    if (img) {
+      if (enLista) { html += "</ul>"; enLista = false; }
+      html += `<img class="img-texto" src="${img[2]}" alt="${img[1]}" loading="lazy">`;
+      continue;
+    }
     if (/^\s*-\s+/.test(linea)) {
       if (!enLista) { html += "<ul>"; enLista = true; }
       html += `<li>${conFormato.replace(/^\s*-\s+/, "")}</li>`;

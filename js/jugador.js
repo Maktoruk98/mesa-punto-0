@@ -6,10 +6,13 @@ import {
 } from "./comun.js";
 import { crearEjemplo } from "./ejemplo-desplazamiento.js";
 import { crearEjemplo3D } from "./ejemplo-desplazamiento-3d.js";
+import { iniciarEditores } from "./editor.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   doc, collection, onSnapshot, updateDoc, addDoc, query, where, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+iniciarEditores();
 
 const $ = (id) => document.getElementById(id);
 const ALCANCES = ["Cuerpo a cuerpo", "Muy cercana", "Cercana", "Lejana", "Muy lejana"];
@@ -117,9 +120,9 @@ function pintarFicha() {
     <h2 style="margin:0;font-size:18px">Experiencias</h2>
     ${(p.experiencias || []).map((x) => `<div class="dato" style="display:flex;justify-content:space-between"><span>${escapar(x.nombre)}</span><span class="mono">${signo(x.bonus)}</span></div>`).join("") || '<p class="suave" style="margin:0">Sin experiencias.</p>'}
     <h2 style="margin:8px 0 0;font-size:18px">Armas</h2>
-    ${(p.armas || []).map((a) => `<div class="dato"><div style="font-weight:600">${escapar(a.nombre)}</div><div class="suave" style="font-size:13px">${[a.rasgo, a.alcance, a.dano, a.carga].filter(Boolean).map(escapar).join(" · ")}</div>${a.especial ? `<div style="font-size:13px;margin-top:4px">${escapar(a.especial)}</div>` : ""}</div>`).join("") || '<p class="suave" style="margin:0">Sin armas.</p>'}
+    ${(p.armas || []).map((a) => `<div class="dato"><div style="font-weight:600">${escapar(a.nombre)}</div><div class="suave" style="font-size:13px">${[a.rasgo, a.alcance, a.dano, a.carga].filter(Boolean).map(escapar).join(" · ")}</div>${a.especial ? `<div class="texto-mini">${formatearTexto(a.especial)}</div>` : ""}</div>`).join("") || '<p class="suave" style="margin:0">Sin armas.</p>'}
     <h2 style="margin:8px 0 0;font-size:18px">Armadura</h2>
-    ${p.armadura?.nombre ? `<div class="dato"><div style="font-weight:600">${escapar(p.armadura.nombre)}</div>${p.armadura.especial ? `<div style="font-size:13px">${escapar(p.armadura.especial)}</div>` : ""}</div>` : '<p class="suave" style="margin:0">Sin armadura.</p>'}
+    ${p.armadura?.nombre ? `<div class="dato"><div style="font-weight:600">${escapar(p.armadura.nombre)}</div>${p.armadura.especial ? `<div class="texto-mini">${formatearTexto(p.armadura.especial)}</div>` : ""}</div>` : '<p class="suave" style="margin:0">Sin armadura.</p>'}
     <button type="button" class="pequeno" data-ir="solicitudes" style="margin-top:4px">Pedir un cambio (nivel, cartas, rasgos, equipo)</button>`;
 
   // Oro, inventario y notas: no se repintan si el jugador está escribiendo.
@@ -236,7 +239,7 @@ function pintarFormularioSolicitud() {
         <label>Alcance<select data-l="armas" data-i="${i}" data-p="alcance">${opcionesHtml(ALCANCES, a.alcance)}</select></label>
         <label>Daño<input data-l="armas" data-i="${i}" data-p="dano" value="${escapar(a.dano)}" autocomplete="off"></label>
         <label>Carga<select data-l="armas" data-i="${i}" data-p="carga">${opcionesHtml(["Una mano", "Dos manos"], a.carga)}</select></label></div>
-        <label>Rasgo especial<input data-l="armas" data-i="${i}" data-p="especial" value="${escapar(a.especial)}" autocomplete="off"></label>
+        <label>Rasgo especial<textarea data-l="armas" data-i="${i}" data-p="especial" rows="4" data-formato>${escapar(a.especial)}</textarea></label>
         <button type="button" class="pequeno fantasma" data-quitar="armas" data-i="${i}">Quitar arma</button></div>`).join("")}
       <button type="button" class="pequeno" data-anadir="armas">Añadir arma</button>
     </fieldset>
@@ -247,7 +250,7 @@ function pintarFormularioSolicitud() {
         <label>Umbral Grave base<input data-s="armadura.umbralGrave" type="number" value="${escapar(b.armadura?.umbralGrave ?? 0)}"></label>
         <label>Puntuación base<input data-s="armadura.puntuacion" type="number" value="${escapar(b.armadura?.puntuacion ?? 0)}"></label>
       </div>
-      <label>Rasgo especial<input data-s="armadura.especial" value="${escapar(b.armadura?.especial)}" autocomplete="off"></label>
+      <label>Rasgo especial<textarea data-s="armadura.especial" rows="3" data-formato>${escapar(b.armadura?.especial)}</textarea></label>
     </fieldset>
     <fieldset><legend>Cartas</legend>
       <p class="suave" style="font-size:12px;margin:0">Cartas de ${escapar(dominios.join(" y ") || "tu clase")} hasta nivel ${nivel}. Elegidas: ${b.cartas.length}.</p>

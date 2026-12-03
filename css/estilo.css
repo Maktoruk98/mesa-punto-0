@@ -202,3 +202,15 @@ details.carta .vista-carta { padding: 8px 0 0; background: none; }
 .d8-inline { flex-direction: row; align-items: center; gap: 6px; font-size: 13px; }
 .d8-inline select { width: auto; min-height: 36px; }
 @media (prefers-reduced-motion: reduce) { .d8-cartel.visible { animation: none; opacity: 1; } }
+
+/* Barra de formato y textos con formato */
+.editor { display: flex; flex-direction: column; gap: 6px; }
+.barra-formato { display: flex; flex-wrap: wrap; gap: 4px; }
+.barra-formato button { min-height: 30px; padding: 2px 10px; font-size: 13px; }
+.barra-formato [aria-pressed="true"] { border-color: var(--esperanza); color: var(--esperanza); }
+.vista-previa { font-size: 14px; }
+.img-texto { display: block; max-width: 100%; max-height: 360px; border-radius: 8px; margin: 4px 0 8px; }
+.texto-mini { font-size: 13px; margin-top: 4px; line-height: 1.45; }
+.texto-mini p { margin: 0 0 6px; }
+.texto-mini p:last-child { margin-bottom: 0; }
+.texto-mini ul { margin: 0 0 6px; padding-left: 18px; }

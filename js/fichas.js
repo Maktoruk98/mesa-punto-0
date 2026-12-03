@@ -195,7 +195,7 @@ function pintarFormulario() {
             <label>Daño<input data-lista="armas" data-i="${i}" data-prop="dano" value="${escapar(a.dano)}" placeholder="d8+2 físico" autocomplete="off"></label>
             <label>Carga<select data-lista="armas" data-i="${i}" data-prop="carga">${opcionesHtml([["Una mano", "Una mano"], ["Dos manos", "Dos manos"]], a.carga)}</select></label>
           </div>
-          <label>Rasgo especial (opcional)<input data-lista="armas" data-i="${i}" data-prop="especial" value="${escapar(a.especial)}" autocomplete="off"></label>
+          <label>Rasgo especial (opcional)<textarea data-lista="armas" data-i="${i}" data-prop="especial" rows="4" data-formato>${escapar(a.especial)}</textarea></label>
           <button type="button" class="pequeno fantasma" data-quitar="armas" data-i="${i}">Quitar arma</button>
         </div>`).join("")}
       <button type="button" class="pequeno" data-anadir="armas">Añadir arma</button>
@@ -208,7 +208,7 @@ function pintarFormulario() {
         ${campo("Umbral Grave base", "armadura.umbralGrave", "number")}
         ${campo("Puntuación base", "armadura.puntuacion", "number")}
       </div>
-      ${campo("Rasgo especial (opcional)", "armadura.especial")}
+      <label>Rasgo especial (opcional)<textarea data-campo="armadura.especial" rows="3" data-formato>${escapar(borrador.armadura?.especial)}</textarea></label>
     </fieldset>
 
     <fieldset><legend>Cartas</legend>
@@ -233,7 +233,7 @@ function pintarFormulario() {
           </div>
           ${r.sustituido ? `
             <label>Nombre<input data-sust="${escapar(r.clave)}" data-prop="nombre" value="${escapar(r.nombre)}" autocomplete="off"></label>
-            <label>Texto<textarea data-sust="${escapar(r.clave)}" data-prop="texto" rows="4">${escapar(r.texto)}</textarea></label>` : ""}
+            <label>Texto<textarea data-sust="${escapar(r.clave)}" data-prop="texto" rows="4" data-formato>${escapar(r.texto)}</textarea></label>` : ""}
         </div>`).join("") || '<span class="suave" style="font-size:13px">Elige clase, subclase, ascendencia y comunidad.</span>'}
     </fieldset>
 
@@ -243,7 +243,7 @@ function pintarFormulario() {
     </fieldset>
 
     <fieldset><legend>Trasfondo</legend>
-      <label>Trasfondo<textarea data-campo="trasfondo" rows="5">${escapar(b.trasfondo)}</textarea></label>
+      <label>Trasfondo<textarea data-campo="trasfondo" rows="5" data-formato>${escapar(b.trasfondo)}</textarea></label>
     </fieldset>
 
     <p id="ficha-error" class="error" role="alert"></p>

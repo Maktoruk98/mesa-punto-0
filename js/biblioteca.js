@@ -113,7 +113,7 @@ function pintarRasgos() {
   $("f-rasgos").innerHTML = rasgos.map((r, i) => `
     <div class="rasgo-fila">
       <label>Nombre del rasgo<input data-rasgo="${i}" data-campo="nombre" value="${escapar(r.nombre)}" autocomplete="off"></label>
-      <label>Texto<textarea data-rasgo="${i}" data-campo="texto" rows="3">${escapar(r.texto)}</textarea></label>
+      <label>Texto<textarea data-rasgo="${i}" data-campo="texto" rows="3" data-formato>${escapar(r.texto)}</textarea></label>
       <button type="button" class="pequeno fantasma" data-quitar="${i}">Quitar rasgo</button>
     </div>`).join("") || '<p class="suave" style="margin:0;font-size:13px">Sin rasgos.</p>';
 }

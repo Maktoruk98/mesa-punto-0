@@ -5,6 +5,7 @@ import {
 import { iniciarBiblioteca } from "./biblioteca.js";
 import { iniciarFichas } from "./fichas.js";
 import { iniciarMesa } from "./mesa-dj.js";
+import { iniciarEditores } from "./editor.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
   getAuth, onAuthStateChanged, signOut, createUserWithEmailAndPassword
@@ -12,6 +13,8 @@ import {
 import {
   collection, doc, onSnapshot, setDoc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+iniciarEditores();
 
 // Una segunda conexión a Firebase, solo para crear usuarios.
 // Si se crearan con la conexión principal, el DJ perdería su sesión.
