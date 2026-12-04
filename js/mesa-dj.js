@@ -6,7 +6,10 @@ import {
   formatearFecha, ordenarPorFecha
 } from "./comun.js";
 import {
-  collection, doc, onSnapshot, updateDoc, writeBatch, serverTimestamp, query, orderBy, limit
+  LATIDO_MS, cartaDesdePersonaje, pintarRejillaCartas, crearRastreador, fechaMs
+} from "./mesa-comun.js";
+import {
+  collection, doc, onSnapshot, updateDoc, setDoc, writeBatch, serverTimestamp, query, orderBy, limit
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const $ = (id) => document.getElementById(id);
@@ -17,6 +20,11 @@ let usuarios = {};
 let bib = {};
 let solicitudes = {};
 let historial = [];
+let mesa = { abierta: false };
+let presencias = {};
+const rastreador = crearRastreador();
+let latidoDJ = null;
+let confirmarCierre = false;
 let filtroSolicitudes = "pendiente";
 let filtroHistorial = "Todos";
 const borradores = {}; // comentarios del DJ que se están escribiendo
@@ -29,28 +37,106 @@ function casillas(total, marcadas) {
   return html;
 }
 
+function controlesDJ(id) {
+  // "+" añade un icono lleno: en Vida y Armadura eso es recuperar; en Estrés y Esperanza, marcar.
+  return (clave) => {
+    const restante = clave === "vida" || clave === "armadura";
+    const nombre = RECURSOS[clave].nombre;
+    return `<span class="carta-mesa-botones">
+      <button class="pequeno" data-pj="${escapar(id)}" data-recurso="${clave}" data-delta="${restante ? 1 : -1}" title="${restante ? `Marcar 1 de ${nombre}` : `Quitar 1 de ${nombre}`}" aria-label="Quitar un icono de ${nombre}">−</button>
+      <button class="pequeno" data-pj="${escapar(id)}" data-recurso="${clave}" data-delta="${restante ? -1 : 1}" title="${restante ? `Recuperar 1 de ${nombre}` : `Marcar 1 de ${nombre}`}" aria-label="Añadir un icono de ${nombre}">+</button>
+    </span>`;
+  };
+}
+
+// Jugadores que están ahora mismo en la mesa, por orden de llegada.
+function presentes() {
+  if (!mesa.abierta) return [];
+  return Object.entries(presencias)
+    .filter(([uid, pr]) => pr.enMesa && rastreador.presente(uid))
+    .sort(([, a], [, b]) => fechaMs(a.entrada) - fechaMs(b.entrada));
+}
+
 function pintarMesa() {
-  const lista = Object.entries(personajes)
+  const abierta = !!mesa.abierta;
+  const dentro = presentes();
+  $("mesa-luz").classList.toggle("abierta", abierta);
+  $("mesa-titulo").textContent = abierta ? "La mesa está abierta" : "La mesa está cerrada";
+  $("mesa-sub").textContent = abierta
+    ? (dentro.length ? `${dentro.length} ${dentro.length === 1 ? "jugador conectado" : "jugadores conectados"}` : "Esperando a que entren los jugadores…")
+    : "Los jugadores no pueden entrar hasta que la abras.";
+  const boton = $("mesa-abrir");
+  boton.textContent = abierta ? (confirmarCierre ? "Pulsa otra vez para cerrar" : "Cerrar la mesa") : "Abrir la mesa";
+  boton.className = abierta ? (confirmarCierre ? "peligro" : "fantasma") : "principal";
+
+  pintarRejillaCartas($("mesa-lista"), dentro.map(([uid, pr]) => {
+    const p = personajes[pr.personajeId];
+    const carta = p ? cartaDesdePersonaje(p, bib) : pr.carta || { nombre: pr.usuario || "?", recursos: {}, max: {} };
+    return {
+      clave: uid,
+      carta,
+      controles: p ? controlesDJ(pr.personajeId) : null,
+      pie: `<div class="carta-mesa-pie"><span class="suave">${escapar(pr.usuario || "")}</span>
+        <button class="pequeno fantasma" data-sacar="${escapar(uid)}" title="Sacar a este jugador de la mesa">Sacar</button></div>`
+    };
+  }));
+  $("mesa-vacia").classList.toggle("oculto", dentro.length > 0);
+  $("mesa-vacia").textContent = abierta
+    ? "Todavía no ha entrado nadie. Los jugadores verán que la mesa está abierta en su pestaña Mesa."
+    : "Ábrela cuando vaya a empezar la partida.";
+
+  // Personajes fuera de la mesa, con sus recursos a mano para ajustarlos entre sesiones.
+  const idsDentro = new Set(dentro.map(([, pr]) => pr.personajeId));
+  const fuera = Object.entries(personajes)
+    .filter(([id]) => !idsDentro.has(id))
     .sort(([, a], [, b]) => (!!b.jugadorUid - !!a.jugadorUid) || (a.nombre || "").localeCompare(b.nombre || ""));
-  $("mesa-lista").innerHTML = lista.length ? lista.map(([id, p]) => `
-    <article class="panel tarjeta-pj">
-      <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap">
-        <div><div class="marca" style="font-size:17px;font-weight:700">${escapar(p.nombre)}</div>
-        <div class="suave" style="font-size:12px">${escapar([bib[p.claseId]?.nombre, `nivel ${p.nivel || 1}`, usuarios[p.jugadorUid]?.usuario || "sin asignar"].filter(Boolean).join(" · "))}</div></div>
-        <div class="suave mono" style="font-size:12px">Evasión ${escapar(p.valores?.evasion ?? "—")} · ${escapar(p.valores?.umbralMayor ?? "—")}/${escapar(p.valores?.umbralGrave ?? "—")}</div>
-      </div>
-      ${Object.entries(RECURSOS).map(([clave, r]) => {
-        const v = valorRecurso(p, clave);
-        const max = Number(r.max(p)) || 0;
-        return `<div class="fila-recurso">
-          <span style="color:${r.color};width:76px;font-size:13px">${r.nombre}</span>
-          <div class="casillas pequenas" style="color:${r.color}">${casillas(max, v)}</div>
-          <span class="mono suave" style="margin-left:auto;font-size:12px">${v}/${max}</span>
-          <button class="pequeno" data-pj="${escapar(id)}" data-recurso="${clave}" data-delta="-1" aria-label="Restar ${r.nombre}">−</button>
-          <button class="pequeno" data-pj="${escapar(id)}" data-recurso="${clave}" data-delta="1" aria-label="Sumar ${r.nombre}">+</button>
-        </div>`;
-      }).join("")}
-    </article>`).join("") : '<p class="suave">Todavía no hay fichas. Créalas en la pestaña Fichas.</p>';
+  $("mesa-fuera-titulo").textContent = `Personajes fuera de la mesa (${fuera.length})`;
+  pintarRejillaCartas($("mesa-fuera-lista"), fuera.map(([id, p]) => ({
+    clave: id,
+    carta: cartaDesdePersonaje(p, bib),
+    controles: controlesDJ(id),
+    pie: `<div class="carta-mesa-pie"><span class="suave">${escapar(usuarios[p.jugadorUid]?.usuario || "sin asignar")}</span></div>`
+  })));
+}
+
+async function abrirOCerrar() {
+  if (!mesa.abierta) {
+    confirmarCierre = false;
+    try {
+      await setDoc(doc(db, "mesa", "estado"), { abierta: true, abiertaEn: serverTimestamp(), cerradaEn: null, djLatido: serverTimestamp() });
+    } catch (e) {
+      $("estado").textContent = "No se ha podido abrir la mesa.";
+    }
+    return;
+  }
+  if (!confirmarCierre) {
+    confirmarCierre = true;
+    pintarMesa();
+    setTimeout(() => { confirmarCierre = false; pintarMesa(); }, 4000);
+    return;
+  }
+  confirmarCierre = false;
+  const lote = writeBatch(db);
+  lote.set(doc(db, "mesa", "estado"), { abierta: false, abiertaEn: mesa.abiertaEn || null, cerradaEn: serverTimestamp(), djLatido: null });
+  for (const [uid, pr] of Object.entries(presencias)) if (pr.enMesa) lote.update(doc(db, "presencia", uid), { enMesa: false });
+  try {
+    await lote.commit();
+  } catch (e) {
+    $("estado").textContent = "No se ha podido cerrar la mesa.";
+  }
+}
+
+async function sacar(uid) {
+  try {
+    await updateDoc(doc(db, "presencia", uid), { enMesa: false });
+  } catch (e) {
+    $("estado").textContent = "No se ha podido sacar al jugador.";
+  }
+}
+
+// Mientras la mesa está abierta y tienes el panel abierto, los jugadores ven que estás conectado.
+function latirDJ() {
+  if (mesa.abierta) updateDoc(doc(db, "mesa", "estado"), { djLatido: serverTimestamp() }).catch(() => {});
 }
 
 async function cambiarRecurso(id, clave, delta) {
@@ -142,10 +228,32 @@ function pintarHistorial() {
 }
 
 export function iniciarMesa() {
-  $("mesa-lista").addEventListener("click", (e) => {
+  $("seccion-mesa").addEventListener("click", (e) => {
     const b = e.target.closest("button[data-recurso]");
     if (b) cambiarRecurso(b.dataset.pj, b.dataset.recurso, Number(b.dataset.delta));
+    const s = e.target.closest("button[data-sacar]");
+    if (s) sacar(s.dataset.sacar);
   });
+  $("mesa-abrir").addEventListener("click", abrirOCerrar);
+
+  onSnapshot(doc(db, "mesa", "estado"), (d) => {
+    const antes = mesa.abierta;
+    mesa = d.exists() ? d.data({ serverTimestamps: "estimate" }) : { abierta: false };
+    if (mesa.abierta && !latidoDJ) latidoDJ = setInterval(latirDJ, LATIDO_MS);
+    if (!mesa.abierta && latidoDJ) { clearInterval(latidoDJ); latidoDJ = null; }
+    if (mesa.abierta && !antes) latirDJ();
+    pintarMesa();
+  }, () => {});
+  onSnapshot(collection(db, "presencia"), (s) => {
+    presencias = {};
+    s.forEach((d) => {
+      presencias[d.id] = d.data({ serverTimestamps: "estimate" });
+      rastreador.anotar(d.id, presencias[d.id].latido);
+    });
+    pintarMesa();
+  }, () => {});
+  // Quien deja de latir desaparece de la mesa aunque no haya pulsado "Salir".
+  setInterval(pintarMesa, 10000);
   $("sol-filtros").addEventListener("click", (e) => {
     const f = e.target.closest("button")?.dataset.filtro;
     if (f) { filtroSolicitudes = f; pintarSolicitudes(); }

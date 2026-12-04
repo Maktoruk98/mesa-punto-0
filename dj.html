@@ -64,8 +64,21 @@
       </section>
     </div>
 
-    <section id="seccion-mesa" aria-label="La mesa">
-      <div id="mesa-lista" class="rejilla-mesa"></div>
+    <section id="seccion-mesa" aria-label="La mesa" style="display:flex;flex-direction:column;gap:14px">
+      <div class="panel mesa-barra">
+        <div class="mesa-estado">
+          <span id="mesa-luz" class="mesa-luz" aria-hidden="true"></span>
+          <div><strong id="mesa-titulo">La mesa está cerrada</strong><div id="mesa-sub" class="suave" style="font-size:13px"></div></div>
+        </div>
+        <button id="mesa-abrir" class="principal" type="button">Abrir la mesa</button>
+      </div>
+      <p id="mesa-vacia" class="suave mesa-vacia"></p>
+      <div id="mesa-lista" class="rejilla-cartas-mesa" aria-live="polite"></div>
+      <details class="panel mesa-fuera">
+        <summary id="mesa-fuera-titulo">Personajes fuera de la mesa</summary>
+        <p class="suave" style="font-size:13px;margin:8px 0 12px">Para ajustar sus recursos entre sesiones. Los jugadores no los ven.</p>
+        <div id="mesa-fuera-lista" class="rejilla-cartas-mesa"></div>
+      </details>
     </section>
 
     <section class="oculto panel" id="seccion-solicitudes" aria-labelledby="titulo-solicitudes" style="display:flex;flex-direction:column;gap:12px">

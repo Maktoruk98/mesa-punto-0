@@ -25,6 +25,7 @@
 
       <nav id="j-pestanas" class="pestanas" role="tablist" aria-label="Secciones">
         <button role="tab" aria-selected="true" data-pestana="ficha">Ficha</button>
+        <button role="tab" aria-selected="false" data-pestana="mesa">Mesa <span id="jm-punto" class="punto-mesa oculto" title="La mesa está abierta"></span></button>
         <button role="tab" aria-selected="false" data-pestana="solicitudes">Solicitudes de cambio</button>
         <button role="tab" aria-selected="false" data-pestana="historial">Historial</button>
       </nav>
@@ -45,6 +46,18 @@
             </section>
           </div>
         </div>
+      </div>
+
+      <div id="p-mesa" class="oculto" style="display:flex;flex-direction:column;gap:14px">
+        <section class="panel mesa-barra">
+          <div class="mesa-estado">
+            <span id="jm-luz" class="mesa-luz" aria-hidden="true"></span>
+            <div><strong id="jm-titulo">Comprobando la mesa…</strong><div id="jm-sub" class="suave" style="font-size:13px" role="status"></div></div>
+          </div>
+          <button id="jm-boton" class="principal oculto" type="button">Entrar en la mesa</button>
+        </section>
+        <p id="jm-vacia" class="suave mesa-vacia"></p>
+        <div id="jm-rejilla" class="rejilla-cartas-mesa" aria-live="polite"></div>
       </div>
 
       <div id="p-solicitudes" class="oculto" style="display:flex;flex-direction:column;gap:12px">

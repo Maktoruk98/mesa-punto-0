@@ -247,3 +247,56 @@ details.carta .vista-carta { padding: 8px 0 0; background: none; }
 .adv-rasgo-edit { border: 1px solid var(--borde); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
 .casilla-linea { flex-direction: row !important; align-items: center; gap: 8px; }
 @media (max-width: 600px) { .adv-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------- La mesa (lobby) ---------- */
+button.peligro { background: #E5484D; border-color: #E5484D; color: #fff; font-weight: 600; }
+.mesa-barra { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.mesa-estado { display: flex; align-items: center; gap: 12px; }
+.mesa-luz { width: 12px; height: 12px; border-radius: 50%; background: #4A5563; flex: none; }
+.mesa-luz.abierta { background: var(--ok); box-shadow: 0 0 0 0 rgba(134, 239, 172, .6); animation: mesa-latido 2s ease-out infinite; }
+.mesa-luz.dentro { animation: none; box-shadow: 0 0 10px rgba(134, 239, 172, .7); }
+@keyframes mesa-latido { 0% { box-shadow: 0 0 0 0 rgba(134, 239, 172, .55); } 100% { box-shadow: 0 0 0 10px rgba(134, 239, 172, 0); } }
+.punto-mesa { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); margin-left: 4px; vertical-align: middle; animation: mesa-latido 2s ease-out infinite; }
+.mesa-vacia { margin: 0; text-align: center; padding: 28px 12px; border: 1px dashed var(--borde); border-radius: 12px; }
+.mesa-fuera summary { cursor: pointer; font-weight: 600; }
+.mesa-fuera .carta-mesa { opacity: .8; }
+
+.rejilla-cartas-mesa { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; align-items: start; }
+.carta-mesa { position: relative; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--borde); border-radius: 14px; overflow: hidden; transition: border-color .3s, opacity .3s, filter .4s; }
+.carta-mesa.propia { border-color: var(--esperanza); }
+.carta-mesa-visual { position: relative; aspect-ratio: 4 / 3; background: radial-gradient(circle at 50% 35%, #26303C, #10141A 75%); display: grid; place-items: center; overflow: hidden; }
+.carta-mesa-visual img, .carta-mesa-visual video { width: 100%; height: 100%; object-fit: cover; }
+.carta-mesa-inicial { font-family: "Space Grotesk", sans-serif; font-size: 56px; font-weight: 700; color: rgba(233, 237, 242, .35); }
+.carta-mesa-estado { position: absolute; left: 8px; bottom: 8px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; background: rgba(229, 72, 77, .85); color: #fff; }
+.carta-mesa-tu { position: absolute; right: 8px; top: 8px; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--esperanza); color: #1A1405; }
+.carta-mesa-cuerpo { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 5px; }
+.carta-mesa-nombre { font-family: "Space Grotesk", sans-serif; font-size: 17px; font-weight: 700; }
+.carta-mesa-linea { font-size: 12px; margin-bottom: 4px; }
+.carta-mesa-recurso { display: flex; align-items: center; gap: 6px; min-height: 22px; }
+.carta-mesa-recurso .iconos { display: flex; flex-wrap: wrap; gap: 2px; }
+.carta-mesa-recurso svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; opacity: .45; }
+.carta-mesa-recurso svg.lleno { fill: currentColor; opacity: 1; }
+.carta-mesa-recurso .cifra { font-size: 11px; margin-left: auto; }
+.carta-mesa-botones { display: flex; gap: 4px; }
+.carta-mesa-botones button { min-height: 26px; min-width: 26px; padding: 0 6px; font-size: 13px; }
+.carta-mesa-pie { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 6px; font-size: 12px; }
+.carta-mesa-pie button { min-height: 28px; font-size: 12px; }
+
+/* Estados del personaje: listos para cambiar por sus animaciones. */
+.carta-mesa[data-estado="malherido"] .carta-mesa-visual::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 40px rgba(229, 72, 77, .55); animation: mesa-malherido 2.4s ease-in-out infinite; }
+@keyframes mesa-malherido { 50% { opacity: .45; } }
+.carta-mesa[data-estado="caido"] .carta-mesa-visual { filter: grayscale(1) brightness(.55); }
+.carta-mesa[data-estado="caido"] .carta-mesa-estado { background: #3A414B; }
+
+.carta-mesa.entra { animation: mesa-entra .45s cubic-bezier(.2, .9, .3, 1.2); }
+@keyframes mesa-entra { from { opacity: 0; transform: translateY(10px) scale(.96); } }
+.carta-mesa.golpe { animation: mesa-golpe .6s ease-out; }
+.carta-mesa.golpe .carta-mesa-visual::before { content: ""; position: absolute; inset: 0; background: rgba(229, 72, 77, .55); animation: mesa-destello .6s ease-out forwards; z-index: 1; }
+@keyframes mesa-golpe { 10%, 50% { transform: translateX(-5px); } 30%, 70% { transform: translateX(5px); } 90% { transform: translateX(-2px); } }
+@keyframes mesa-destello { to { opacity: 0; } }
+.carta-mesa.cura { animation: mesa-cura .9s ease-out; }
+@keyframes mesa-cura { 30% { box-shadow: 0 0 0 3px rgba(134, 239, 172, .7), 0 0 24px rgba(134, 239, 172, .45); } }
+@media (prefers-reduced-motion: reduce) {
+  .carta-mesa, .carta-mesa *, .mesa-luz, .punto-mesa { animation: none !important; }
+}
+#estado:empty { display: none; }

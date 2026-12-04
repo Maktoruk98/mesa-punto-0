@@ -7,6 +7,7 @@ import {
 import { crearEjemplo } from "./ejemplo-desplazamiento.js";
 import { crearEjemplo3D } from "./ejemplo-desplazamiento-3d.js";
 import { iniciarEditores } from "./editor.js";
+import { iniciarMesaJugador, actualizarPersonajeMesa } from "./mesa-jugador.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   doc, collection, onSnapshot, updateDoc, addDoc, query, where, serverTimestamp
@@ -377,7 +378,7 @@ function pintarHistorial() {
 function mostrarPestana(nombre) {
   pestana = nombre;
   document.querySelectorAll("#j-pestanas button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.pestana === nombre)));
-  ["ficha", "solicitudes", "historial"].forEach((n) => $(`p-${n}`).classList.toggle("oculto", n !== nombre));
+  ["ficha", "mesa", "solicitudes", "historial"].forEach((n) => $(`p-${n}`).classList.toggle("oculto", n !== nombre));
 }
 
 function pintarTodo() {
@@ -387,6 +388,7 @@ function pintarTodo() {
   pintarFicha();
   pintarSolicitudes();
   pintarHistorial();
+  actualizarPersonajeMesa({ personajeId, personaje, bib, usuario });
 }
 
 function prepararEventos() {
@@ -444,6 +446,7 @@ onAuthStateChanged(auth, (u) => {
   if (!u) return window.location.replace("index.html");
   if (u.uid === DJ_UID) return window.location.replace("dj.html");
   uid = u.uid;
+  iniciarMesaJugador(uid);
 
   onSnapshot(collection(db, "biblioteca"), (s) => {
     bib = {};
@@ -471,6 +474,7 @@ onAuthStateChanged(auth, (u) => {
     if (dejarDeEscucharFicha) { dejarDeEscucharFicha(); dejarDeEscucharFicha = null; }
     if (!datos.personajeActivo) {
       personaje = null;
+      actualizarPersonajeMesa({ personajeId: null, personaje: null });
       return avisar("Tu DJ todavía no te ha asignado personaje. Aparecerá aquí en cuanto lo haga.");
     }
     personajeId = datos.personajeActivo;

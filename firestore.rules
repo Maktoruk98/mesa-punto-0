@@ -19,10 +19,32 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/personajes/$(personajeId)).data.jugadorUid == request.auth.uid;
     }
 
-    // Cada jugador puede leer sus propios datos de usuario. Solo el DJ los cambia.
+    // Cada jugador puede leer sus propios datos de usuario. Solo el DJ los cambia,
+    // salvo la marca de "teaser visto", que el jugador pone él mismo.
     match /usuarios/{uid} {
       allow read: if esDJ() || (conSesion() && request.auth.uid == uid);
+      allow update: if esDJ() || (
+        conSesion() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['teaserVisto'])
+      );
+      allow create, delete: if esDJ();
+    }
+
+    // La mesa: todos ven si está abierta; solo el DJ la abre o la cierra.
+    match /mesa/{id} {
+      allow read: if conSesion();
       allow write: if esDJ();
+    }
+
+    // Quién está en la mesa. Todos lo ven; cada jugador solo escribe el suyo
+    // (y solo estos campos). El DJ puede sacar a cualquiera.
+    match /presencia/{uid} {
+      allow read: if conSesion();
+      allow create, update: if esDJ() || (
+        conSesion() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['enMesa', 'latido', 'entrada', 'usuario', 'personajeId', 'carta'])
+      );
+      allow delete: if esDJ() || (conSesion() && request.auth.uid == uid);
     }
 
     // Las contraseñas solo las ve el DJ.
