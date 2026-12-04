@@ -36,6 +36,13 @@ service cloud.firestore {
       allow write: if esDJ();
     }
 
+    // Adversarios en escena: los jugadores ven nombre, barra de vida y estados.
+    // La ficha completa de cada uno está en escenaDJ, que solo lee el DJ.
+    match /escena/{id} {
+      allow read: if conSesion();
+      allow write: if esDJ();
+    }
+
     // Quién está en la mesa. Todos lo ven; cada jugador solo escribe el suyo
     // (y solo estos campos). El DJ puede sacar a cualquiera.
     match /presencia/{uid} {

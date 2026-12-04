@@ -94,36 +94,69 @@ export function htmlCarta(carta, { propia = false, controles = null, pie = "" } 
 // Pinta una rejilla de cartas conservando cada elemento entre repintados,
 // para que las animaciones de golpe y curación no se corten.
 // elementos: [{ clave, carta, propia, controles, pie }]
-export function pintarRejillaCartas(contenedor, elementos) {
+// opciones: html(e) para el interior, medida(e) = daño recibido (sube con cada golpe) y estado(e).
+export function pintarRejillaCartas(contenedor, elementos, opciones = {}) {
+  const html = opciones.html || ((e) => htmlCarta(e.carta, e));
+  const medida = opciones.medida || ((e) => Number(e.carta.recursos?.vida) || 0);
+  const estado = opciones.estado || ((e) => estadoCarta(e.carta));
+  const clase = opciones.clase || "carta-mesa";
   const existentes = new Map([...contenedor.children].map((n) => [n.dataset.clave, n]));
   const vistos = new Set();
   elementos.forEach((e, indice) => {
     vistos.add(e.clave);
     let nodo = existentes.get(e.clave);
-    const vida = Number(e.carta.recursos?.vida) || 0;
+    const dano = medida(e);
     if (!nodo) {
       nodo = document.createElement("article");
-      nodo.className = "carta-mesa entra";
+      nodo.className = `${clase} entra`;
       nodo.dataset.clave = e.clave;
-      nodo.dataset.vida = String(vida);
+      nodo.dataset.dano = String(dano);
       setTimeout(() => nodo.classList.remove("entra"), 600);
-    } else if (Number(nodo.dataset.vida) !== vida) {
-      const efecto = vida > Number(nodo.dataset.vida) ? "golpe" : "cura";
+    } else if (Number(nodo.dataset.dano) !== dano) {
+      const efecto = dano > Number(nodo.dataset.dano) ? "golpe" : "cura";
       nodo.classList.remove("golpe", "cura", "entra");
       void nodo.offsetWidth; // reinicia la animación
       nodo.classList.add(efecto);
-      nodo.dataset.vida = String(vida);
+      nodo.dataset.dano = String(dano);
       clearTimeout(nodo._efecto);
       nodo._efecto = setTimeout(() => nodo.classList.remove(efecto), 1000);
     }
-    nodo.dataset.estado = estadoCarta(e.carta);
+    nodo.dataset.estado = estado(e);
     nodo.classList.toggle("propia", !!e.propia);
-    // Solo se reescribe si algo ha cambiado, para que el retrato (o su animación) no parpadee.
-    const html = htmlCarta(e.carta, e);
-    if (nodo._html !== html) { nodo.innerHTML = html; nodo._html = html; }
+    nodo.classList.toggle("oculta", !!e.oculta);
+    // Solo se reescribe si algo ha cambiado, para que el retrato (o su animación) no parpadee,
+    // y nunca mientras se está escribiendo dentro de la carta.
+    const nuevo = html(e);
+    const escribiendo = nodo.contains(document.activeElement) && document.activeElement.matches("input, textarea, select");
+    if (nodo._html !== nuevo && !escribiendo) { nodo.innerHTML = nuevo; nodo._html = nuevo; }
     if (contenedor.children[indice] !== nodo) contenedor.insertBefore(nodo, contenedor.children[indice] || null);
   });
   for (const [clave, nodo] of existentes) if (!vistos.has(clave)) nodo.remove();
+}
+
+/* ---------- Adversarios en escena ---------- */
+
+// Estados que se pueden poner a un adversario con un toque. Se pueden añadir otros a mano.
+export const CONDICIONES = ["Oculto", "Inmovilizado", "Vulnerable", "Cautivado"];
+
+// Nombre con número solo si hay más de uno del mismo tipo (o ya no es el primero).
+export function nombreInstancia(inst, todas) {
+  const iguales = todas.filter((x) => x.grupo === inst.grupo).length;
+  return iguales > 1 || inst.numero > 1 ? `${inst.nombre} ${inst.numero}` : inst.nombre;
+}
+
+// Lo que ven los jugadores de un adversario: nombre, barra de vida sin números y estados.
+export function htmlAdversarioPublico(e) {
+  const a = e.adv;
+  const pct = Math.max(0, Math.min(1, Number(a.restante ?? 1)));
+  const nivel = a.derrotado ? "fuera" : pct <= 1 / 3 ? "baja" : pct <= 2 / 3 ? "media" : "alta";
+  return `
+    <div class="adv-mesa-cabeza">
+      <span class="adv-mesa-nombre">${escapar(e.nombre)}</span>
+      ${a.derrotado ? '<span class="adv-mesa-derrotado">Derrotado</span>' : ""}
+    </div>
+    <div class="adv-barra ${nivel}" role="img" aria-label="Vida de ${escapar(e.nombre)}"><span style="width:${(pct * 100).toFixed(1)}%"></span></div>
+    ${(a.condiciones || []).length ? `<div class="adv-mesa-condiciones">${a.condiciones.map((c) => `<span>${escapar(c)}</span>`).join("")}</div>` : ""}`;
 }
 
 // Lleva la cuenta de cuándo se ha visto cambiar el latido de cada uno,

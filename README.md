@@ -22,6 +22,7 @@ Mesa de juego online para la campaña de Daggerheart **Punto 0**: fichas vivas, 
 | `js/adversarios.js` | Biblioteca de adversarios del DJ: cuadrícula, ficha completa, edición e importación |
 | `js/mesa-comun.js` | La mesa como lobby: cartas de la mesa, estados (malherido, caído), golpe/curación y detección de presencia |
 | `js/mesa-dj.js` | Pestañas del DJ La mesa (abrir/cerrar, quién está, recursos, sacar), Solicitudes e Historial |
+| `js/escena-dj.js` | Adversarios en escena: meterlos desde la biblioteca, Vida/Estrés, daño por umbrales, esbirros, estados y visibilidad |
 | `js/mesa-jugador.js` | Pestaña Mesa del jugador: entrar, salir, volver al recargar y ver a los demás |
 | `datos/oficial-nivel1.json` | Contenido oficial de nivel 1 traducido al español, listo para importar |
 | `firestore.rules` | Reglas de seguridad; se pegan a mano en la consola de Firebase |

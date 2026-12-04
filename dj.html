@@ -74,6 +74,17 @@
       </div>
       <p id="mesa-vacia" class="suave mesa-vacia"></p>
       <div id="mesa-lista" class="rejilla-cartas-mesa" aria-live="polite"></div>
+      <section id="escena" class="panel escena" aria-labelledby="escena-titulo">
+        <div class="escena-cabeza">
+          <div><h2 id="escena-titulo" style="margin:0;font-size:18px">Adversarios en escena</h2><p id="escena-sub" class="suave" style="margin:2px 0 0;font-size:13px"></p></div>
+          <div class="escena-botones">
+            <button id="escena-biblioteca" type="button" class="pequeno">Añadir desde la biblioteca</button>
+            <button id="escena-derrotados" type="button" class="pequeno fantasma oculto">Sacar derrotados</button>
+            <button id="escena-vaciar" type="button" class="pequeno fantasma oculto">Vaciar escena</button>
+          </div>
+        </div>
+        <div id="escena-lista" class="rejilla-adv-mesa"></div>
+      </section>
       <details class="panel mesa-fuera">
         <summary id="mesa-fuera-titulo">Personajes fuera de la mesa</summary>
         <p class="suave" style="font-size:13px;margin:8px 0 12px">Para ajustar sus recursos entre sesiones. Los jugadores no los ven.</p>

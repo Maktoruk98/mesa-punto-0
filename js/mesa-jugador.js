@@ -1,7 +1,7 @@
 // Pestaña "Mesa" del jugador: ver si está abierta, entrar, salir y ver quién está.
 import { db, escapar } from "./firebase.js";
 import {
-  LATIDO_MS, cartaDesdePersonaje, pintarRejillaCartas, crearRastreador, fechaMs
+  LATIDO_MS, cartaDesdePersonaje, pintarRejillaCartas, crearRastreador, fechaMs, htmlAdversarioPublico
 } from "./mesa-comun.js";
 import {
   doc, collection, onSnapshot, setDoc, updateDoc, serverTimestamp
@@ -13,6 +13,7 @@ const CLAVE_SESION = "punto0-en-mesa";
 let uid = null;
 let mesa = null;          // null mientras no se sabe
 let presencias = {};
+let escena = {};
 const rastreador = crearRastreador();
 let dentro = false;       // lo que cree este navegador
 let entrando = false;
@@ -144,6 +145,16 @@ function pintar() {
     elementos.unshift({ clave: uid, carta: cartaPropia(), propia: true });
   }
   pintarRejillaCartas($("jm-rejilla"), elementos);
+
+  // Adversarios en escena: solo nombre, barra de vida y estados.
+  const advs = dentro ? Object.entries(escena).map(([id, a]) => ({ id, ...a })).sort((a, b) => (a.orden || 0) - (b.orden || 0)) : [];
+  $("jm-escena").classList.toggle("oculto", !advs.length);
+  pintarRejillaCartas($("jm-adv"), advs.map((a) => ({ clave: a.id, adv: a, nombre: a.etiqueta || a.nombre })), {
+    clase: "adv-mesa",
+    html: htmlAdversarioPublico,
+    medida: (e) => Math.round((1 - Number(e.adv.restante ?? 1)) * 1000),
+    estado: (e) => (e.adv.derrotado ? "derrotado" : "activo")
+  });
   $("jm-vacia").classList.toggle("oculto", dentro);
   $("jm-vacia").textContent = abierta
     ? "Entra para ver a los demás jugadores y que ellos te vean a ti."
@@ -195,6 +206,12 @@ export function iniciarMesaJugador(miUid) {
     propiaAntes = propia;
     pintar();
   }, () => { sinPermiso = true; pintar(); });
+
+  onSnapshot(collection(db, "escena"), (s) => {
+    escena = {};
+    s.forEach((d) => { escena[d.id] = d.data(); });
+    pintar();
+  }, () => {});
 
   // Al cerrar la pestaña se sale de la mesa; si solo se recarga, se vuelve a entrar.
   window.addEventListener("pagehide", () => {

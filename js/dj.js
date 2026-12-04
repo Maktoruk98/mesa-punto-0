@@ -6,6 +6,7 @@ import { iniciarBiblioteca } from "./biblioteca.js";
 import { iniciarAdversarios } from "./adversarios.js";
 import { iniciarFichas } from "./fichas.js";
 import { iniciarMesa } from "./mesa-dj.js";
+import { iniciarEscena } from "./escena-dj.js";
 import { iniciarEditores } from "./editor.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
@@ -63,6 +64,7 @@ onAuthStateChanged(auth, (usuario) => {
   iniciarAdversarios();
   iniciarFichas();
   iniciarMesa();
+  iniciarEscena();
 });
 
 function avisoPermisos(e) {

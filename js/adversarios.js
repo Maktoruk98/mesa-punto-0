@@ -5,6 +5,8 @@ import {
   collection, doc, onSnapshot, setDoc, deleteDoc, writeBatch, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+import { introducirEnMesa, enEscenaPorAdv, alCambiarEscena } from "./escena-dj.js";
+
 const $ = (id) => document.getElementById(id);
 export const CLASES_ADV = ["Estándar", "Esbirro", "Bruto", "Acechador", "A distancia", "Apoyo", "Social", "Líder", "Solitario", "Horda"];
 const TIPOS_RASGO = ["Pasivo", "Acción", "Reacción"];
@@ -43,13 +45,14 @@ function pintarRejilla() {
     `<button type="button" data-filtro="${k}" aria-pressed="${filtro === k}">${t}</button>`).join("");
   const lista = visibles();
   const total = Object.keys(adversarios).length;
+  const enEscena = enEscenaPorAdv();
   $("adv-contador").textContent = total ? `${lista.length} de ${total} adversarios` : "";
   $("adv-rejilla").innerHTML = lista.length ? lista.map(([id, a]) => `
     <button type="button" class="adv-celda${a.sugerenciaUrbana ? " urbano" : ""}" data-abrir="${escapar(id)}">
       <span class="adv-celda-nombre">${escapar(a.nombre)}</span>
       <span class="adv-celda-meta">${escapar(a.clase || "")} · Tier ${escapar(a.tier ?? 1)}</span>
       <span class="adv-celda-datos"><span>Dif. ${escapar(a.dificultad ?? "—")}</span><span>Vida ${escapar(a.vida ?? "—")}</span></span>
-      <span class="adv-celda-marcas">${a.sugerenciaUrbana ? '<span class="marca urbana">Urbano</span>' : ""}${a.origen !== "oficial" ? '<span class="marca">Propio</span>' : a.editado ? '<span class="marca">Editado</span>' : ""}</span>
+      <span class="adv-celda-marcas">${enEscena[id] ? `<span class="marca en-mesa">En la mesa ×${enEscena[id]}</span>` : ""}${a.sugerenciaUrbana ? '<span class="marca urbana">Urbano</span>' : ""}${a.origen !== "oficial" ? '<span class="marca">Propio</span>' : a.editado ? '<span class="marca">Editado</span>' : ""}</span>
     </button>`).join("")
     : `<p class="suave" style="margin:0">${total ? "Ningún adversario coincide con el filtro." : "Aún no hay adversarios. Pulsa «Cargar adversarios oficiales» o crea uno nuevo."}</p>`;
 }
@@ -93,8 +96,15 @@ function pintarFicha() {
         </div>`).join("")}` : ""}
       ${a.nota ? `<p class="aviso">${escapar(a.nota)}</p>` : ""}
     </article>
+    <div class="adv-acciones adv-a-mesa">
+      <label class="adv-cantidad">Cantidad
+        <select id="adv-cantidad">${[1, 2, 3, 4, 5, 6, 8, 10].map((n) => `<option>${n}</option>`).join("")}</select>
+      </label>
+      <button type="button" class="principal" data-adv="a-mesa">Introducir en la mesa</button>
+      <span id="adv-a-mesa-estado" class="suave" role="status">${(enEscenaPorAdv()[actual] || 0) ? `Ahora hay ${enEscenaPorAdv()[actual]} en la mesa.` : ""}</span>
+    </div>
     <div class="adv-acciones">
-      <button type="button" class="principal" data-adv="editar">Editar</button>
+      <button type="button" data-adv="editar">Editar</button>
       <button type="button" data-adv="duplicar">Duplicar como propio</button>
       ${a.origen !== "oficial" ? '<button type="button" class="fantasma" data-adv="borrar">Borrar</button>' : ""}
     </div>`;
@@ -275,6 +285,13 @@ export function iniciarAdversarios() {
     if (accion === "volver") { mostrarVista("rejilla"); pintarRejilla(); document.querySelector(`[data-abrir="${CSS.escape(actual)}"]`)?.focus(); }
     else if (accion === "anterior") mover(-1);
     else if (accion === "siguiente") mover(1);
+    else if (accion === "a-mesa") {
+      const cantidad = Number($("adv-cantidad").value) || 1;
+      b.disabled = true;
+      const nombres = await introducirEnMesa(actual, adversarios[actual], cantidad);
+      b.disabled = false;
+      $("adv-a-mesa-estado").textContent = `Añadido a la mesa: ${nombres.join(", ")}.`;
+    }
     else if (accion === "editar") { borrador = JSON.parse(JSON.stringify({ ...adversarios[actual], actualizado: null })); mostrarVista("editar"); pintarFormulario(); }
     else if (accion === "duplicar") {
       const base = adversarios[actual];
@@ -306,5 +323,6 @@ export function iniciarAdversarios() {
     if (vista === "rejilla") pintarRejilla();
     else if (vista === "ficha") pintarFicha();
   });
+  alCambiarEscena(() => { if (vista === "rejilla") pintarRejilla(); });
   pintarRejilla();
 }
