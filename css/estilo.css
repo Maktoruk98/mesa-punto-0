@@ -434,3 +434,14 @@ button.peligro { background: #E5484D; border-color: #E5484D; color: #fff; font-w
 .visor-detalle { text-align: center; font-size: 13px; color: var(--suave); min-height: 1em; }
 .visor-botones { display: flex; gap: 8px; align-items: center; }
 @media (prefers-reduced-motion: reduce) { .visor-cartel.visible { animation: none; opacity: 1; } .visor-tirada { animation: none; } }
+
+/* ---------- Aviso de daño recibido (Armadura) ---------- */
+.aviso-dano { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 60; width: min(520px, calc(100% - 24px)); background: #1E1416; border: 2px solid #E5484D; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 12px 40px rgba(0, 0, 0, .55), 0 0 30px rgba(229, 72, 77, .25); animation: aviso-dano-entra .35s cubic-bezier(.2, .9, .3, 1.2); }
+@keyframes aviso-dano-entra { from { opacity: 0; transform: translate(-50%, 20px); } }
+.aviso-dano p { margin: 0; }
+.aviso-dano-titulo { font-family: "Space Grotesk", sans-serif; font-size: 18px; color: #FFB4B6; }
+.aviso-dano-texto { font-size: 14px; }
+.aviso-dano-botones { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.aviso-dano-botones .mono { margin-left: auto; }
+.aviso-dano-tiempo { height: 4px; border-radius: 999px; background: rgba(255, 255, 255, .08); overflow: hidden; }
+.aviso-dano-tiempo span { display: block; height: 100%; background: #E5484D; transition: width 1s linear; }

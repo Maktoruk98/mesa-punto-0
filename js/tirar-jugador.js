@@ -18,7 +18,7 @@ const normal = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").t
 
 let obtener = () => ({});
 let modo = "accion";
-let estado = { rasgo: null, arma: null, experiencias: new Set(), ventaja: 0, dificultad: "", armaDano: 0, extra: "", critico: false, libre: "" };
+let estado = { objetivo: "", rasgo: null, arma: null, experiencias: new Set(), ventaja: 0, dificultad: "", armaDano: 0, extra: "", critico: false, libre: "" };
 let ultimoCritico = false;
 let tirando = false;
 let mensaje = "";
@@ -27,6 +27,30 @@ const $ = (id) => document.getElementById(id);
 
 function armasCon(p) {
   return (p.armas || []).filter((a) => a && a.nombre);
+}
+
+// Adversarios en escena a los que se puede apuntar.
+function objetivos() {
+  const lista = (obtener().escena || []).filter((a) => !a.derrotado);
+  if (estado.objetivo && !lista.some((a) => a.id === estado.objetivo)) estado.objetivo = "";
+  return lista;
+}
+
+function htmlObjetivos() {
+  const lista = objetivos();
+  if (!lista.length) return "";
+  return `<div class="tirar-bloque">
+    <span class="tirar-etq">Objetivo</span>
+    <div class="chips">
+      <button type="button" data-objetivo="" aria-pressed="${!estado.objetivo}">Ninguno</button>
+      ${lista.map((a) => `<button type="button" data-objetivo="${escapar(a.id)}" aria-pressed="${estado.objetivo === a.id}">${escapar(a.etiqueta || a.nombre)}</button>`).join("")}
+    </div>
+  </div>`;
+}
+
+function objetivoElegido() {
+  const a = objetivos().find((x) => x.id === estado.objetivo);
+  return a ? { tipo: "adversario", id: a.id, nombre: a.etiqueta || a.nombre } : null;
 }
 
 function htmlAccion(p) {
@@ -45,6 +69,7 @@ function htmlAccion(p) {
         return `<button type="button" data-arma="${i}" aria-pressed="${estado.arma === i}">${escapar(a.nombre)}${CLAVES_RASGOS.includes(k) ? ` · ${NOMBRES_RASGO[k]} ${signo(Number(p.rasgos?.[k]) || 0)}` : ""}</button>`;
       }).join("")}</div>
     </div>` : ""}
+    ${htmlObjetivos()}
     ${exps.length ? `<div class="tirar-bloque">
       <span class="tirar-etq">Experiencias <span class="suave">(cada una cuesta 1 de Esperanza; tienes ${esperanza})</span></span>
       <div class="chips">${exps.map((e, i) => {
@@ -59,7 +84,7 @@ function htmlAccion(p) {
         <button type="button" data-ventaja="1" aria-pressed="${estado.ventaja === 1}">Ventaja (+d6)</button>
         <button type="button" data-ventaja="-1" aria-pressed="${estado.ventaja === -1}">Desventaja (−d6)</button>
       </div>
-      <label class="tirar-dif">Dificultad <input data-campo="dificultad" type="number" min="1" inputmode="numeric" placeholder="Si te la dicen" value="${escapar(estado.dificultad)}"></label>
+      ${estado.objetivo ? '<span class="suave" style="font-size:12px">La Dificultad del objetivo la pone el DJ: verás si aciertas.</span>' : `<label class="tirar-dif">Dificultad <input data-campo="dificultad" type="number" min="1" inputmode="numeric" placeholder="Si te la dicen" value="${escapar(estado.dificultad)}"></label>`}
     </div>
     <button type="button" class="principal tirar-boton" data-tirar="accion" ${estado.rasgo ? "" : "disabled"}>${estado.rasgo ? `Tirar ${NOMBRES_RASGO[estado.rasgo]}` : "Elige un rasgo"}</button>`;
 }
@@ -74,6 +99,7 @@ function htmlDano(p) {
       <span class="tirar-etq">Arma</span>
       <div class="chips">${armas.map((a, i) => `<button type="button" data-arma-dano="${i}" aria-pressed="${(armas[estado.armaDano] ? estado.armaDano : 0) === i}">${escapar(a.nombre)} · ${escapar(a.dano || "")}</button>`).join("")}</div>
     </div>
+    ${htmlObjetivos()}
     <p class="suave" style="margin:0;font-size:13px">${formula ? `Con Competencia ${Number(p.competencia) || 1}: <strong>${escapar(textoFormula(formula))}</strong>` : "No entiendo el daño de esta arma. Usa la tirada libre."}</p>
     <div class="tirar-fila">
       <label class="tirar-dif">Extra <input data-campo="extra" type="number" inputmode="numeric" placeholder="+2 Doble golpe…" value="${escapar(estado.extra)}"></label>
@@ -143,7 +169,8 @@ async function tirarAccion() {
   const bonusExp = usadas.reduce((s, e) => s + (Number(e.bonus) || 0), 0);
   const modificador = valorRasgo + bonusExp;
   const r = tirarDualidad({ modificador, ventaja: estado.ventaja });
-  const dificultad = Number(estado.dificultad) || null;
+  const objetivo = objetivoElegido();
+  const dificultad = objetivo ? null : Number(estado.dificultad) || null;
   const exito = dificultad ? (r.resultado === "critico" || r.total >= dificultad) : null;
   const arma = estado.arma !== null ? armasCon(p)[estado.arma] : null;
   const [dE, dM, dV] = r.dados;
@@ -155,7 +182,8 @@ async function tirarAccion() {
     : r.resultado === "esperanza" ? "+1 Esperanza" : "El DJ gana 1 Miedo";
   await publicarTirada({
     tipo: "accion", autorUid: uid, autor: p.nombre, personajeId,
-    titulo: arma ? `${NOMBRES_RASGO[k]} · ${arma.nombre}` : NOMBRES_RASGO[k],
+    titulo: `${arma ? `${NOMBRES_RASGO[k]} · ${arma.nombre}` : NOMBRES_RASGO[k]}${objetivo ? ` contra ${objetivo.nombre}` : ""}`,
+    objetivo,
     detalle: `${partes.join(" + ")} = ${r.total}${dificultad ? ` (Dificultad ${dificultad})` : ""}${usadas.length ? ` · gasta ${usadas.length} de Esperanza` : ""}`,
     dados: r.dados, modificador, total: r.total, resultado: r.resultado, dificultad, exito, efectos
   });
@@ -163,6 +191,12 @@ async function tirarAccion() {
   estado.critico = ultimoCritico;
   if (usadas.length) await aplicarEfectos({ esperanza: -usadas.length }, `Gasta ${usadas.length} de Esperanza en ${usadas.map((e) => e.nombre).join(", ")}`);
   estado.experiencias = new Set();
+  // Después de atacar con un arma, el daño queda preparado con la misma arma y objetivo.
+  if (arma) {
+    modo = "dano";
+    estado.armaDano = estado.arma;
+    mensaje = objetivo ? "Si aciertas, tira el daño: se aplicará solo al objetivo." : "Si aciertas, tira el daño.";
+  }
   setTimeout(() => {
     if (r.resultado === "critico") aplicarEfectos({ esperanza: 1, estres: -1 }, `¡Crítico! en ${NOMBRES_RASGO[k]} (${r.total}): +1 Esperanza y −1 Estrés`);
     else if (r.resultado === "esperanza") aplicarEfectos({ esperanza: 1 }, `Tira ${NOMBRES_RASGO[k]} con Esperanza (${r.total}): +1 Esperanza`);
@@ -179,9 +213,11 @@ async function tirarDano() {
   const f = { grupos: formula.grupos, fijo: formula.fijo + extra };
   const r = tirarFormula(f, { critico: estado.critico });
   const tipoDano = /mag/i.test(arma.dano || "") ? "mágico" : "físico";
+  const objetivo = objetivoElegido();
   await publicarTirada({
     tipo: "dano", autorUid: uid, autor: p.nombre, personajeId,
-    titulo: `Daño · ${arma.nombre}`,
+    titulo: `Daño · ${arma.nombre}${objetivo ? ` a ${objetivo.nombre}` : ""}`,
+    objetivo,
     detalle: `${r.dados.map((d) => d.valor).join(" + ")}${f.fijo ? ` ${f.fijo > 0 ? "+" : "−"} ${Math.abs(f.fijo)}` : ""}${r.extraCritico ? ` + ${r.extraCritico} (crítico)` : ""} = ${r.total} de daño ${tipoDano}`,
     dados: r.dados, total: r.total, resultado: null, efectos: estado.critico ? "Daño crítico" : ""
   });
@@ -210,6 +246,7 @@ export function iniciarTiradasJugador(obtenerDatos) {
     if (!b || b.disabled) return;
     mensaje = "";
     if (b.dataset.modo) modo = b.dataset.modo;
+    else if (b.dataset.objetivo !== undefined) estado.objetivo = b.dataset.objetivo;
     else if (b.dataset.rasgo) { estado.rasgo = b.dataset.rasgo; estado.arma = null; }
     else if (b.dataset.arma !== undefined) {
       const { personaje: p } = obtener();

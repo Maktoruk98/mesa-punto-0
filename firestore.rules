@@ -48,7 +48,12 @@ service cloud.firestore {
     match /tiradas/{id} {
       allow read: if conSesion();
       allow create: if esDJ() || (conSesion() && request.resource.data.autorUid == request.auth.uid);
-      allow update, delete: if esDJ();
+      // El jugador al que dañan solo puede contestar si gasta Armadura.
+      allow update: if esDJ() || (
+        conSesion() && resource.data.objetivo.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['respuestaArmadura'])
+      );
+      allow delete: if esDJ();
     }
 
     // Quién está en la mesa. Todos lo ven; cada jugador solo escribe el suyo

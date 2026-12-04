@@ -11,6 +11,7 @@ import {
 const $ = (id) => document.getElementById(id);
 
 let instancias = {};
+let cargada = false;
 const oyentes = [];
 let confirmarVaciar = false;
 const avisos = {}; // id -> texto del último daño aplicado
@@ -204,26 +205,42 @@ function umbralEsbirro(x) {
   return r ? Number(r.nombre.match(/\((\d+)\)/)[1]) : 0;
 }
 
-function aplicarDano(id, valor) {
+// Aplica daño a un adversario según sus umbrales (o la regla de esbirros).
+// Devuelve { publico, dj }: lo que pueden saber los jugadores y el detalle para el DJ.
+export function danarInstancia(id, valor) {
   const x = instancias[id];
-  if (!x) return;
+  if (!x) return null;
   const dano = Number(valor);
+  if (!(dano > 0)) return null;
+  const nombre = nombreDeInstancia({ id, ...x });
   const esbirro = umbralEsbirro(x);
-  if (esbirro && dano > 0) {
+  if (esbirro) {
     const mas = Math.floor(dano / esbirro);
     avisos[id] = `Esbirro derrotado.${mas ? ` Con ${dano} de daño derrota también a ${mas} ${mas === 1 ? "esbirro más" : "esbirros más"} al alcance del ataque.` : ""}`;
-    setTimeout(() => { delete avisos[id]; pintar(); }, 8000);
+    setTimeout(() => { delete avisos[id]; pintar(); }, 10000);
     guardar({ [id]: { vida: Number(x.vidaMax) || 1 } });
-    return;
+    return {
+      publico: `${nombre} cae${mas ? ` · puedes derrotar a ${mas} ${mas === 1 ? "esbirro más" : "esbirros más"} a tu alcance` : ""}`,
+      dj: avisos[id]
+    };
   }
   const { marcas, nivel } = marcasPorDano(x, dano);
-  if (!marcas) return;
   const antes = Number(x.vida) || 0;
   const despues = Math.min(Number(x.vidaMax) || 0, antes + marcas);
-  avisos[id] = `${valor} de daño → ${nivel}: marca ${marcas} de Vida${despues >= x.vidaMax ? ". ¡Derrotado!" : ""}`;
-  setTimeout(() => { delete avisos[id]; pintar(); }, 6000);
+  const derrotado = despues >= x.vidaMax;
+  avisos[id] = `${dano} de daño → ${nivel}: marca ${marcas} de Vida${derrotado ? ". ¡Derrotado!" : ""}`;
+  setTimeout(() => { delete avisos[id]; pintar(); }, 8000);
   guardar({ [id]: { vida: despues } });
+  return { publico: `Daño ${nivel} a ${nombre}${derrotado ? " · ¡Derrotado!" : ""}`, dj: avisos[id] };
 }
+
+export function escenaCargada() { return cargada; }
+
+export function datosInstancia(id) {
+  return instancias[id] ? { id, ...instancias[id] } : null;
+}
+
+function aplicarDano(id, valor) { danarInstancia(id, valor); }
 
 function alternarCondicion(id, cond) {
   const x = instancias[id];
@@ -267,6 +284,7 @@ export function iniciarEscena() {
   onSnapshot(collection(db, "escenaDJ"), (s) => {
     instancias = {};
     s.forEach((d) => { instancias[d.id] = d.data(); });
+    cargada = true;
     pintar();
   }, () => {});
   pintar();

@@ -8,6 +8,9 @@ import { registrar } from "./comun.js";
 import { MIEDO_MAX, htmlMiedo } from "./mesa-comun.js";
 import { instanciasEscena, alCambiarEscena, nombreDeInstancia } from "./escena-dj.js";
 import {
+  pendientesArmadura, alCambiarPendientes, aplicarDanoPersonaje, nivelDanoPersonaje, NIVELES, ESPERA_ARMADURA_MS
+} from "./resolver-dj.js";
+import {
   tirarD20, leerFormula, tirarFormula, textoFormula, publicarTirada, signo
 } from "./tiradas.js";
 import {
@@ -23,7 +26,6 @@ let modo = "ataque";
 let oculta = false;
 let tirando = false;
 let st = { adv: "", objetivo: "", ventaja: 0, mod: "", formula: "", critico: false, d20mod: "", libre: "" };
-let resultadoDano = null; // { personajeId, total } pendiente de aplicar
 let aviso = "";
 const procesadas = new Set();
 let mesaCargada = false;
@@ -75,36 +77,23 @@ function htmlDano() {
     <label>Fórmula de daño <input data-st="formula" value="${escapar(st.formula)}" placeholder="Ej.: 1d8+3" autocomplete="off"></label>
     ${selectorObjetivo()}
     <label class="casilla"><input type="checkbox" data-st="critico" ${st.critico ? "checked" : ""}> Crítico (suma el máximo de los dados)</label>
-    <button type="button" class="principal tirar-boton" data-tirar="dano" ${f ? "" : "disabled"}>${f ? `Tirar ${escapar(textoFormula(f))}` : "Escribe una fórmula"}</button>
-    ${htmlResultadoDano()}`;
+    ${st.objetivo && oculta ? '<p class="suave" style="margin:0;font-size:12px">El daño a un personaje siempre es público, para que el jugador pueda decidir si gasta Armadura.</p>' : ""}
+    <button type="button" class="principal tirar-boton" data-tirar="dano" ${f ? "" : "disabled"}>${f ? `Tirar ${escapar(textoFormula(f))}` : "Escribe una fórmula"}</button>`;
 }
 
-function nivelDano(p, total) {
-  const mayor = Number(p.valores?.umbralMayor) || 0;
-  const severo = Number(p.valores?.umbralGrave) || 0;
-  if (total <= 0) return 0;
-  if (severo && total >= severo) return 3;
-  if (mayor && total >= mayor) return 2;
-  return 1;
-}
-const NIVELES = ["Nada", "Menor", "Mayor", "Severo"];
-
-function htmlResultadoDano() {
-  if (!resultadoDano) return "";
-  const p = personajes[resultadoDano.personajeId];
-  if (!p) return "";
-  const nivel = nivelDano(p, resultadoDano.total);
-  const armMax = Number(p.valores?.armaduraMax) || 0;
-  const armUsada = Number(p.recursos?.armadura) || 0;
-  const puedeArmadura = nivel > 0 && armUsada < armMax;
-  return `<div class="tirar-resultado">
-    <p style="margin:0"><strong>${escapar(resultadoDano.total)}</strong> de daño a <strong>${escapar(p.nombre)}</strong> (umbrales ${escapar(p.valores?.umbralMayor ?? "—")} / ${escapar(p.valores?.umbralGrave ?? "—")}): daño <strong>${NIVELES[nivel]}</strong>, marca ${nivel} de Vida.</p>
-    <div class="chips">
-      <button type="button" data-aplicar="0">Aplicar</button>
-      ${puedeArmadura ? `<button type="button" data-aplicar="1">Gastar 1 de Armadura (${NIVELES[nivel]} → ${NIVELES[nivel - 1]})</button>` : ""}
-      <button type="button" class="fantasma" data-aplicar="no">Descartar</button>
-    </div>
-  </div>`;
+// Daños a personajes que esperan a que el jugador decida si gasta Armadura.
+function htmlPendientes() {
+  const lista = pendientesArmadura();
+  if (!lista.length) return "";
+  return lista.map((t) => {
+    const p = personajes[t.objetivo.id];
+    const nivel = nivelDanoPersonaje(p, Number(t.total));
+    const quedan = Math.max(0, Math.ceil((ESPERA_ARMADURA_MS - (Date.now() - (t.cuando?.toMillis?.() || Date.now()))) / 1000));
+    return `<div class="tirar-resultado">
+      <p style="margin:0"><strong>${escapar(t.total)}</strong> de daño a <strong>${escapar(t.objetivo.nombre)}</strong>: ${NIVELES[nivel]}. Esperando a que decida si gasta Armadura${quedan ? ` (${quedan} s)` : "…"}.</p>
+      <div class="chips"><button type="button" data-forzar="${escapar(t.id)}">Aplicar ya sin Armadura</button></div>
+    </div>`;
+  }).join("");
 }
 
 function htmlD20() {
@@ -145,6 +134,7 @@ export function pintarPanelDJ() {
       <button role="tab" data-modo="libre" aria-selected="${modo === "libre"}">Libre</button>
     </div>
     <div class="tirar-contenido">${contenido}</div>
+    ${htmlPendientes()}
     ${aviso ? `<p class="aviso" role="status" style="margin:0">${escapar(aviso)}</p>` : ""}`;
   if (campo) {
     const nuevo = zona.querySelector(`[data-st="${campo}"]`);
@@ -190,8 +180,8 @@ async function tirarAtaque() {
   if (exito !== false && at.dano) {
     st.formula = String(at.dano).replace(/\s*(físico|fisico|mágico|magico|fís|mág)\.?\s*$/i, "").trim();
     st.critico = critico;
-    resultadoDano = null;
-    aviso = exito === true ? `Impacta. El daño (${at.dano}) está listo en la pestaña Daño.` : "Daño preparado en la pestaña Daño.";
+    modo = "dano";
+    aviso = exito === true ? `Impacta. Tira el daño (${at.dano}): se aplicará solo.` : "Daño preparado.";
   } else aviso = exito === false ? "Falla." : "";
 }
 
@@ -204,11 +194,13 @@ async function tirarDano() {
   await publicarTirada({
     tipo: "dano", autorUid: "dj", autor: a ? nombreDeInstancia(a) : "DJ",
     titulo: `Daño${p ? ` a ${p.nombre}` : ""}`,
+    objetivo: p ? { tipo: "personaje", id: st.objetivo, nombre: p.nombre, uid: p.jugadorUid } : null,
+    nivel: p ? NIVELES[nivelDanoPersonaje(p, r.total)] : null,
     detalle: `${r.dados.map((d) => d.valor).join(" + ")}${f.fijo ? ` ${f.fijo > 0 ? "+" : "−"} ${Math.abs(f.fijo)}` : ""}${r.extraCritico ? ` + ${r.extraCritico} (crítico)` : ""} = ${r.total}`,
-    dados: r.dados, total: r.total, resultado: null, efectos: st.critico ? "Daño crítico" : ""
-  }, { oculta });
+    dados: r.dados, total: r.total, resultado: null,
+    efectos: [st.critico ? "Daño crítico" : "", p ? `Daño ${NIVELES[nivelDanoPersonaje(p, r.total)]}` : ""].filter(Boolean).join(" · ")
+  }, { oculta: oculta && !p });
   st.critico = false;
-  resultadoDano = p ? { personajeId: st.objetivo, total: r.total } : null;
   aviso = "";
 }
 
@@ -233,30 +225,6 @@ async function tirarLibreDJ() {
   }, { oculta });
 }
 
-async function aplicarDano(conArmadura) {
-  const p = personajes[resultadoDano?.personajeId];
-  if (!p) return;
-  let nivel = nivelDano(p, resultadoDano.total);
-  const datos = {};
-  let texto = `Recibe ${resultadoDano.total} de daño (${NIVELES[nivel]})`;
-  if (conArmadura && nivel > 0) {
-    datos["recursos.armadura"] = Math.min(Number(p.valores?.armaduraMax) || 0, (Number(p.recursos?.armadura) || 0) + 1);
-    nivel -= 1;
-    texto += `, gasta 1 de Armadura y lo reduce a ${NIVELES[nivel]}`;
-  }
-  const antes = Number(p.recursos?.vida) || 0;
-  datos["recursos.vida"] = Math.min(Number(p.valores?.vidaMax) || 0, antes + nivel);
-  texto += `: marca ${nivel} de Vida (${antes} → ${datos["recursos.vida"]})`;
-  try {
-    await updateDoc(doc(db, "personajes", resultadoDano.personajeId), datos);
-    registrar({ personajeId: resultadoDano.personajeId, personajeNombre: p.nombre, jugadorUid: p.jugadorUid, autor: AUTOR_DJ, texto });
-    aviso = `${p.nombre}: ${texto.charAt(0).toLowerCase()}${texto.slice(1)}.`;
-  } catch (e) {
-    aviso = "No se ha podido aplicar el daño.";
-  }
-  resultadoDano = null;
-}
-
 // Cada tirada con Miedo de un jugador da 1 de Miedo al DJ (una sola vez).
 async function sumarMiedoPendiente(lista) {
   if (!mesaCargada) return; // se vuelve a intentar al cargar la mesa
@@ -279,9 +247,9 @@ export function iniciarTiradasDJ() {
     if (b.dataset.modo) { modo = b.dataset.modo; aviso = ""; }
     else if (b.dataset.oculta !== undefined) oculta = b.dataset.oculta === "1";
     else if (b.dataset.ventaja !== undefined) st.ventaja = Number(b.dataset.ventaja);
-    else if (b.dataset.aplicar !== undefined) {
-      if (b.dataset.aplicar === "no") resultadoDano = null;
-      else await aplicarDano(b.dataset.aplicar === "1");
+    else if (b.dataset.forzar) {
+      const t = pendientesArmadura().find((x) => x.id === b.dataset.forzar);
+      if (t) await aplicarDanoPersonaje(t, false);
     } else if (b.dataset.tirar && !tirando) {
       tirando = true;
       b.disabled = true;
@@ -334,6 +302,8 @@ export function iniciarTiradasDJ() {
     sumarMiedoPendiente(lista);
   }, () => {});
   alCambiarEscena(() => { if (modo === "ataque") pintarPanelDJ(); });
+  alCambiarPendientes(pintarPanelDJ);
+  setInterval(() => { if (pendientesArmadura().length) pintarPanelDJ(); }, 1000);
   pintarPanelDJ();
   pintarMiedo();
 }

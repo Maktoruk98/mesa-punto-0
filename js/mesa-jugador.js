@@ -5,6 +5,7 @@ import {
 } from "./mesa-comun.js";
 import { iniciarTiradasJugador, pintarPanelTiradas } from "./tirar-jugador.js";
 import { iniciarVisor } from "./visor-tiradas.js";
+import { iniciarArmadura } from "./armadura-jugador.js";
 import {
   doc, collection, onSnapshot, setDoc, updateDoc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -190,7 +191,11 @@ function intentarVolver() {
 export function iniciarMesaJugador(miUid) {
   uid = miUid;
   $("jm-boton").addEventListener("click", () => (dentro ? salir() : entrar()));
-  iniciarTiradasJugador(() => ({ personaje: datos.personaje, personajeId: datos.personajeId, uid }));
+  iniciarTiradasJugador(() => ({
+    personaje: datos.personaje, personajeId: datos.personajeId, uid,
+    escena: Object.entries(escena).map(([id, a]) => ({ id, ...a })).sort((a, b) => (a.orden || 0) - (b.orden || 0))
+  }));
+  iniciarArmadura(() => ({ personaje: datos.personaje, personajeId: datos.personajeId, dentro }));
   iniciarVisor({ activo: () => dentro, registro: "jm-registro" });
 
   onSnapshot(doc(db, "mesa", "estado"), (d) => {
@@ -219,6 +224,7 @@ export function iniciarMesaJugador(miUid) {
     escena = {};
     s.forEach((d) => { escena[d.id] = d.data(); });
     pintar();
+    pintarPanelTiradas();
   }, () => {});
 
   // Al cerrar la pestaña se sale de la mesa; si solo se recarga, se vuelve a entrar.

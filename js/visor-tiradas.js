@@ -22,6 +22,7 @@ let mostrando = false;
 let cerrarAhora = null;
 let saltarAhora = false;
 let raiz = null;
+const recientes = new Map(); // id -> datos más recientes (el DJ puede resolver la tirada mientras cae)
 
 function crearRaiz() {
   raiz = document.createElement("div");
@@ -116,6 +117,14 @@ async function mostrar(t) {
     plano.innerHTML = lista.map((d) => `<span style="border-color:${d.colorMarca}">${d.valor}<small>d${d.caras}</small></span>`).join("");
   }
 
+  // El resultado (éxito, daño aplicado) llega del panel del DJ mientras ruedan los dados.
+  // Si va contra un adversario y aún no ha llegado, se espera un poco.
+  for (let i = 0; i < 12; i++) {
+    const r = recientes.get(t.id) || {};
+    if (t.objetivo?.tipo !== "adversario" || r.resuelta || r.aplicado || t.oculta) break;
+    await new Promise((x) => setTimeout(x, 150));
+  }
+  t = { ...t, ...(recientes.get(t.id) || {}) };
   if (t.tipo === "accion" && CARTELES[t.resultado]) {
     const c = CARTELES[t.resultado];
     const ganador = t.resultado === "critico" ? [0, 1] : t.resultado === "esperanza" ? [0] : [1];
@@ -183,6 +192,7 @@ export function iniciarVisor({ esDJ = false, activo = () => true, registro = nul
     s.forEach((d) => {
       const t = { id: d.id, ...d.data({ serverTimestamps: "estimate" }) };
       listas[col].push(t);
+      recientes.set(d.id, t);
       if (!vistas.has(d.id)) { vistas.add(d.id); if (!primera[col]) nuevas.push(t); }
     });
     primera[col] = false;
