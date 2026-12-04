@@ -236,7 +236,7 @@
   {
    "id": "dom-enrapture",
    "tipo": "dominio",
-   "nombre": "Embelesar",
+   "nombre": "Cautivar",
    "nombreOriginal": "Enrapture",
    "dominio": "Grace",
    "nivel": 1,
@@ -248,7 +248,7 @@
    },
    "frecuencia": "libre",
    "dado": "",
-   "texto": "Haz una **tirada de Lanzamiento** contra un objetivo a distancia Cercana. Si tienes éxito, queda _Embelesado_ de forma temporal. Mientras está _Embelesado_, su atención se fija en ti: su campo de visión se estrecha y no oye nada más que tu voz. Una vez por descanso, al tener éxito, puedes **marcar 1 de Estrés** para obligar al objetivo _Embelesado_ a marcar también 1 de Estrés."
+   "texto": "Haz una **tirada de Lanzamiento** contra un objetivo a distancia Cercana. Si tienes éxito, queda _Cautivado_ de forma temporal. Mientras está _Cautivado_, su atención se fija en ti: su campo de visión se estrecha y no oye nada más que tu voz. Una vez por descanso, al tener éxito, puedes **marcar 1 de Estrés** para obligar al objetivo _Cautivado_ a marcar también 1 de Estrés."
   },
   {
    "id": "dom-inspirational-words",

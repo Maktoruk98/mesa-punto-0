@@ -262,18 +262,29 @@ async function importar() {
   try {
     const respuesta = await fetch("datos/oficial-nivel1.json", { cache: "no-store" });
     const paquete = await respuesta.json();
+    // Se añaden las que faltan y se actualizan las oficiales que no has tocado (por ejemplo,
+    // si cambia una traducción). Las que has editado tú no se tocan nunca.
+    const sinCampos = ({ actualizado, origen, editado, ...resto }) => resto;
+    const igual = (a, b) => JSON.stringify(a, Object.keys(a).sort()) === JSON.stringify(b, Object.keys(b).sort());
     const nuevas = paquete.entradas.filter((e) => !entradas[e.id]);
-    for (let i = 0; i < nuevas.length; i += 400) {
+    const cambiadas = paquete.entradas.filter(({ id, ...datos }) => {
+      const e = entradas[id];
+      return e && e.origen === "oficial" && !e.editado && !igual(sinCampos({ id, ...e }), { id, ...datos });
+    });
+    const escribir = [...nuevas, ...cambiadas];
+    for (let i = 0; i < escribir.length; i += 400) {
       const lote = writeBatch(db);
-      for (const { id, ...datos } of nuevas.slice(i, i + 400)) {
+      for (const { id, ...datos } of escribir.slice(i, i + 400)) {
         lote.set(doc(db, "biblioteca", id), { ...datos, origen: "oficial", editado: false, actualizado: serverTimestamp() });
       }
       await lote.commit();
     }
-    const ya = paquete.entradas.length - nuevas.length;
-    estado.textContent = nuevas.length
-      ? `Añadidas ${nuevas.length} entradas${ya ? ` (${ya} ya estaban)` : ""}.`
-      : "Ya estaba todo cargado.";
+    const partes = [];
+    if (nuevas.length) partes.push(`añadidas ${nuevas.length}`);
+    if (cambiadas.length) partes.push(`actualizadas ${cambiadas.length}`);
+    estado.textContent = partes.length
+      ? `Entradas oficiales: ${partes.join(", ")}. Las que editaste tú no se han tocado.`
+      : "Ya estaba todo cargado y al día.";
   } catch (e) {
     estado.textContent = "No se ha podido cargar el contenido oficial. Revisa la conexión.";
   }
