@@ -3,7 +3,7 @@
  "glosario": {
   "Hope / Fear / Stress": "Esperanza / Miedo / Estrés",
   "Hit Points / Armor Slots / Armor Score": "puntos de Vida / casillas de Armadura / puntuación de Armadura",
-  "Minor / Major / Severe": "Leve / Mayor / Grave",
+  "Minor / Major / Severe": "Menor / Mayor / Severo",
   "Spellcast Roll / Spellcast trait": "tirada de Lanzamiento / rasgo de Lanzamiento",
   "Proficiency / Tier / Difficulty": "Competencia / grado / Dificultad",
   "Melee / Very Close / Close / Far / Very Far": "Cuerpo a cuerpo / Muy cercana / Cercana / Lejana / Muy lejana",
@@ -78,7 +78,7 @@
    },
    "frecuencia": "libre",
    "dado": "",
-   "texto": "Cuando recibes daño Grave, puedes **marcar 1 de Estrés** para reducir la gravedad un umbral."
+   "texto": "Cuando recibes daño Severo, puedes **marcar 1 de Estrés** para reducir la gravedad un umbral."
   },
   {
    "id": "dom-not-good-enough",
@@ -755,7 +755,7 @@
    "rasgos": [
     {
      "nombre": "Encarnación elemental",
-     "texto": "**Marca 1 de Estrés** para _Canalizar_ uno de estos elementos hasta que recibas daño Grave o hasta tu próximo descanso:\n- _Fuego:_ Cuando un adversario a distancia Cuerpo a cuerpo te causa daño, recibe **1d10** de daño mágico.\n- _Tierra:_ Obtienes un bonificador a tus umbrales de daño igual a tu Competencia.\n- _Agua:_ Cuando causas daño a un adversario a distancia Cuerpo a cuerpo, todos los demás adversarios a distancia Muy cercana deben marcar 1 de Estrés.\n- _Aire:_ Puedes levitar y tienes ventaja en las tiradas de Agilidad."
+     "texto": "**Marca 1 de Estrés** para _Canalizar_ uno de estos elementos hasta que recibas daño Severo o hasta tu próximo descanso:\n- _Fuego:_ Cuando un adversario a distancia Cuerpo a cuerpo te causa daño, recibe **1d10** de daño mágico.\n- _Tierra:_ Obtienes un bonificador a tus umbrales de daño igual a tu Competencia.\n- _Agua:_ Cuando causas daño a un adversario a distancia Cuerpo a cuerpo, todos los demás adversarios a distancia Muy cercana deben marcar 1 de Estrés.\n- _Aire:_ Puedes levitar y tienes ventaja en las tiradas de Agilidad."
     }
    ],
    "texto": ""
@@ -842,7 +842,7 @@
    "rasgos": [
     {
      "nombre": "Depredador implacable",
-     "texto": "Cuando haces una tirada de daño, puedes **marcar 1 de Estrés** para obtener un +1 a tu Competencia. Además, cuando causas daño Grave a un adversario, debe marcar 1 de Estrés."
+     "texto": "Cuando haces una tirada de daño, puedes **marcar 1 de Estrés** para obtener un +1 a tu Competencia. Además, cuando causas daño Severo a un adversario, debe marcar 1 de Estrés."
     },
     {
      "nombre": "Camino adelante",
@@ -1042,7 +1042,7 @@
    "rasgos": [
     {
      "nombre": "Escamas",
-     "texto": "Tus escamas te protegen de forma natural. Cuando fueras a recibir daño Grave, puedes **marcar 1 de Estrés** para marcar 1 punto de Vida menos."
+     "texto": "Tus escamas te protegen de forma natural. Cuando fueras a recibir daño Severo, puedes **marcar 1 de Estrés** para marcar 1 punto de Vida menos."
     },
     {
      "nombre": "Aliento elemental",
@@ -1059,7 +1059,7 @@
    "rasgos": [
     {
      "nombre": "Piel gruesa",
-     "texto": "Cuando recibes daño Leve, puedes **marcar 2 de Estrés** en vez de marcar 1 punto de Vida."
+     "texto": "Cuando recibes daño Menor, puedes **marcar 2 de Estrés** en vez de marcar 1 punto de Vida."
     },
     {
      "nombre": "Fortaleza aumentada",

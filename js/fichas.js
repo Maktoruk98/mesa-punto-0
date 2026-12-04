@@ -15,7 +15,7 @@ const VALORES = {
   estresMax: "Casillas de Estrés",
   armaduraMax: "Casillas de Armadura",
   umbralMayor: "Umbral Mayor",
-  umbralGrave: "Umbral Grave"
+  umbralGrave: "Umbral Severo"
 };
 const ALCANCES = ["Cuerpo a cuerpo", "Muy cercana", "Cercana", "Lejana", "Muy lejana"];
 
@@ -205,7 +205,7 @@ function pintarFormulario() {
       <div class="rejilla-3">
         ${campo("Nombre (vacío si no lleva)", "armadura.nombre")}
         ${campo("Umbral Mayor base", "armadura.umbralMayor", "number")}
-        ${campo("Umbral Grave base", "armadura.umbralGrave", "number")}
+        ${campo("Umbral Severo base", "armadura.umbralGrave", "number")}
         ${campo("Puntuación base", "armadura.puntuacion", "number")}
       </div>
       <label>Rasgo especial (opcional)<textarea data-campo="armadura.especial" rows="3" data-formato>${escapar(borrador.armadura?.especial)}</textarea></label>

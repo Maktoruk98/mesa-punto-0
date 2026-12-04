@@ -100,7 +100,7 @@ function pintarFicha() {
     </div>
     <p class="suave" style="font-size:12px;margin:0">Toca una casilla para marcarla o desmarcarla. Vida, Estrés y Armadura cuentan las casillas marcadas.</p>
     <div class="datos">
-      ${dato("Evasión", v.evasion)}${dato("Umbral Mayor", v.umbralMayor)}${dato("Umbral Grave", v.umbralGrave)}${dato("Competencia", p.competencia || 1)}
+      ${dato("Evasión", v.evasion)}${dato("Umbral Mayor", v.umbralMayor)}${dato("Umbral Severo", v.umbralGrave)}${dato("Competencia", p.competencia || 1)}
     </div>
     <div class="datos">${CLAVES_RASGOS.map((k, i) => dato(RASGOS_PJ[i], signo(p.rasgos?.[k]))).join("")}</div>`;
 
@@ -247,7 +247,7 @@ function pintarFormularioSolicitud() {
       <div class="rejilla-3">
         <label>Nombre<input data-s="armadura.nombre" value="${escapar(b.armadura?.nombre)}" autocomplete="off"></label>
         <label>Umbral Mayor base<input data-s="armadura.umbralMayor" type="number" value="${escapar(b.armadura?.umbralMayor ?? 0)}"></label>
-        <label>Umbral Grave base<input data-s="armadura.umbralGrave" type="number" value="${escapar(b.armadura?.umbralGrave ?? 0)}"></label>
+        <label>Umbral Severo base<input data-s="armadura.umbralGrave" type="number" value="${escapar(b.armadura?.umbralGrave ?? 0)}"></label>
         <label>Puntuación base<input data-s="armadura.puntuacion" type="number" value="${escapar(b.armadura?.puntuacion ?? 0)}"></label>
       </div>
       <label>Rasgo especial<textarea data-s="armadura.especial" rows="3" data-formato>${escapar(b.armadura?.especial)}</textarea></label>
