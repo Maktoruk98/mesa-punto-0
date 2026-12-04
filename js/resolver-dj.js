@@ -20,6 +20,14 @@ let tiradas = [];
 const enCurso = new Set();
 const relojes = {};
 const oyentes = [];
+const vistas = new Map(); // cuándo vio este navegador cada tirada (hora local)
+const VIEJA_MS = 3 * 60 * 1000;
+
+// Segundos que le quedan al jugador para decidir, contados desde que la tirada llegó aquí.
+export function segundosRestantes(id) {
+  const desde = vistas.get(id);
+  return desde ? Math.max(0, Math.ceil((ESPERA_ARMADURA_MS - (Date.now() - desde)) / 1000)) : 0;
+}
 
 export function nivelDanoPersonaje(p, total) {
   const mayor = Number(p?.valores?.umbralMayor) || 0;
@@ -102,12 +110,13 @@ function procesar() {
       if (t.respuestaArmadura === true || t.respuestaArmadura === false) aplicarDanoPersonaje(t, t.respuestaArmadura);
       else if (!puedeGastarArmadura(p, Number(t.total))) aplicarDanoPersonaje(t, false);
       else if (!relojes[t.id]) {
-        // Si la tirada es antigua (el DJ ha recargado), no hace falta esperar tanto.
-        const edad = Date.now() - (t.cuando?.toMillis?.() || Date.now());
+        // La espera cuenta desde que la tirada llega a este navegador. Si es de hace minutos
+        // (el DJ ha recargado la página), se aplica ya.
+        const vieja = Date.now() - (t.cuando?.toMillis?.() || Date.now()) > VIEJA_MS;
         relojes[t.id] = setTimeout(() => {
           const actual = tiradas.find((x) => x.id === t.id);
           if (actual && !actual.aplicado) aplicarDanoPersonaje(actual, actual.respuestaArmadura === true);
-        }, Math.max(0, ESPERA_ARMADURA_MS - edad));
+        }, vieja ? 0 : ESPERA_ARMADURA_MS);
       }
     }
   }
@@ -123,7 +132,10 @@ export function iniciarResolutor() {
   }, () => {});
   onSnapshot(query(collection(db, "tiradas"), orderBy("cuando", "desc"), limit(30)), (s) => {
     tiradas = [];
-    s.forEach((d) => tiradas.push({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) }));
+    s.forEach((d) => {
+      tiradas.push({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) });
+      if (!vistas.has(d.id)) vistas.set(d.id, Date.now());
+    });
     procesar();
   }, () => {});
 }

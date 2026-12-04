@@ -7,6 +7,7 @@ import {
 import { crearEjemplo } from "./ejemplo-desplazamiento.js";
 import { crearEjemplo3D } from "./ejemplo-desplazamiento-3d.js";
 import { iniciarEditores } from "./editor.js";
+import { vigilarVersion } from "./version.js";
 import { iniciarMesaJugador, actualizarPersonajeMesa } from "./mesa-jugador.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
@@ -485,3 +486,5 @@ onAuthStateChanged(auth, (u) => {
     }, () => avisar("No se ha podido cargar tu ficha. Avisa a tu DJ."));
   }, () => avisar("No se ha podido cargar tu información. Recarga la página."));
 });
+
+vigilarVersion();

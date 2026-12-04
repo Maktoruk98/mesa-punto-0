@@ -6,6 +6,7 @@ import { iniciarBiblioteca } from "./biblioteca.js";
 import { iniciarAdversarios } from "./adversarios.js";
 import { iniciarFichas } from "./fichas.js";
 import { iniciarMesa } from "./mesa-dj.js";
+import { vigilarVersion } from "./version.js";
 import { iniciarEscena } from "./escena-dj.js";
 import { iniciarTiradasDJ } from "./tirar-dj.js";
 import { iniciarResolutor } from "./resolver-dj.js";
@@ -176,3 +177,5 @@ formulario.addEventListener("submit", async (evento) => {
   botonCrear.disabled = false;
   botonCrear.textContent = "Crear usuario";
 });
+
+vigilarVersion();

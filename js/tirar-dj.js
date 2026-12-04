@@ -8,7 +8,7 @@ import { registrar } from "./comun.js";
 import { MIEDO_MAX, htmlMiedo } from "./mesa-comun.js";
 import { instanciasEscena, alCambiarEscena, nombreDeInstancia } from "./escena-dj.js";
 import {
-  pendientesArmadura, alCambiarPendientes, aplicarDanoPersonaje, nivelDanoPersonaje, NIVELES, ESPERA_ARMADURA_MS
+  pendientesArmadura, alCambiarPendientes, aplicarDanoPersonaje, nivelDanoPersonaje, NIVELES, segundosRestantes
 } from "./resolver-dj.js";
 import {
   tirarD20, leerFormula, tirarFormula, textoFormula, publicarTirada, signo
@@ -88,7 +88,7 @@ function htmlPendientes() {
   return lista.map((t) => {
     const p = personajes[t.objetivo.id];
     const nivel = nivelDanoPersonaje(p, Number(t.total));
-    const quedan = Math.max(0, Math.ceil((ESPERA_ARMADURA_MS - (Date.now() - (t.cuando?.toMillis?.() || Date.now()))) / 1000));
+    const quedan = segundosRestantes(t.id);
     return `<div class="tirar-resultado">
       <p style="margin:0"><strong>${escapar(t.total)}</strong> de daño a <strong>${escapar(t.objetivo.nombre)}</strong>: ${NIVELES[nivel]}. Esperando a que decida si gasta Armadura${quedan ? ` (${quedan} s)` : "…"}.</p>
       <div class="chips"><button type="button" data-forzar="${escapar(t.id)}">Aplicar ya sin Armadura</button></div>

@@ -11,6 +11,9 @@ let obtener = () => ({});
 let tiradas = [];
 let caja = null;
 let respondidas = new Set();
+// Cuándo ha visto este navegador cada tirada: así no depende de que su reloj coincida con el del servidor.
+const vistas = new Map();
+const edad = (t) => Date.now() - (vistas.get(t.id) ?? Date.now());
 
 function nivel(p, total) {
   const mayor = Number(p?.valores?.umbralMayor) || 0;
@@ -28,9 +31,9 @@ function pendiente() {
   return tiradas.find((t) => t.tipo === "dano" && t.objetivo?.tipo === "personaje" && t.objetivo.id === personajeId
     && !t.aplicado && t.respuestaArmadura == null && !respondidas.has(t.id)
     && libres > 0 && nivel(p, Number(t.total)) > 0
-    && Date.now() - (t.cuando?.toMillis?.() || Date.now()) < ESPERA_MS
+    && edad(t) < ESPERA_MS
     // Aparece cuando ya han caído los dados.
-    && Date.now() - (t.cuando?.toMillis?.() || 0) > 1400) || null;
+    && edad(t) > 1400) || null;
 }
 
 function pintar() {
@@ -38,7 +41,7 @@ function pintar() {
   if (!t) { caja.classList.add("oculto"); return; }
   const { personaje: p } = obtener();
   const n = nivel(p, Number(t.total));
-  const quedan = Math.max(0, Math.ceil((ESPERA_MS - (Date.now() - (t.cuando?.toMillis?.() || Date.now()))) / 1000));
+  const quedan = Math.max(0, Math.ceil((ESPERA_MS - edad(t)) / 1000));
   const libres = (Number(p.valores?.armaduraMax) || 0) - (Number(p.recursos?.armadura) || 0);
   caja.classList.remove("oculto");
   caja.innerHTML = `
@@ -72,7 +75,10 @@ export function iniciarArmadura(obtenerDatos) {
   });
   onSnapshot(query(collection(db, "tiradas"), orderBy("cuando", "desc"), limit(20)), (s) => {
     tiradas = [];
-    s.forEach((d) => tiradas.push({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) }));
+    s.forEach((d) => {
+      tiradas.push({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) });
+      if (!vistas.has(d.id)) { vistas.set(d.id, Date.now()); setTimeout(pintar, 1450); }
+    });
     pintar();
   }, () => {});
   setInterval(pintar, 1000);

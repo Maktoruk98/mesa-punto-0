@@ -445,3 +445,6 @@ button.peligro { background: #E5484D; border-color: #E5484D; color: #fff; font-w
 .aviso-dano-botones .mono { margin-left: auto; }
 .aviso-dano-tiempo { height: 4px; border-radius: 999px; background: rgba(255, 255, 255, .08); overflow: hidden; }
 .aviso-dano-tiempo span { display: block; height: 100%; background: #E5484D; transition: width 1s linear; }
+
+/* ---------- Aviso de versión nueva ---------- */
+.aviso-version { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 70; display: flex; gap: 12px; align-items: center; padding: 10px 14px; border-radius: 12px; background: #2A2310; border: 1px solid var(--esperanza); color: var(--texto); font-size: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, .5); width: max-content; max-width: calc(100% - 24px); }
