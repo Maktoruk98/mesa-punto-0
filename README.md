@@ -19,6 +19,7 @@ Mesa de juego online para la campaña de Daggerheart **Punto 0**: fichas vivas, 
 | `js/fichas.js` | Creador de fichas del DJ |
 | `js/biblioteca.js` | Biblioteca de cartas del DJ: crear, editar, borrar e importar |
 | `js/editor.js` | Barra de formato de las cajas de texto (negrita, cursiva, listas, imágenes) |
+| `js/adversarios.js` | Biblioteca de adversarios del DJ: cuadrícula, ficha completa, edición e importación |
 | `datos/oficial-nivel1.json` | Contenido oficial de nivel 1 traducido al español, listo para importar |
 | `firestore.rules` | Reglas de seguridad; se pegan a mano en la consola de Firebase |
 

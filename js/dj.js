@@ -3,6 +3,7 @@ import {
   normalizarUsuario, usuarioAEmail, usuarioValido, escapar
 } from "./firebase.js";
 import { iniciarBiblioteca } from "./biblioteca.js";
+import { iniciarAdversarios } from "./adversarios.js";
 import { iniciarFichas } from "./fichas.js";
 import { iniciarMesa } from "./mesa-dj.js";
 import { iniciarEditores } from "./editor.js";
@@ -59,6 +60,7 @@ onAuthStateChanged(auth, (usuario) => {
   iniciado = true;
   escuchar();
   iniciarBiblioteca();
+  iniciarAdversarios();
   iniciarFichas();
   iniciarMesa();
 });
