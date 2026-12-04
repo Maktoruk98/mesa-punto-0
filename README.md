@@ -23,6 +23,11 @@ Mesa de juego online para la campaña de Daggerheart **Punto 0**: fichas vivas, 
 | `js/mesa-comun.js` | La mesa como lobby: cartas de la mesa, estados (malherido, caído), golpe/curación y detección de presencia |
 | `js/mesa-dj.js` | Pestañas del DJ La mesa (abrir/cerrar, quién está, recursos, sacar), Solicitudes e Historial |
 | `js/escena-dj.js` | Adversarios en escena: meterlos desde la biblioteca, Vida/Estrés, daño por umbrales, esbirros, estados y visibilidad |
+| `js/dados3d.js` | Dados en 3D (d4, d6, d8, d10, d12, d20) con caída, botes y sonido sintetizado |
+| `js/tiradas.js` | Reglas de las tiradas: Dualidad, ventaja/desventaja, fórmulas, daño de arma, d20 y crítico |
+| `js/visor-tiradas.js` | Visor compartido: todos ven caer los dados a la vez, con cartel y registro de tiradas |
+| `js/tirar-jugador.js` | Panel de tiradas del jugador (acción, daño, libre) con efectos automáticos en Esperanza y Estrés |
+| `js/tirar-dj.js` | Tiradas del DJ (ataque contra Evasión, daño con umbrales y Armadura, d20, libre; públicas u ocultas) y Miedo |
 | `js/mesa-jugador.js` | Pestaña Mesa del jugador: entrar, salir, volver al recargar y ver a los demás |
 | `datos/oficial-nivel1.json` | Contenido oficial de nivel 1 traducido al español, listo para importar |
 | `firestore.rules` | Reglas de seguridad; se pegan a mano en la consola de Firebase |

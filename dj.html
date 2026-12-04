@@ -70,26 +70,42 @@
           <span id="mesa-luz" class="mesa-luz" aria-hidden="true"></span>
           <div><strong id="mesa-titulo">La mesa está cerrada</strong><div id="mesa-sub" class="suave" style="font-size:13px"></div></div>
         </div>
+        <div id="mesa-miedo" class="miedo-contador miedo-dj">
+          <button type="button" class="pequeno" data-miedo="-1" aria-label="Gastar 1 de Miedo">−</button>
+          <span id="mesa-miedo-valor"></span>
+          <button type="button" class="pequeno" data-miedo="1" aria-label="Ganar 1 de Miedo">+</button>
+        </div>
         <button id="mesa-abrir" class="principal" type="button">Abrir la mesa</button>
       </div>
       <p id="mesa-vacia" class="suave mesa-vacia"></p>
-      <div id="mesa-lista" class="rejilla-cartas-mesa" aria-live="polite"></div>
-      <section id="escena" class="panel escena" aria-labelledby="escena-titulo">
-        <div class="escena-cabeza">
-          <div><h2 id="escena-titulo" style="margin:0;font-size:18px">Adversarios en escena</h2><p id="escena-sub" class="suave" style="margin:2px 0 0;font-size:13px"></p></div>
-          <div class="escena-botones">
-            <button id="escena-biblioteca" type="button" class="pequeno">Añadir desde la biblioteca</button>
-            <button id="escena-derrotados" type="button" class="pequeno fantasma oculto">Sacar derrotados</button>
-            <button id="escena-vaciar" type="button" class="pequeno fantasma oculto">Vaciar escena</button>
-          </div>
+      <div class="mesa-juego">
+        <div class="mesa-juego-principal">
+          <div id="mesa-lista" class="rejilla-cartas-mesa" aria-live="polite"></div>
+          <section id="escena" class="panel escena" aria-labelledby="escena-titulo">
+            <div class="escena-cabeza">
+              <div><h2 id="escena-titulo" style="margin:0;font-size:18px">Adversarios en escena</h2><p id="escena-sub" class="suave" style="margin:2px 0 0;font-size:13px"></p></div>
+              <div class="escena-botones">
+                <button id="escena-biblioteca" type="button" class="pequeno">Añadir desde la biblioteca</button>
+                <button id="escena-derrotados" type="button" class="pequeno fantasma oculto">Sacar derrotados</button>
+                <button id="escena-vaciar" type="button" class="pequeno fantasma oculto">Vaciar escena</button>
+              </div>
+            </div>
+            <div id="escena-lista" class="rejilla-adv-mesa"></div>
+          </section>
+          <details class="panel mesa-fuera">
+            <summary id="mesa-fuera-titulo">Personajes fuera de la mesa</summary>
+            <p class="suave" style="font-size:13px;margin:8px 0 12px">Para ajustar sus recursos entre sesiones. Los jugadores no los ven.</p>
+            <div id="mesa-fuera-lista" class="rejilla-cartas-mesa"></div>
+          </details>
         </div>
-        <div id="escena-lista" class="rejilla-adv-mesa"></div>
-      </section>
-      <details class="panel mesa-fuera">
-        <summary id="mesa-fuera-titulo">Personajes fuera de la mesa</summary>
-        <p class="suave" style="font-size:13px;margin:8px 0 12px">Para ajustar sus recursos entre sesiones. Los jugadores no los ven.</p>
-        <div id="mesa-fuera-lista" class="rejilla-cartas-mesa"></div>
-      </details>
+        <aside class="mesa-juego-lado">
+          <section id="dj-tirar" class="panel tirar" aria-label="Tiradas del DJ"></section>
+          <section class="panel registro">
+            <h2>Últimas tiradas</h2>
+            <ul id="dj-registro" class="registro-tiradas"></ul>
+          </section>
+        </aside>
+      </div>
     </section>
 
     <section class="oculto panel" id="seccion-solicitudes" aria-labelledby="titulo-solicitudes" style="display:flex;flex-direction:column;gap:12px">

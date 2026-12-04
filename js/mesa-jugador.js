@@ -1,8 +1,10 @@
 // Pestaña "Mesa" del jugador: ver si está abierta, entrar, salir y ver quién está.
 import { db, escapar } from "./firebase.js";
 import {
-  LATIDO_MS, cartaDesdePersonaje, pintarRejillaCartas, crearRastreador, fechaMs, htmlAdversarioPublico
+  LATIDO_MS, cartaDesdePersonaje, pintarRejillaCartas, crearRastreador, fechaMs, htmlAdversarioPublico, htmlMiedo
 } from "./mesa-comun.js";
+import { iniciarTiradasJugador, pintarPanelTiradas } from "./tirar-jugador.js";
+import { iniciarVisor } from "./visor-tiradas.js";
 import {
   doc, collection, onSnapshot, setDoc, updateDoc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -145,6 +147,9 @@ function pintar() {
     elementos.unshift({ clave: uid, carta: cartaPropia(), propia: true });
   }
   pintarRejillaCartas($("jm-rejilla"), elementos);
+  $("jm-juego").classList.toggle("oculto", !dentro);
+  $("jm-miedo").classList.toggle("oculto", !abierta);
+  $("jm-miedo").innerHTML = htmlMiedo(mesa?.miedo);
 
   // Adversarios en escena: solo nombre, barra de vida y estados.
   const advs = dentro ? Object.entries(escena).map(([id, a]) => ({ id, ...a })).sort((a, b) => (a.orden || 0) - (b.orden || 0)) : [];
@@ -174,6 +179,7 @@ export function actualizarPersonajeMesa(nuevos) {
   }
   intentarVolver();
   pintar();
+  pintarPanelTiradas();
 }
 
 // Si recargas la página estando en la mesa, vuelves a entrar solo.
@@ -184,6 +190,8 @@ function intentarVolver() {
 export function iniciarMesaJugador(miUid) {
   uid = miUid;
   $("jm-boton").addEventListener("click", () => (dentro ? salir() : entrar()));
+  iniciarTiradasJugador(() => ({ personaje: datos.personaje, personajeId: datos.personajeId, uid }));
+  iniciarVisor({ activo: () => dentro, registro: "jm-registro" });
 
   onSnapshot(doc(db, "mesa", "estado"), (d) => {
     sinPermiso = false;

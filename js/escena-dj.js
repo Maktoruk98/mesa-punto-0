@@ -91,6 +91,13 @@ export function enEscenaPorAdv() {
 
 export function alCambiarEscena(fn) { oyentes.push(fn); }
 
+export function instanciasEscena() { return lista(); }
+
+export function nombreDeInstancia(inst) {
+  const todas = lista().map((i) => ({ ...i, grupo: i.advId }));
+  return nombreInstancia({ ...inst, grupo: inst.advId }, todas);
+}
+
 // Daño según los umbrales: Menor marca 1, Mayor marca 2 y Severo marca 3.
 function marcasPorDano(inst, dano) {
   if (!(dano > 0)) return { marcas: 0, nivel: "" };

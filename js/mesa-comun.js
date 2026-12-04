@@ -184,3 +184,13 @@ export function crearRastreador() {
 export function fechaMs(valor) {
   return valor && typeof valor.toMillis === "function" ? valor.toMillis() : 0;
 }
+
+/* ---------- Miedo del DJ ---------- */
+export const MIEDO_MAX = 12;
+
+export function htmlMiedo(n) {
+  const valor = Math.max(0, Math.min(MIEDO_MAX, Number(n) || 0));
+  let puntos = "";
+  for (let i = 0; i < MIEDO_MAX; i++) puntos += `<span class="${i < valor ? "lleno" : ""}"></span>`;
+  return `<span class="etq">Miedo</span><span class="puntos" aria-hidden="true">${puntos}</span><strong>${valor}</strong>`;
+}

@@ -7,6 +7,8 @@ import { iniciarAdversarios } from "./adversarios.js";
 import { iniciarFichas } from "./fichas.js";
 import { iniciarMesa } from "./mesa-dj.js";
 import { iniciarEscena } from "./escena-dj.js";
+import { iniciarTiradasDJ } from "./tirar-dj.js";
+import { iniciarVisor } from "./visor-tiradas.js";
 import { iniciarEditores } from "./editor.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
@@ -65,6 +67,8 @@ onAuthStateChanged(auth, (usuario) => {
   iniciarFichas();
   iniciarMesa();
   iniciarEscena();
+  iniciarTiradasDJ();
+  iniciarVisor({ esDJ: true, registro: "dj-registro" });
 });
 
 function avisoPermisos(e) {

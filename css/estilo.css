@@ -352,3 +352,85 @@ button.peligro { background: #E5484D; border-color: #E5484D; color: #fff; font-w
 .adv-cantidad { flex-direction: row; align-items: center; gap: 6px; font-size: 13px; }
 .adv-cantidad select { min-height: 36px; width: auto; }
 @media (prefers-reduced-motion: reduce) { .adv-mesa, .adv-mesa::before, .adv-barra span { animation: none !important; transition: none !important; } }
+
+/* ---------- Dados 3D y visor de tiradas ---------- */
+.tablero-dados { position: relative; margin: 0 auto; max-width: 100%; }
+.tablero-dados canvas { display: block; }
+.dado-marca { position: absolute; transform: translate(-50%, 0); font-size: 12px; font-weight: 600; color: var(--texto); background: rgba(13, 16, 21, .85); border: 1px solid var(--borde); padding: 2px 8px; border-radius: 999px; white-space: nowrap; pointer-events: none; animation: mesa-entra .35s ease-out; }
+
+/* ---------- Mesa en juego: cartas a la izquierda, tiradas a la derecha ---------- */
+.mesa-juego { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 14px; align-items: start; }
+.mesa-juego-principal { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.mesa-juego-lado { display: flex; flex-direction: column; gap: 14px; position: sticky; top: 12px; }
+@media (max-width: 960px) { .mesa-juego { grid-template-columns: 1fr; } .mesa-juego-lado { position: static; } }
+
+.tirar { display: flex; flex-direction: column; gap: 10px; border-color: rgba(242, 181, 68, .35); transition: background-color .3s, border-color .3s; }
+.tirar.tirar-oculta { background: #1A1626; border-color: #6B4FD8; }
+.tirar h2, .registro h2 { margin: 0; font-size: 16px; }
+.tirar-cabeza { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tirar-modo-texto { margin: -4px 0 0; font-size: 12px; }
+.tirar.tirar-oculta .tirar-modo-texto { color: #C9B8FF; }
+.tirar-contenido { display: flex; flex-direction: column; gap: 10px; }
+.tirar-bloque { display: flex; flex-direction: column; gap: 6px; }
+.tirar-etq { font-size: 12px; font-weight: 600; color: var(--suave); }
+.tirar-fila { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+.tirar-dif { flex-direction: row; align-items: center; gap: 6px; }
+.tirar-dif input { width: 120px; min-height: 36px; }
+.tirar-boton { min-height: 46px; font-size: 15px; }
+.tirar .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.tirar .chips button { min-height: 32px; font-size: 12px; padding: 0 10px; }
+.tirar-resultado { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 10px; background: rgba(229, 72, 77, .1); border: 1px solid rgba(229, 72, 77, .4); font-size: 13px; }
+.registro { display: flex; flex-direction: column; gap: 8px; }
+.registro-tiradas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 360px; overflow: auto; }
+.registro-tiradas li { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; font-size: 12px; padding-bottom: 6px; border-bottom: 1px solid var(--borde); }
+.registro-tiradas li.oculta { opacity: .75; }
+.registro-tiradas .reg-total { font-family: "JetBrains Mono", monospace; font-weight: 600; margin-left: auto; }
+.reg-critico { color: var(--ok); font-weight: 700; }
+.reg-esperanza { color: var(--esperanza); font-weight: 600; }
+.reg-miedo { color: var(--miedo); font-weight: 600; }
+
+/* ---------- Miedo ---------- */
+.miedo-contador { display: flex; align-items: center; gap: 8px; color: var(--miedo); font-size: 13px; }
+.miedo-contador > span { display: flex; align-items: center; gap: 8px; }
+.miedo-contador .etq { font-weight: 600; }
+.miedo-contador .puntos { display: flex; gap: 3px; }
+.miedo-contador .puntos span { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid currentColor; opacity: .45; }
+.miedo-contador .puntos span.lleno { background: currentColor; opacity: 1; box-shadow: 0 0 6px rgba(201, 184, 255, .6); }
+.miedo-contador strong { font-family: "JetBrains Mono", monospace; min-width: 1.5em; }
+.miedo-dj button { min-height: 30px; min-width: 30px; padding: 0 8px; }
+.mesa-barra .miedo-contador { margin-left: auto; }
+
+/* ---------- Visor de tiradas ---------- */
+.visor-tirada { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(5, 7, 10, .72); backdrop-filter: blur(3px); padding: 16px; animation: visor-entra .25s ease-out; }
+@keyframes visor-entra { from { opacity: 0; } }
+.visor-caja { width: min(680px, 100%); background: var(--panel); border: 1px solid var(--borde); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
+.visor-tirada.es-oculta .visor-caja { background: #1A1626; border-color: #6B4FD8; }
+.visor-quien { font-size: 15px; }
+.visor-oculta { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #6B4FD8; color: #fff; margin-left: 6px; }
+.visor-escena { position: relative; display: flex; justify-content: center; min-height: 120px; }
+.visor-plano { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; padding: 20px 0; }
+.visor-plano span { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 64px; height: 64px; border: 2px solid; border-radius: 12px; font-family: "JetBrains Mono", monospace; font-size: 24px; font-weight: 700; }
+.visor-plano small { font-size: 10px; color: var(--suave); }
+.visor-cartel { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; opacity: 0; }
+.visor-cartel span { background: rgba(13, 16, 21, .9); padding: 4px 14px; border-radius: 10px; color: var(--texto); font-weight: 600; font-size: 13px; }
+.visor-cartel .grande { font-family: "Space Grotesk", Inter, sans-serif; font-size: 30px; font-weight: 700; padding: 10px 22px; border: 2px solid var(--texto); letter-spacing: .02em; }
+.visor-cartel.esperanza .grande { color: var(--esperanza); border-color: var(--esperanza); box-shadow: 0 0 30px rgba(242, 181, 68, .35); }
+.visor-cartel.miedo .grande { color: var(--miedo); border-color: #7B5CE0; box-shadow: 0 0 30px rgba(123, 92, 224, .45); }
+.visor-cartel.critico .grande { color: #1A1405; background: linear-gradient(90deg, #F2B544, #FFE08A, #F2B544); border-color: #FFE08A; font-size: 36px; box-shadow: 0 0 40px rgba(255, 224, 138, .6); }
+.visor-cartel.visible { animation: visor-cartel 2.2s ease-out forwards; }
+@keyframes visor-cartel {
+  0% { opacity: 0; transform: translateY(-50%) scale(.6); }
+  14% { opacity: 1; transform: translateY(-50%) scale(1.08); }
+  22% { transform: translateY(-50%) scale(1); }
+  75% { opacity: 1; transform: translateY(-50%) scale(1); }
+  100% { opacity: 0; transform: translateY(-80%) scale(.96); }
+}
+.visor-total { display: flex; align-items: baseline; justify-content: center; gap: 10px; min-height: 40px; }
+.visor-total .etq { color: var(--suave); font-size: 14px; }
+.visor-total .num { font-family: "Space Grotesk", sans-serif; font-size: 36px; font-weight: 700; animation: mesa-entra .4s ease-out; }
+.visor-exito { font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+.visor-exito.si { background: rgba(134, 239, 172, .18); color: var(--ok); }
+.visor-exito.no { background: rgba(229, 72, 77, .18); color: #FF9C90; }
+.visor-detalle { text-align: center; font-size: 13px; color: var(--suave); min-height: 1em; }
+.visor-botones { display: flex; gap: 8px; align-items: center; }
+@media (prefers-reduced-motion: reduce) { .visor-cartel.visible { animation: none; opacity: 1; } .visor-tirada { animation: none; } }

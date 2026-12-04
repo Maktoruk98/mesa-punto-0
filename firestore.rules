@@ -43,6 +43,14 @@ service cloud.firestore {
       allow write: if esDJ();
     }
 
+    // Tiradas públicas: todos las ven; cada uno publica las suyas y nadie las cambia,
+    // salvo el DJ (que marca el Miedo ya sumado). Las ocultas del DJ van a tiradasDJ.
+    match /tiradas/{id} {
+      allow read: if conSesion();
+      allow create: if esDJ() || (conSesion() && request.resource.data.autorUid == request.auth.uid);
+      allow update, delete: if esDJ();
+    }
+
     // Quién está en la mesa. Todos lo ven; cada jugador solo escribe el suyo
     // (y solo estos campos). El DJ puede sacar a cualquiera.
     match /presencia/{uid} {
