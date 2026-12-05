@@ -469,7 +469,29 @@ async function importarArchivo(archivo) {
   }
 }
 
+// Descarga todas las fichas con las entradas de biblioteca que usan (y todas las propias).
+// Sirve de copia de seguridad y para revisar las habilidades fuera de la web. Sin contraseñas.
+function exportarFichas() {
+  const texto = JSON.stringify(personajes);
+  const entradas = {};
+  for (const [id, e] of Object.entries(bib)) {
+    if (e.origen !== "oficial" || texto.includes(`"${id}"`)) entradas[id] = e;
+  }
+  const fichas = Object.fromEntries(Object.entries(personajes).map(([id, p]) => [id, {
+    ...p, jugador: usuarios[p.jugadorUid]?.usuario || null
+  }]));
+  const datos = { exportado: new Date().toISOString(), fichas, biblioteca: entradas };
+  const blob = new Blob([JSON.stringify(datos, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `fichas-punto0-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.append(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+
 export function iniciarFichas() {
+  $("fichas-exportar").addEventListener("click", exportarFichas);
   $("fichas-importar").addEventListener("change", (e) => {
     const archivo = e.target.files?.[0];
     if (archivo) importarArchivo(archivo);
