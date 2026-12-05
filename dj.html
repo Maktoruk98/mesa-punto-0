@@ -25,6 +25,8 @@
       <button role="tab" aria-selected="false" data-seccion="biblioteca">Biblioteca</button>
       <button role="tab" aria-selected="false" data-seccion="usuarios">Usuarios</button>
       <button role="tab" aria-selected="false" data-seccion="historial">Historial</button>
+      <button role="tab" aria-selected="false" data-seccion="mundo">Mundo</button>
+      <button role="tab" aria-selected="false" data-seccion="puente">Puente <span id="puente-contador" class="contador-puente oculto">0</span></button>
       <button role="tab" disabled title="Próximamente">Objetos</button>
       <button role="tab" disabled title="Próximamente">Notas del DJ</button>
     </nav>
@@ -118,6 +120,33 @@
       </div>
       <p class="suave" style="margin:0;font-size:13px">Al aprobar, el cambio se aplica a la ficha y se recalculan los valores automáticos.</p>
       <div id="sol-lista" style="display:flex;flex-direction:column;gap:10px"></div>
+    </section>
+
+    <section class="oculto" id="seccion-puente" aria-labelledby="titulo-puente" style="display:flex;flex-direction:column;gap:12px">
+      <div class="panel" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div>
+          <h2 id="titulo-puente" style="margin:0;font-size:18px">Puente</h2>
+          <p class="suave" style="margin:2px 0 0;font-size:13px">Lo que te deja Claude desde el chat: cambios para aplicar con un clic, sugerencias y recordatorios. Nada se aplica sin tu clic.</p>
+        </div>
+        <div class="chips" role="group" aria-label="Filtro">
+          <button type="button" class="pequeno" data-filtro-puente="pendiente" aria-pressed="true">Pendientes</button>
+          <button type="button" class="pequeno" data-filtro-puente="archivo" aria-pressed="false">Archivo</button>
+        </div>
+      </div>
+      <div id="puente-lista" class="puente-lista"></div>
+    </section>
+
+    <section class="oculto" id="seccion-mundo" aria-labelledby="titulo-mundo">
+      <div class="columnas">
+        <section class="panel estrecha">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px">
+            <h2 id="titulo-mundo" style="margin:0;font-size:18px">Mundo</h2>
+            <button id="mundo-nuevo" class="principal pequeno" type="button">Nuevo artículo</button>
+          </div>
+          <ul id="mundo-lista" class="lista-biblioteca"></ul>
+        </section>
+        <section class="panel ancha mundo-articulo" id="mundo-articulo" aria-live="polite"></section>
+      </div>
     </section>
 
     <section class="oculto panel" id="seccion-historial" aria-labelledby="titulo-historial" style="display:flex;flex-direction:column;gap:12px">

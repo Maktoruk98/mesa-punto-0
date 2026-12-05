@@ -54,6 +54,12 @@ export function formatearTexto(texto) {
       html += `<img class="img-texto" src="${img[2]}" alt="${img[1]}" loading="lazy">`;
       continue;
     }
+    const titulo = linea.match(/^(#{2,3})\s+(.+)$/);
+    if (titulo) {
+      if (enLista) { html += "</ul>"; enLista = false; }
+      html += titulo[1].length === 2 ? `<h4>${conFormato.replace(/^#{2}\s+/, "")}</h4>` : `<h5>${conFormato.replace(/^#{3}\s+/, "")}</h5>`;
+      continue;
+    }
     if (/^\s*-\s+/.test(linea)) {
       if (!enLista) { html += "<ul>"; enLista = true; }
       html += `<li>${conFormato.replace(/^\s*-\s+/, "")}</li>`;
