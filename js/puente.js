@@ -9,6 +9,7 @@
 //             ruta vacía = crear o sustituir el documento entero con `despues`.
 //             coleccion/id (opcionales) mandan el cambio a otro documento (p. ej. crear una carta
 //             en la biblioteca y añadirla a la ficha con el mismo clic).
+//             op: "anadir" añade `despues` (valor o lista) a la lista de `ruta` sin pisar lo que ya haya.
 //   alternativas: [{ etiqueta, texto?, cambios }]  (opcional) varias formas de aplicarlo; un botón cada una.
 //   Cualquier tipo puede llevar cambios o alternativas: si los lleva, tiene botón «Aplicar».
 //   Si no lleva nada aplicable, el botón es «Hecho» (se archiva como aplicado).
@@ -98,7 +99,7 @@ async function conflictos(e, cambios) {
     if (!(k in fotos)) fotos[k] = await getDoc(doc(db, o.coleccion, o.id));
     const snap = fotos[k];
     const actual = snap.exists() ? snap.data() : null;
-    if (c.antes === undefined) continue; // sin «antes»: no se comprueba
+    if (c.antes === undefined || c.op === "anadir") continue; // sin «antes» o añadido: no se comprueba
     const mal = !c.ruta?.length ? (c.antes === null ? snap.exists() : !iguales(actual, c.antes)) : !iguales(leerRuta(actual, c.ruta), c.antes);
     if (mal) malos.push(c.etiqueta || (c.ruta || []).join(" › ") || "documento");
   }
@@ -134,7 +135,14 @@ export async function aplicar(id, forzar = false, alt = null) {
       for (const c of g.lista) {
         const [cabeza, ...resto] = c.ruta;
         const base = cabeza in porCampo ? porCampo[cabeza] : actual[cabeza];
-        porCampo[cabeza] = resto.length ? ponerRuta(base, resto, c.despues) : c.despues;
+        let valor = c.despues;
+        if (c.op === "anadir") {
+          const previa = resto.length ? leerRuta(base, resto) : base;
+          const lista = Array.isArray(previa) ? [...previa] : [];
+          for (const x of [].concat(c.despues)) if (!lista.some((y) => iguales(x, y))) lista.push(x);
+          valor = lista;
+        }
+        porCampo[cabeza] = resto.length ? ponerRuta(base, resto, valor) : valor;
       }
       for (const k of Object.keys(porCampo)) if (porCampo[k] === undefined) porCampo[k] = null;
       if (snap.exists()) await updateDoc(ref, porCampo);
@@ -183,8 +191,8 @@ function htmlCambios(cambios) {
     <div class="puente-cambio">
       <div class="puente-cambio-etq">${escapar(c.etiqueta || (c.ruta || []).join(" › ") || "Documento nuevo")}</div>
       <div class="puente-diff">
-        ${c.antes !== undefined && c.ruta?.length ? `<div class="antes"><span class="marca-diff">Antes</span>${valorLegible(c.antes)}</div>` : ""}
-        <div class="despues"><span class="marca-diff">${c.ruta?.length ? "Después" : "Contenido"}</span>${valorLegible(c.despues)}</div>
+        ${c.op !== "anadir" && c.antes !== undefined && c.ruta?.length ? `<div class="antes"><span class="marca-diff">Antes</span>${valorLegible(c.antes)}</div>` : ""}
+        <div class="despues"><span class="marca-diff">${c.op === "anadir" ? "Se añade" : c.ruta?.length ? "Después" : "Contenido"}</span>${valorLegible(c.despues)}</div>
       </div>
     </div>`).join("");
 }
