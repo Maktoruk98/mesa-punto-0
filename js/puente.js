@@ -5,8 +5,13 @@
 //   destino:  { coleccion: "personajes" | "biblioteca" | "mundo", id, nombre, ancla } o null
 //             ancla dice dónde va el bocadillo: "bloque:<sección>", "rasgo:<clave>", "carta:<id>",
 //             "arma:<índice>", "articulo"…
-//   cambios:  [{ etiqueta, ruta: ["campo", "subcampo", 0, …], antes, despues }]
+//   cambios:  [{ etiqueta, ruta: ["campo", "subcampo", 0, …], antes, despues, coleccion?, id? }]
 //             ruta vacía = crear o sustituir el documento entero con `despues`.
+//             coleccion/id (opcionales) mandan el cambio a otro documento (p. ej. crear una carta
+//             en la biblioteca y añadirla a la ficha con el mismo clic).
+//   alternativas: [{ etiqueta, texto?, cambios }]  (opcional) varias formas de aplicarlo; un botón cada una.
+//   Cualquier tipo puede llevar cambios o alternativas: si los lleva, tiene botón «Aplicar».
+//   Si no lleva nada aplicable, el botón es «Hecho» (se archiva como aplicado).
 //   estado:   "pendiente" | "aplicado" | "descartado", creado, resuelto
 // Solo el DJ lo lee y lo escribe (regla general de la base de datos).
 import { db, escapar, formatearTexto } from "./firebase.js";
@@ -25,6 +30,7 @@ const TIPOS = {
 let entradas = {};
 let filtro = "pendiente";
 let confirmarForzado = null; // id de la entrada con conflicto que espera confirmación
+let confirmarAlt = null;     // y qué alternativa era
 const oyentes = [];
 let globo = null;
 
@@ -68,50 +74,81 @@ export function alCambiarPuente(fn) { oyentes.push(fn); }
 
 /* ---------- Aplicar y descartar ---------- */
 
-// Comprueba si lo que hay ahora coincide con el «antes» de cada cambio.
-async function conflictos(e) {
-  const ref = doc(db, e.destino.coleccion, e.destino.id);
-  const snap = await getDoc(ref);
-  const actual = snap.exists() ? snap.data() : null;
-  return (e.cambios || []).filter((c) => {
-    const valor = c.ruta?.length ? leerRuta(actual, c.ruta) : actual;
-    if (c.antes === undefined) return false; // sin «antes»: no se comprueba
-    if (!c.ruta?.length) return c.antes === null ? snap.exists() : !iguales(valor, c.antes);
-    return !iguales(valor, c.antes);
-  }).map((c) => c.etiqueta || (c.ruta || []).join(" › ") || "documento");
+// Documento al que va cada cambio (el suyo propio o el destino de la entrada).
+const objetivo = (e, c) => ({ coleccion: c.coleccion || e.destino?.coleccion, id: c.id || e.destino?.id });
+const claveObj = (o) => `${o.coleccion}/${o.id}`;
+
+function cambiosDe(e, alt) {
+  if (alt !== undefined && alt !== null && alt !== "") return e.alternativas?.[Number(alt)]?.cambios || [];
+  return e.cambios || [];
 }
 
-export async function aplicar(id, forzar = false) {
+export function esAplicable(e) {
+  return !!(e.cambios?.length || e.alternativas?.some((a) => a.cambios?.length));
+}
+
+// Comprueba si lo que hay ahora coincide con el «antes» de cada cambio.
+async function conflictos(e, cambios) {
+  const fotos = {};
+  const malos = [];
+  for (const c of cambios) {
+    const o = objetivo(e, c);
+    if (!o.coleccion || !o.id) continue;
+    const k = claveObj(o);
+    if (!(k in fotos)) fotos[k] = await getDoc(doc(db, o.coleccion, o.id));
+    const snap = fotos[k];
+    const actual = snap.exists() ? snap.data() : null;
+    if (c.antes === undefined) continue; // sin «antes»: no se comprueba
+    const mal = !c.ruta?.length ? (c.antes === null ? snap.exists() : !iguales(actual, c.antes)) : !iguales(leerRuta(actual, c.ruta), c.antes);
+    if (mal) malos.push(c.etiqueta || (c.ruta || []).join(" › ") || "documento");
+  }
+  return malos;
+}
+
+export async function aplicar(id, forzar = false, alt = null) {
   const e = entradas[id];
-  if (!e || e.tipo !== "cambio" || !e.destino) return { ok: false };
-  if (!forzar) {
-    const malos = await conflictos(e);
-    if (malos.length) { confirmarForzado = id; return { ok: false, conflictos: malos }; }
-  }
-  const ref = doc(db, e.destino.coleccion, e.destino.id);
-  const snap = await getDoc(ref);
-  const actual = snap.exists() ? snap.data() : {};
-  const entero = (e.cambios || []).find((c) => !c.ruta?.length);
-  if (entero) {
-    await setDoc(ref, entero.despues);
-  } else {
-    // Se agrupa por campo de primer nivel y se reescribe ese campo entero
-    // (así sirven rutas con índices de listas y claves con símbolos).
-    const porCampo = {};
-    for (const c of e.cambios || []) {
-      const [cabeza, ...resto] = c.ruta;
-      const base = cabeza in porCampo ? porCampo[cabeza] : actual[cabeza];
-      porCampo[cabeza] = resto.length ? ponerRuta(base, resto, c.despues) : c.despues;
+  if (!e) return { ok: false };
+  const cambios = cambiosDe(e, alt);
+  if (cambios.length) {
+    if (!forzar) {
+      const malos = await conflictos(e, cambios);
+      if (malos.length) { confirmarForzado = id; confirmarAlt = alt; return { ok: false, conflictos: malos }; }
     }
-    for (const k of Object.keys(porCampo)) if (porCampo[k] === undefined) porCampo[k] = null;
-    if (snap.exists()) await updateDoc(ref, porCampo);
-    else await setDoc(ref, porCampo);
+    // Se agrupa por documento y, dentro, por campo de primer nivel (se reescribe ese campo entero:
+    // así sirven rutas con índices de listas y claves con símbolos).
+    const grupos = new Map();
+    for (const c of cambios) {
+      const o = objetivo(e, c);
+      if (!o.coleccion || !o.id) continue;
+      const k = claveObj(o);
+      if (!grupos.has(k)) grupos.set(k, { ...o, lista: [] });
+      grupos.get(k).lista.push(c);
+    }
+    for (const g of grupos.values()) {
+      const ref = doc(db, g.coleccion, g.id);
+      const snap = await getDoc(ref);
+      const actual = snap.exists() ? snap.data() : {};
+      const entero = g.lista.find((c) => !c.ruta?.length);
+      if (entero) { await setDoc(ref, entero.despues); continue; }
+      const porCampo = {};
+      for (const c of g.lista) {
+        const [cabeza, ...resto] = c.ruta;
+        const base = cabeza in porCampo ? porCampo[cabeza] : actual[cabeza];
+        porCampo[cabeza] = resto.length ? ponerRuta(base, resto, c.despues) : c.despues;
+      }
+      for (const k of Object.keys(porCampo)) if (porCampo[k] === undefined) porCampo[k] = null;
+      if (snap.exists()) await updateDoc(ref, porCampo);
+      else await setDoc(ref, porCampo);
+      if (g.coleccion === "personajes") {
+        const nombre = g.id === e.destino?.id ? (e.destino?.nombre || "") : (actual.nombre || "");
+        registrar({ personajeId: g.id, personajeNombre: nombre, autor: "Puente (Claude)",
+          texto: `Aplica: ${e.titulo}${alt !== null && alt !== "" ? ` (${e.alternativas?.[Number(alt)]?.etiqueta || ""})` : ""}` });
+      }
+    }
   }
-  await updateDoc(doc(db, "puente", id), { estado: "aplicado", resuelto: serverTimestamp() });
-  if (e.destino.coleccion === "personajes") {
-    registrar({ personajeId: e.destino.id, personajeNombre: e.destino.nombre || "", autor: "Puente (Claude)", texto: `Aplica: ${e.titulo}` });
-  }
-  confirmarForzado = null;
+  const extra = alt !== null && alt !== "" ? { alternativa: Number(alt) } : {};
+  await updateDoc(doc(db, "puente", id), { estado: "aplicado", resuelto: serverTimestamp(), ...extra });
+  confirmarForzado = null; confirmarAlt = null;
   return { ok: true };
 }
 
@@ -140,9 +177,9 @@ function valorLegible(v) {
   return `<pre>${escapar(JSON.stringify(v, null, 2))}</pre>`;
 }
 
-function htmlCambios(e) {
-  if (e.tipo !== "cambio" || !e.cambios?.length) return "";
-  return e.cambios.map((c) => `
+function htmlCambios(cambios) {
+  if (!cambios?.length) return "";
+  return cambios.map((c) => `
     <div class="puente-cambio">
       <div class="puente-cambio-etq">${escapar(c.etiqueta || (c.ruta || []).join(" › ") || "Documento nuevo")}</div>
       <div class="puente-diff">
@@ -150,6 +187,18 @@ function htmlCambios(e) {
         <div class="despues"><span class="marca-diff">${c.ruta?.length ? "Después" : "Contenido"}</span>${valorLegible(c.despues)}</div>
       </div>
     </div>`).join("");
+}
+
+function htmlAlternativas(id, e, pendiente) {
+  if (!e.alternativas?.length) return "";
+  return `<div class="puente-alternativas">${e.alternativas.map((a, i) => `
+    <details class="puente-alternativa${e.alternativa === i ? " elegida" : ""}">
+      <summary><span>${escapar(a.etiqueta || `Opción ${i + 1}`)}</span>
+        ${pendiente ? `<button type="button" class="pequeno principal" data-aplicar-puente="${escapar(id)}" data-alt-puente="${i}">Aplicar</button>` : e.alternativa === i ? '<span class="suave">✓ elegida</span>' : ""}
+      </summary>
+      ${a.texto ? `<div class="texto-mini">${formatearTexto(a.texto)}</div>` : ""}
+      ${htmlCambios(a.cambios)}
+    </details>`).join("")}</div>`;
 }
 
 function htmlDestino(e) {
@@ -169,17 +218,18 @@ export function htmlEntrada(id, e, { compacto = false } = {}) {
         ${compacto ? "" : htmlDestino(e)}
       </header>
       ${e.texto ? `<div class="texto-mini">${formatearTexto(e.texto)}</div>` : ""}
-      ${htmlCambios(e)}
+      ${htmlCambios(e.cambios)}
+      ${htmlAlternativas(id, e, pendiente)}
       <footer>
         <span class="suave">${escapar([e.fuente, fecha(e.creado)].filter(Boolean).join(" · "))}${!pendiente ? ` · ${e.estado === "aplicado" ? "Aplicado" : "Descartado"} ${escapar(fecha(e.resuelto))}` : ""}</span>
         <span class="puente-botones">
-          ${pendiente && e.tipo === "cambio" ? `<button type="button" class="pequeno principal" data-aplicar-puente="${escapar(id)}">Aplicar modificaciones</button>` : ""}
-          ${pendiente && e.tipo !== "cambio" ? `<button type="button" class="pequeno" data-descartar-puente="${escapar(id)}">Hecho</button>` : ""}
-          ${pendiente ? `<button type="button" class="pequeno fantasma" data-descartar-puente="${escapar(id)}">${e.tipo === "cambio" ? "Descartar" : "Descartar"}</button>` : `<button type="button" class="pequeno fantasma" data-recuperar-puente="${escapar(id)}">Volver a pendiente</button>`}
+          ${pendiente && e.cambios?.length ? `<button type="button" class="pequeno principal" data-aplicar-puente="${escapar(id)}">${e.tipo === "cambio" ? "Aplicar modificaciones" : "Aplicar"}</button>` : ""}
+          ${pendiente && !esAplicable(e) ? `<button type="button" class="pequeno" data-aplicar-puente="${escapar(id)}" title="No cambia nada: lo archiva como hecho">Hecho ✓</button>` : ""}
+          ${pendiente ? `<button type="button" class="pequeno fantasma" data-descartar-puente="${escapar(id)}">Descartar</button>` : `<button type="button" class="pequeno fantasma" data-recuperar-puente="${escapar(id)}">Volver a pendiente</button>`}
         </span>
       </footer>
       ${confirmarForzado === id ? `<p class="aviso puente-conflicto" role="alert">Lo que hay ahora no coincide con el «antes» (lo habrás cambiado tú).
-        <button type="button" class="pequeno" data-forzar-puente="${escapar(id)}">Aplicar igualmente</button></p>` : ""}
+        <button type="button" class="pequeno" data-forzar-puente="${escapar(id)}" data-alt-puente="${escapar(confirmarAlt ?? "")}">Aplicar igualmente</button></p>` : ""}
     </article>`;
 }
 
@@ -257,7 +307,7 @@ async function manejarClic(e) {
     e.preventDefault();
     b.disabled = true;
     try {
-      const r = await aplicar(aplicarId, !!b.dataset.forzarPuente);
+      const r = await aplicar(aplicarId, !!b.dataset.forzarPuente, b.dataset.altPuente ?? null);
       if (!r.ok && r.conflictos) { pintarBandeja(); pintarGlobo(); }
     } catch (err) {
       console.warn(err);
