@@ -136,20 +136,33 @@ function pintarFormulario() {
 
   $("ficha-form").innerHTML = `
     <h2 id="ficha-titulo" style="margin:0;font-size:18px">${seleccion ? `Editar: ${escapar(b.nombre || "Sin nombre")}` : "Nueva ficha"}</h2>
+    <nav class="indice-ficha" aria-label="Secciones de la ficha">
+      ${SECCIONES_FICHA.map(([id, t]) => `<a href="#fs-${id}" class="f-${id}">${t}</a>`).join("")}
+    </nav>
 
-    <fieldset><legend>Datos</legend>
+    <fieldset id="fs-identidad" class="f-identidad"><legend>Identidad</legend>
       <div class="rejilla-3">
         ${campo("Nombre del personaje", "nombre")}
         <label>Usuario asignado<select data-campo="jugadorUid">${opcionesHtml(jugadores, b.jugadorUid, "Sin asignar")}</select></label>
         ${campo("Nivel", "nivel", "number", 'min="1" max="10"')}
-        <label>Clase<select data-campo="claseId" data-recargar>${opcionesHtml(porTipo("clase").map(([id, e]) => [id, e.nombre]), b.claseId)}</select></label>
-        <label>Subclase<select data-campo="subclaseId" data-recargar>${opcionesHtml(subclases.map(([id, e]) => [id, e.nombre]), b.subclaseId)}</select></label>
-        <label>Comunidad<select data-campo="comunidadId">${opcionesHtml(porTipo("comunidad").map(([id, e]) => [id, e.nombre]), b.comunidadId)}</select></label>
-        <label>Ascendencia<select data-campo="ascendencias.0" data-recargar>${opcionesHtml(porTipo("ascendencia").map(([id, e]) => [id, e.nombre]), b.ascendencias[0])}</select></label>
-        <label>Segunda ascendencia (si es mixta)<select data-campo="ascendencias.1" data-recargar>${opcionesHtml(porTipo("ascendencia").map(([id, e]) => [id, e.nombre]), b.ascendencias[1], "Ninguna")}</select></label>
         ${campo("Competencia", "competencia", "number", 'min="1" max="6"')}
       </div>
       ${campo("Retrato (enlace a una imagen, opcional)", "retrato", "url")}
+    </fieldset>
+
+    <fieldset id="fs-clase" class="f-clase"><legend>Clase</legend>
+      <div class="rejilla-3">
+        <label>Clase<select data-campo="claseId" data-recargar>${opcionesHtml(porTipo("clase").map(([id, e]) => [id, e.nombre]), b.claseId)}</select></label>
+        <label>Subclase<select data-campo="subclaseId" data-recargar>${opcionesHtml(subclases.map(([id, e]) => [id, e.nombre]), b.subclaseId)}</select></label>
+      </div>
+    </fieldset>
+
+    <fieldset id="fs-herencia" class="f-herencia"><legend>Ascendencia y comunidad</legend>
+      <div class="rejilla-3">
+        <label>Ascendencia<select data-campo="ascendencias.0" data-recargar>${opcionesHtml(porTipo("ascendencia").map(([id, e]) => [id, e.nombre]), b.ascendencias[0])}</select></label>
+        <label>Segunda ascendencia (si es mixta)<select data-campo="ascendencias.1" data-recargar>${opcionesHtml(porTipo("ascendencia").map(([id, e]) => [id, e.nombre]), b.ascendencias[1], "Ninguna")}</select></label>
+        <label>Comunidad<select data-campo="comunidadId">${opcionesHtml(porTipo("comunidad").map(([id, e]) => [id, e.nombre]), b.comunidadId)}</select></label>
+      </div>
       <div>
         <p class="suave" style="font-size:12px;margin:0 0 6px">Rasgos de ascendencia${b.ascendencias[1] ? " (mixta: normalmente uno de cada)" : ""}</p>
         <div class="chips">${disponibles.map((r) => `
@@ -159,14 +172,14 @@ function pintarFormulario() {
       </div>
     </fieldset>
 
-    <fieldset><legend>Rasgos</legend>
+    <fieldset id="fs-rasgos" class="f-rasgos"><legend>Rasgos</legend>
       <div class="rejilla-6">
         ${CLAVES_RASGOS.map((k, i) => campo(RASGOS_PJ[i], `rasgos.${k}`, "number", 'min="-3" max="6"')).join("")}
       </div>
       <p id="ficha-reparto" class="suave" style="font-size:12px;margin:0"></p>
     </fieldset>
 
-    <fieldset><legend>Valores</legend>
+    <fieldset id="fs-valores" class="f-valores"><legend>Valores</legend>
       <div class="rejilla-3">
         ${Object.entries(VALORES).map(([k, t]) => `
           <label>${t}<input data-campo="valores.${k}" type="number" value="${escapar(b.valores[k] ?? "")}"><span class="suave" style="font-size:11px" data-auto="${k}"></span></label>`).join("")}
@@ -175,7 +188,7 @@ function pintarFormulario() {
       <button type="button" class="pequeno" data-accion="recalcular">Volver a los valores automáticos</button>
     </fieldset>
 
-    <fieldset><legend>Experiencias</legend>
+    <fieldset id="fs-experiencias" class="f-experiencias"><legend>Experiencias</legend>
       ${b.experiencias.map((x, i) => `
         <div class="fila-lista">
           <label style="flex:3 1 200px">Experiencia<input data-lista="experiencias" data-i="${i}" data-prop="nombre" value="${escapar(x.nombre)}" autocomplete="off"></label>
@@ -185,7 +198,7 @@ function pintarFormulario() {
       <button type="button" class="pequeno" data-anadir="experiencias">Añadir experiencia</button>
     </fieldset>
 
-    <fieldset><legend>Armas</legend>
+    <fieldset id="fs-armas" class="f-armas"><legend>Armas</legend>
       ${b.armas.map((a, i) => `
         <div class="rasgo-fila">
           <div class="rejilla-3">
@@ -201,7 +214,7 @@ function pintarFormulario() {
       <button type="button" class="pequeno" data-anadir="armas">Añadir arma</button>
     </fieldset>
 
-    <fieldset><legend>Armadura</legend>
+    <fieldset id="fs-armadura" class="f-armadura"><legend>Armadura</legend>
       <div class="rejilla-3">
         ${campo("Nombre (vacío si no lleva)", "armadura.nombre")}
         ${campo("Umbral Mayor base", "armadura.umbralMayor", "number")}
@@ -211,20 +224,20 @@ function pintarFormulario() {
       <label>Rasgo especial (opcional)<textarea data-campo="armadura.especial" rows="3" data-formato>${escapar(borrador.armadura?.especial)}</textarea></label>
     </fieldset>
 
-    <fieldset><legend>Cartas</legend>
+    <fieldset id="fs-cartas" class="f-cartas"><legend>Cartas de dominio</legend>
       <p class="suave" style="font-size:12px;margin:0">${dominios.length ? `Cartas de ${dominios.join(" y ")} hasta nivel ${nivel}, y cartas personales.` : "Elige una clase para ver sus cartas de dominio."} Elegidas: ${b.cartas.length}.</p>
       <label class="casilla"><input type="checkbox" data-accion="todas" ${verTodasLasCartas ? "checked" : ""}> Mostrar cartas de todos los dominios y niveles</label>
       <div class="lista-cartas">${cartas.map(([id, e]) => `
-        <label class="casilla carta-opcion"><input type="checkbox" data-carta="${escapar(id)}" ${b.cartas.includes(id) ? "checked" : ""}>
+        <label class="casilla carta-opcion dom-${e.tipo === "personal" ? "personal" : escapar((e.dominio || "").toLowerCase())}"><input type="checkbox" data-carta="${escapar(id)}" ${b.cartas.includes(id) ? "checked" : ""}>
           <span><strong>${escapar(e.nombre)}</strong><br><span class="suave" style="font-size:11px">${e.tipo === "personal" ? `Personal${e.exclusivaDe ? " · " + escapar(e.exclusivaDe) : ""}` : `${escapar(e.dominio)} · nivel ${escapar(e.nivel)} · ${escapar(e.categoria)}`}</span></span>
         </label>`).join("") || '<span class="suave" style="font-size:13px">No hay cartas disponibles.</span>'}
       </div>
     </fieldset>
 
-    <fieldset><legend>Rasgos heredados</legend>
+    <fieldset id="fs-heredados" class="f-heredados"><legend>Rasgos heredados</legend>
       <p class="suave" style="font-size:12px;margin:0">Los rasgos que vienen de la clase, la subclase, la ascendencia y la comunidad. Si en Punto 0 este personaje tiene su propia versión, pulsa «Personalizar»: solo cambia en esta ficha.</p>
       ${rasgosHeredados(b, bib).map((r) => `
-        <div class="rasgo-fila">
+        <div class="rasgo-fila origen-${origenColor(r.clave)}">
           <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center">
             <span><strong>${escapar(r.nombre)}</strong> <span class="suave" style="font-size:12px">· ${escapar(r.origen)}${r.sustituido ? (r.nombre === r.nombreOriginal ? " · versión propia" : ` · sustituye a ${escapar(r.nombreOriginal)}`) : ""}</span></span>
             ${r.sustituido
@@ -237,12 +250,12 @@ function pintarFormulario() {
         </div>`).join("") || '<span class="suave" style="font-size:13px">Elige clase, subclase, ascendencia y comunidad.</span>'}
     </fieldset>
 
-    <fieldset><legend>Inventario y oro</legend>
+    <fieldset id="fs-inventario" class="f-inventario"><legend>Inventario y oro</legend>
       <label>Inventario (un objeto por línea)<textarea data-campo="inventario" rows="4">${escapar(b.inventario)}</textarea></label>
       ${campo("Oro", "oro", "text", 'placeholder="Un puñado"')}
     </fieldset>
 
-    <fieldset><legend>Trasfondo</legend>
+    <fieldset id="fs-trasfondo" class="f-trasfondo"><legend>Trasfondo</legend>
       <label>Trasfondo<textarea data-campo="trasfondo" rows="5" data-formato>${escapar(b.trasfondo)}</textarea></label>
     </fieldset>
 
@@ -253,6 +266,22 @@ function pintarFormulario() {
       ${seleccion ? '<button type="button" class="fantasma" data-accion="borrar">Borrar ficha</button>' : ""}
     </div>`;
   aplicarCalculo();
+}
+
+// Secciones del editor, en orden, para el índice de colores.
+const SECCIONES_FICHA = [
+  ["identidad", "Identidad"], ["clase", "Clase"], ["herencia", "Ascendencia"], ["rasgos", "Rasgos"],
+  ["valores", "Valores"], ["experiencias", "Experiencias"], ["armas", "Armas"], ["armadura", "Armadura"],
+  ["cartas", "Cartas"], ["heredados", "Rasgos heredados"], ["inventario", "Inventario"], ["trasfondo", "Trasfondo"]
+];
+
+// De dónde viene un rasgo heredado, para pintarlo con el color de su sección.
+function origenColor(clave) {
+  const id = String(clave).split("|")[0];
+  if (/^(clase-|hb-clase-)/.test(id)) return "clase";
+  if (/^(sub-|hb-sub-)/.test(id)) return "subclase";
+  if (/^com-/.test(id)) return "comunidad";
+  return "herencia";
 }
 
 function pintarLista() {

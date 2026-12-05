@@ -458,3 +458,60 @@ button.peligro { background: #E5484D; border-color: #E5484D; color: #fff; font-w
 .aviso-dano .escamas-chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 13px; }
 .aviso-dano .escamas-chips button[aria-pressed="true"] { background: var(--esperanza); color: #1A1405; border-color: var(--esperanza); font-weight: 700; }
 .aviso-dano .resumen { font-size: 13px; color: var(--suave); }
+
+/* ---------- Editor de fichas a color: cada bloque con su tono ---------- */
+#ficha-form { --c: #94A3B8; }
+.f-identidad { --c: #CBD5E1; }
+.f-clase { --c: #A78BFA; }
+.f-herencia { --c: #4ADE80; }
+.f-rasgos { --c: #60A5FA; }
+.f-valores { --c: #22D3EE; }
+.f-experiencias { --c: #FACC15; }
+.f-armas { --c: #F87171; }
+.f-armadura { --c: #FB923C; }
+.f-cartas { --c: #F472B6; }
+.f-heredados { --c: #A3E635; }
+.f-inventario { --c: #E8B86D; }
+.f-trasfondo { --c: #E7DCC8; }
+
+#ficha-form fieldset[class^="f-"] {
+  border-color: color-mix(in srgb, var(--c) 40%, var(--borde));
+  border-left: 4px solid var(--c);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 10%, transparent), transparent 160px), var(--panel);
+  scroll-margin-top: 70px;
+}
+#ficha-form fieldset[class^="f-"] > legend {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 4px 12px; border-radius: 999px;
+  background: color-mix(in srgb, var(--c) 18%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--c) 55%, transparent);
+  color: var(--c); font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+}
+#ficha-form fieldset[class^="f-"] > legend::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 8px var(--c); }
+#ficha-form fieldset[class^="f-"] input:focus,
+#ficha-form fieldset[class^="f-"] select:focus,
+#ficha-form fieldset[class^="f-"] textarea:focus { border-color: var(--c); outline: 2px solid color-mix(in srgb, var(--c) 35%, transparent); outline-offset: 0; }
+#ficha-form fieldset[class^="f-"] input[type="checkbox"] { accent-color: var(--c); }
+#ficha-form fieldset[class^="f-"] .rasgo-fila,
+#ficha-form fieldset[class^="f-"] .fila-lista { border-color: color-mix(in srgb, var(--c) 30%, var(--borde)); background: color-mix(in srgb, var(--c) 4%, var(--panel-2)); }
+#ficha-form fieldset[class^="f-"] button.pequeno:not(.fantasma) { border-color: color-mix(in srgb, var(--c) 50%, var(--borde)); }
+
+/* Índice para saltar a cada bloque */
+.indice-ficha { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; margin: 0 -4px; background: color-mix(in srgb, var(--fondo) 88%, transparent); backdrop-filter: blur(6px); border-radius: 10px; }
+.indice-ficha a { --c: #94A3B8; text-decoration: none; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; color: var(--c); border: 1px solid color-mix(in srgb, var(--c) 50%, transparent); background: color-mix(in srgb, var(--c) 10%, transparent); }
+.indice-ficha a:hover, .indice-ficha a:focus-visible { background: color-mix(in srgb, var(--c) 25%, transparent); }
+
+/* Rasgos heredados: el color dice de dónde vienen */
+#ficha-form fieldset[class^="f-"] .rasgo-fila[class*="origen-"] { border-left: 4px solid var(--o); }
+#ficha-form .rasgo-fila[class*="origen-"] > div:first-child .suave { color: var(--o); }
+.origen-clase { --o: #A78BFA; }
+.origen-subclase { --o: #C4B5FD; }
+.origen-herencia { --o: #4ADE80; }
+.origen-comunidad { --o: #2DD4BF; }
+
+/* Cartas: franja del color de su dominio */
+.carta-opcion { border-left: 3px solid var(--d, var(--borde)); padding-left: 8px; border-radius: 6px; }
+.dom-arcana { --d: #A78BFA; } .dom-blade { --d: #F87171; } .dom-bone { --d: #CBD5E1; }
+.dom-codex { --d: #60A5FA; } .dom-grace { --d: #F472B6; } .dom-midnight { --d: #6366F1; }
+.dom-sage { --d: #4ADE80; } .dom-splendor { --d: #FACC15; } .dom-valor { --d: #FB923C; }
+.dom-blood { --d: #DC2626; } .dom-personal { --d: #F2B544; }
