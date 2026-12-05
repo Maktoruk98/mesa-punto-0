@@ -48,10 +48,14 @@ service cloud.firestore {
     match /tiradas/{id} {
       allow read: if conSesion();
       allow create: if esDJ() || (conSesion() && request.resource.data.autorUid == request.auth.uid);
-      // El jugador al que dañan solo puede contestar si gasta Armadura.
+      // El jugador al que dañan solo puede contestar cómo lo encaja (Armadura, Escamas).
+      // El autor de un daño aún sin aplicar puede retocarlo con sus habilidades (Desplazamiento).
       allow update: if esDJ() || (
-        conSesion() && resource.data.objetivo.uid == request.auth.uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['respuestaArmadura'])
+        conSesion() && resource.data.get('objetivo', {}).get('uid', '') == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['respuestaArmadura', 'respuestaEscamas'])
+      ) || (
+        conSesion() && resource.data.autorUid == request.auth.uid && resource.data.get('aplicado', false) != true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['dados', 'total', 'detalle', 'efectos', 'confirmado'])
       );
       allow delete: if esDJ();
     }
@@ -86,7 +90,7 @@ service cloud.firestore {
         conSesion()
         && resource.data.jugadorUid == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['recursos', 'oro', 'inventario', 'notas', 'actualizado'])
+             .hasOnly(['recursos', 'oro', 'inventario', 'notas', 'actualizado', 'usos', 'escamas', 'reserva'])
       );
       allow create, delete: if esDJ();
     }

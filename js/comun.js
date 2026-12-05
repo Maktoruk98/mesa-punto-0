@@ -121,7 +121,8 @@ export function rasgosHeredados(p, bib) {
     const s = p.sustituciones?.[clave];
     lista.push({
       clave, origen, nombreOriginal: r.nombre, textoOriginal: r.texto,
-      nombre: s?.nombre || r.nombre, texto: s?.texto || r.texto, sustituido: !!s
+      nombre: s?.nombre || r.nombre, texto: s?.texto || r.texto, sustituido: !!s,
+      auto: s?.auto || r.auto || null
     });
   };
   if (clase?.rasgoEsperanza?.nombre) anadir(p.claseId, clase.rasgoEsperanza, `${clase.nombre} · rasgo de Esperanza`);

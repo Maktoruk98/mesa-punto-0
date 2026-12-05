@@ -28,6 +28,7 @@ Mesa de juego online para la campaña de Daggerheart **Punto 0**: fichas vivas, 
 | `js/visor-tiradas.js` | Visor compartido: todos ven caer los dados a la vez, con cartel y registro de tiradas |
 | `js/tirar-jugador.js` | Panel de tiradas del jugador (acción, daño, libre) con efectos automáticos en Esperanza y Estrés |
 | `js/tirar-dj.js` | Tiradas del DJ (ataque contra Evasión, daño con umbrales y Armadura, d20, libre; públicas u ocultas) y Miedo |
+| `js/efectos.js` | Motor de habilidades automatizadas (campo `auto`): modificadores, ventajas, tras impacto, Desplazamiento, Escamas, usos por descanso |
 | `js/resolver-dj.js` | Resolución automática: éxito contra la Dificultad, daño a adversarios por umbrales y daño a personajes con elección de Armadura |
 | `js/armadura-jugador.js` | Aviso al jugador que recibe daño: gastar o no 1 de Armadura (20 s) |
 | `js/mesa-jugador.js` | Pestaña Mesa del jugador: entrar, salir, volver al recargar y ver a los demás |

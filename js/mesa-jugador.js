@@ -192,10 +192,10 @@ export function iniciarMesaJugador(miUid) {
   uid = miUid;
   $("jm-boton").addEventListener("click", () => (dentro ? salir() : entrar()));
   iniciarTiradasJugador(() => ({
-    personaje: datos.personaje, personajeId: datos.personajeId, uid,
+    personaje: datos.personaje, personajeId: datos.personajeId, uid, bib: datos.bib, mesa,
     escena: Object.entries(escena).map(([id, a]) => ({ id, ...a })).sort((a, b) => (a.orden || 0) - (b.orden || 0))
   }));
-  iniciarArmadura(() => ({ personaje: datos.personaje, personajeId: datos.personajeId, dentro }));
+  iniciarArmadura(() => ({ personaje: datos.personaje, personajeId: datos.personajeId, dentro, mesa, bib: datos.bib }));
   iniciarVisor({ activo: () => dentro, registro: "jm-registro" });
 
   onSnapshot(doc(db, "mesa", "estado"), (d) => {
@@ -203,6 +203,7 @@ export function iniciarMesaJugador(miUid) {
     mesa = d.exists() ? d.data({ serverTimestamps: "estimate" }) : { abierta: false };
     rastreador.anotar("dj", mesa.djLatido);
     if (!mesa.abierta && dentro) salir("Tu DJ ha cerrado la mesa.");
+    pintarPanelTiradas();
     intentarVolver();
     pintar();
   }, () => { sinPermiso = true; pintar(); });

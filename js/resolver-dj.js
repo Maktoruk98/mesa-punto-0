@@ -7,6 +7,7 @@
 import { db } from "./firebase.js";
 import { registrar } from "./comun.js";
 import { danarInstancia, datosInstancia, escenaCargada, alCambiarEscena } from "./escena-dj.js";
+import { escamasLibres } from "./efectos.js";
 import {
   collection, doc, onSnapshot, updateDoc, writeBatch, query, orderBy, limit
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -16,6 +17,7 @@ const AUTOR_DJ = "Larry (DJ)";
 const NIVELES = ["Nada", "Menor", "Mayor", "Severo"];
 
 let personajes = {};
+let mesa = {};
 let tiradas = [];
 const enCurso = new Set();
 const relojes = {};
@@ -41,6 +43,11 @@ export { NIVELES };
 
 export function puedeGastarArmadura(p, total) {
   return nivelDanoPersonaje(p, total) > 0 && (Number(p?.recursos?.armadura) || 0) < (Number(p?.valores?.armaduraMax) || 0);
+}
+
+// ¿El jugador tiene algo que decidir al recibir este daño (Armadura o Escamas)?
+function puedeDecidir(p, total) {
+  return nivelDanoPersonaje(p, total) > 0 && (puedeGastarArmadura(p, total) || escamasLibres(p, mesa).length > 0);
 }
 
 // Daños a personajes que esperan la decisión del jugador.
@@ -72,9 +79,11 @@ export async function aplicarDanoPersonaje(t, conArmadura) {
   const lote = writeBatch(db);
   let texto = "";
   if (p) {
-    let nivel = nivelDanoPersonaje(p, Number(t.total));
+    const resta = Math.max(0, Number(t.respuestaEscamas) || 0);
+    const danoFinal = Math.max(0, Number(t.total) - resta);
+    let nivel = nivelDanoPersonaje(p, danoFinal);
     const datos = {};
-    const usa = conArmadura && puedeGastarArmadura(p, Number(t.total));
+    const usa = conArmadura && nivel > 0 && puedeGastarArmadura(p, danoFinal);
     if (usa) {
       datos["recursos.armadura"] = (Number(p.recursos?.armadura) || 0) + 1;
       nivel -= 1;
@@ -83,14 +92,27 @@ export async function aplicarDanoPersonaje(t, conArmadura) {
     const despues = Math.min(Number(p.valores?.vidaMax) || 0, antes + nivel);
     datos["recursos.vida"] = despues;
     lote.update(doc(db, "personajes", t.objetivo.id), datos);
-    texto = `${p.nombre} ${usa ? "gasta 1 de Armadura y " : ""}marca ${nivel} de Vida${despues >= (Number(p.valores?.vidaMax) || 0) && nivel > 0 ? " · ¡Cae!" : ""}`;
+    texto = `${p.nombre} ${resta ? `resta ${resta} con sus Escamas, ` : ""}${usa ? "gasta 1 de Armadura y " : ""}marca ${nivel} de Vida${despues >= (Number(p.valores?.vidaMax) || 0) && nivel > 0 ? " · ¡Cae!" : ""}`;
     registrar({
       personajeId: t.objetivo.id, personajeNombre: p.nombre, jugadorUid: p.jugadorUid, autor: AUTOR_DJ,
-      texto: `Recibe ${t.total} de daño de ${t.autor} (${NIVELES[nivelDanoPersonaje(p, Number(t.total))]})${usa ? ", gasta 1 de Armadura" : ""}: marca ${nivel} de Vida (${antes} → ${despues})`
+      texto: `Recibe ${t.total} de daño de ${t.autor} (${NIVELES[nivelDanoPersonaje(p, Number(t.total))]})${resta ? `, resta ${resta} con Escamas` : ""}${usa ? ", gasta 1 de Armadura" : ""}: marca ${nivel} de Vida (${antes} → ${despues})`
     });
   }
   lote.update(doc(db, "tiradas", t.id), { aplicado: true, efectos: [t.efectos, texto].filter(Boolean).join(" · ") });
   try { await lote.commit(); } catch (e) { enCurso.delete(`aplicar-${t.id}`); }
+}
+
+// El autor puede estar decidiendo algo sobre su daño (p. ej. Desplazamiento). Se le esperan
+// 20 segundos desde que la tirada llega aquí; después se aplica tal cual.
+const esperas = {};
+function esperandoAutor(t) {
+  if (!t.esperaAutor || t.confirmado) return false;
+  const desde = vistas.get(t.id) || Date.now();
+  const falta = ESPERA_ARMADURA_MS - (Date.now() - desde);
+  const vieja = Date.now() - (t.cuando?.toMillis?.() || Date.now()) > VIEJA_MS;
+  if (falta <= 0 || vieja) return false;
+  if (!esperas[t.id]) esperas[t.id] = setTimeout(procesar, falta + 50);
+  return true;
 }
 
 function procesar() {
@@ -101,14 +123,15 @@ function procesar() {
     if (o.tipo === "adversario" && t.tipo === "accion" && !t.resuelta && !enCurso.has(t.id)) {
       enCurso.add(t.id);
       resolverAtaque(t).catch(() => enCurso.delete(t.id));
-    } else if (o.tipo === "adversario" && t.tipo === "dano" && !t.aplicado && !enCurso.has(t.id)) {
+    } else if (o.tipo === "adversario" && t.tipo === "dano" && !t.aplicado && !enCurso.has(t.id)
+      && !esperandoAutor(t)) {
       enCurso.add(t.id);
       resolverDanoAdversario(t).catch(() => enCurso.delete(t.id));
     } else if (o.tipo === "personaje" && t.tipo === "dano" && !t.aplicado) {
       const p = personajes[o.id];
       if (!p) continue;
       if (t.respuestaArmadura === true || t.respuestaArmadura === false) aplicarDanoPersonaje(t, t.respuestaArmadura);
-      else if (!puedeGastarArmadura(p, Number(t.total))) aplicarDanoPersonaje(t, false);
+      else if (!puedeDecidir(p, Number(t.total))) aplicarDanoPersonaje(t, false);
       else if (!relojes[t.id]) {
         // La espera cuenta desde que la tirada llega a este navegador. Si es de hace minutos
         // (el DJ ha recargado la página), se aplica ya.
@@ -125,6 +148,7 @@ function procesar() {
 
 export function iniciarResolutor() {
   alCambiarEscena(procesar);
+  onSnapshot(doc(db, "mesa", "estado"), (d) => { mesa = d.exists() ? d.data() : {}; procesar(); }, () => {});
   onSnapshot(collection(db, "personajes"), (s) => {
     personajes = {};
     s.forEach((d) => { personajes[d.id] = d.data(); });

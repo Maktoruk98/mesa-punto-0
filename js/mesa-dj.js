@@ -37,6 +37,18 @@ function casillas(total, marcadas) {
   return html;
 }
 
+// Botones para lo que gastan las habilidades: usos por descanso y cartas en la reserva.
+function htmlUsos(id, p) {
+  if (!p) return "";
+  const usos = Object.values(p.usos || {}).filter((n) => n > 0).length;
+  const reserva = (p.reserva || []).length;
+  if (!usos && !reserva) return "";
+  return `<div class="carta-mesa-pie">
+    ${usos ? `<button class="pequeno fantasma" data-reiniciar-usos="${escapar(id)}" title="Vuelve a dejar disponibles las habilidades de 1 vez por descanso o por sesión">↺ Usos (${usos})</button>` : ""}
+    ${reserva ? `<button class="pequeno fantasma" data-recuperar-reserva="${escapar(id)}" title="Devuelve a la mano las cartas que pasaron a la reserva">↺ Reserva (${reserva})</button>` : ""}
+  </div>`;
+}
+
 function controlesDJ(id) {
   // "+" añade un icono lleno: en Vida y Armadura eso es recuperar; en Estrés y Esperanza, marcar.
   return (clave) => {
@@ -76,7 +88,7 @@ function pintarMesa() {
       clave: uid,
       carta,
       controles: p ? controlesDJ(pr.personajeId) : null,
-      pie: `<div class="carta-mesa-pie"><span class="suave">${escapar(pr.usuario || "")}</span>
+      pie: htmlUsos(pr.personajeId, p) + `<div class="carta-mesa-pie"><span class="suave">${escapar(pr.usuario || "")}</span>
         <button class="pequeno fantasma" data-sacar="${escapar(uid)}" title="Sacar a este jugador de la mesa">Sacar</button></div>`
     };
   }));
@@ -95,7 +107,7 @@ function pintarMesa() {
     clave: id,
     carta: cartaDesdePersonaje(p, bib),
     controles: controlesDJ(id),
-    pie: `<div class="carta-mesa-pie"><span class="suave">${escapar(usuarios[p.jugadorUid]?.usuario || "sin asignar")}</span></div>`
+    pie: htmlUsos(id, p) + `<div class="carta-mesa-pie"><span class="suave">${escapar(usuarios[p.jugadorUid]?.usuario || "sin asignar")}</span></div>`
   })));
 }
 
@@ -233,6 +245,10 @@ export function iniciarMesa() {
     if (b) cambiarRecurso(b.dataset.pj, b.dataset.recurso, Number(b.dataset.delta));
     const s = e.target.closest("button[data-sacar]");
     if (s) sacar(s.dataset.sacar);
+    const u = e.target.closest("button[data-reiniciar-usos]");
+    if (u) updateDoc(doc(db, "personajes", u.dataset.reiniciarUsos), { usos: {} }).catch(() => {});
+    const r = e.target.closest("button[data-recuperar-reserva]");
+    if (r) updateDoc(doc(db, "personajes", r.dataset.recuperarReserva), { reserva: [] }).catch(() => {});
   });
   $("mesa-abrir").addEventListener("click", abrirOCerrar);
 

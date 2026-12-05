@@ -77,6 +77,7 @@ function textoQuien(t) {
 }
 
 function textoTotal(t) {
+  if (t.total === "" || t.total == null) return "";
   const etiqueta = t.tipo === "dano" ? "Daño" : t.tipo === "dj" ? (t.titulo?.startsWith("Ataque") ? "Ataque" : "Total") : "Total";
   let html = `<span class="etq">${etiqueta}</span> <span class="num">${escapar(t.total)}</span>`;
   if (t.exito === true) html += ' <span class="visor-exito si">Éxito</span>';
@@ -125,7 +126,10 @@ async function mostrar(t) {
     await new Promise((x) => setTimeout(x, 150));
   }
   t = { ...t, ...(recientes.get(t.id) || {}) };
-  if (t.tipo === "accion" && CARTELES[t.resultado]) {
+  if (t.tipo === "habilidad") {
+    parte("cartel").innerHTML = `<span class="grande habilidad">${escapar(t.titulo || "")}</span>${t.efectos ? `<span>${escapar(t.efectos.replace(`${t.titulo}: `, ""))}</span>` : ""}`;
+    parte("cartel").classList.add("visible", "habilidad");
+  } else if (t.tipo === "accion" && CARTELES[t.resultado]) {
     const c = CARTELES[t.resultado];
     const ganador = t.resultado === "critico" ? [0, 1] : t.resultado === "esperanza" ? [0] : [1];
     tablero?.resaltar(ganador);

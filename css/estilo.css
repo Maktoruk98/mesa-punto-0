@@ -448,3 +448,13 @@ button.peligro { background: #E5484D; border-color: #E5484D; color: #fff; font-w
 
 /* ---------- Aviso de versión nueva ---------- */
 .aviso-version { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 70; display: flex; gap: 12px; align-items: center; padding: 10px 14px; border-radius: 12px; background: #2A2310; border: 1px solid var(--esperanza); color: var(--texto); font-size: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, .5); width: max-content; max-width: calc(100% - 24px); }
+
+/* ---------- Habilidades en las tiradas ---------- */
+.tirar-accion-rapida { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 10px; background: rgba(242, 181, 68, .1); border: 1px solid rgba(242, 181, 68, .45); font-size: 13px; animation: mesa-entra .3s ease-out; }
+.tirar-escamas { margin: 0; font-size: 12px; }
+.tirar-escamas s { opacity: .5; }
+.tirar-reserva { padding: 8px 10px; border-radius: 10px; background: rgba(125, 211, 252, .08); border: 1px dashed rgba(125, 211, 252, .45); }
+.visor-cartel.habilidad .grande { color: var(--esperanza); border-color: var(--esperanza); background: rgba(13, 16, 21, .92); box-shadow: 0 0 30px rgba(242, 181, 68, .35); }
+.aviso-dano .escamas-chips { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 13px; }
+.aviso-dano .escamas-chips button[aria-pressed="true"] { background: var(--esperanza); color: #1A1405; border-color: var(--esperanza); font-weight: 700; }
+.aviso-dano .resumen { font-size: 13px; color: var(--suave); }

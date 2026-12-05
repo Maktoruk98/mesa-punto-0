@@ -1,6 +1,9 @@
-// Cuando un adversario daña a tu personaje, eliges si gastas 1 de Armadura para bajar el daño
-// un nivel. El panel del DJ lo aplica; si no contestas en 20 segundos, se aplica sin Armadura.
+// Cuando un adversario daña a tu personaje, decides cómo encajarlo antes de que se aplique:
+// - restar valores de tus Escamas (u otra habilidad de tipo "escamas") al daño,
+// - y/o gastar 1 de Armadura para bajarlo un nivel.
+// El panel del DJ lo aplica; si no contestas en 20 segundos, se aplica sin nada.
 import { db, escapar } from "./firebase.js";
+import { habilidadesAuto, escamasLibres } from "./efectos.js";
 import {
   collection, doc, onSnapshot, updateDoc, query, orderBy, limit
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -10,7 +13,9 @@ const NIVELES = ["Nada", "Menor", "Mayor", "Severo"];
 let obtener = () => ({});
 let tiradas = [];
 let caja = null;
-let respondidas = new Set();
+const respondidas = new Set();
+const elegidas = new Map(); // tiradaId -> Set de índices de escamas
+const conArmadura = new Map(); // tiradaId -> bool
 // Cuándo ha visto este navegador cada tirada: así no depende de que su reloj coincida con el del servidor.
 const vistas = new Map();
 const edad = (t) => Date.now() - (vistas.get(t.id) ?? Date.now());
@@ -24,35 +29,81 @@ function nivel(p, total) {
   return 1;
 }
 
+function armaduraLibre(p) {
+  return (Number(p?.valores?.armaduraMax) || 0) - (Number(p?.recursos?.armadura) || 0);
+}
+
+function escamasDe(p) {
+  const { mesa, bib } = obtener();
+  const tiene = habilidadesAuto(p, bib || {}).find((h) => h.auto.tipo === "escamas");
+  return tiene ? { nombre: tiene.nombre, libres: escamasLibres(p, mesa) } : { nombre: "", libres: [] };
+}
+
 function pendiente() {
   const { personajeId, personaje: p } = obtener();
   if (!personajeId || !p) return null;
-  const libres = (Number(p.valores?.armaduraMax) || 0) - (Number(p.recursos?.armadura) || 0);
   return tiradas.find((t) => t.tipo === "dano" && t.objetivo?.tipo === "personaje" && t.objetivo.id === personajeId
     && !t.aplicado && t.respuestaArmadura == null && !respondidas.has(t.id)
-    && libres > 0 && nivel(p, Number(t.total)) > 0
+    && nivel(p, Number(t.total)) > 0
+    && (armaduraLibre(p) > 0 || escamasDe(p).libres.length > 0)
     && edad(t) < ESPERA_MS
     // Aparece cuando ya han caído los dados.
     && edad(t) > 1400) || null;
+}
+
+function calculo(p, t) {
+  const sel = elegidas.get(t.id) || new Set();
+  const { libres } = escamasDe(p);
+  const resta = libres.filter((x) => sel.has(x.indice)).reduce((s, x) => s + x.valor, 0);
+  const dano = Math.max(0, Number(t.total) - resta);
+  let n = nivel(p, dano);
+  const usaArm = !!conArmadura.get(t.id) && n > 0 && armaduraLibre(p) > 0;
+  if (usaArm) n -= 1;
+  return { resta, dano, n, usaArm, sel };
 }
 
 function pintar() {
   const t = pendiente();
   if (!t) { caja.classList.add("oculto"); return; }
   const { personaje: p } = obtener();
-  const n = nivel(p, Number(t.total));
   const quedan = Math.max(0, Math.ceil((ESPERA_MS - edad(t)) / 1000));
-  const libres = (Number(p.valores?.armaduraMax) || 0) - (Number(p.recursos?.armadura) || 0);
+  const libres = armaduraLibre(p);
+  const esc = escamasDe(p);
+  const c = calculo(p, t);
+  const n0 = nivel(p, Number(t.total));
   caja.classList.remove("oculto");
   caja.innerHTML = `
     <p class="aviso-dano-titulo">${escapar(t.autor)} te hace <strong>${escapar(t.total)}</strong> de daño</p>
-    <p class="aviso-dano-texto">Daño <strong>${NIVELES[n]}</strong>: marcarías ${n} de Vida. Si gastas 1 de Armadura (te quedan ${libres}), baja a <strong>${NIVELES[n - 1]}</strong> y marcas ${n - 1}.</p>
+    <p class="aviso-dano-texto">Daño <strong>${NIVELES[n0]}</strong>: marcarías ${n0} de Vida. Elige cómo lo encajas:</p>
+    ${esc.libres.length ? `<div class="escamas-chips"><span>${escapar(esc.nombre)} (resta al daño):</span>
+      ${esc.libres.map((x) => `<button type="button" class="pequeno" data-escama="${x.indice}" aria-pressed="${c.sel.has(x.indice)}">−${x.valor}</button>`).join("")}</div>` : ""}
+    ${libres > 0 ? `<div class="escamas-chips"><span>Armadura (te quedan ${libres}):</span>
+      <button type="button" class="pequeno" data-armadura-toggle aria-pressed="${!!conArmadura.get(t.id)}">Gastar 1 (baja un nivel)</button></div>` : ""}
+    <p class="resumen">Resultado: ${c.resta ? `${t.total} − ${c.resta} = ${c.dano} → ` : ""}daño <strong>${NIVELES[nivel(p, c.dano)]}</strong>${c.usaArm ? ` → con Armadura <strong>${NIVELES[c.n]}</strong>` : ""}: marcas <strong>${c.n}</strong> de Vida.</p>
     <div class="aviso-dano-botones">
-      <button type="button" class="principal" data-armadura="si" data-id="${escapar(t.id)}">Gastar 1 de Armadura</button>
-      <button type="button" data-armadura="no" data-id="${escapar(t.id)}">No gastar</button>
+      <button type="button" class="principal" data-confirmar="${escapar(t.id)}">Confirmar</button>
+      <button type="button" data-nada="${escapar(t.id)}">No usar nada</button>
       <span class="suave mono">${quedan} s</span>
     </div>
     <div class="aviso-dano-tiempo"><span style="width:${(quedan / (ESPERA_MS / 1000)) * 100}%"></span></div>`;
+}
+
+async function responder(t, usar) {
+  const { personaje: p, personajeId } = obtener();
+  respondidas.add(t.id);
+  pintar();
+  const c = usar ? calculo(p, t) : { resta: 0, usaArm: false, sel: new Set() };
+  try {
+    // Las escamas gastadas se marcan en la ficha (las puede escribir el jugador).
+    if (c.resta && p.escamas) {
+      const usados = [...(p.escamas.usados || [])];
+      c.sel.forEach((i) => { usados[i] = true; });
+      await updateDoc(doc(db, "personajes", personajeId), { escamas: { ...p.escamas, usados } });
+    }
+    await updateDoc(doc(db, "tiradas", t.id), { respuestaArmadura: !!c.usaArm, respuestaEscamas: c.resta || 0 });
+  } catch (err) {
+    console.warn("No se ha podido enviar la respuesta", err);
+  }
 }
 
 export function iniciarArmadura(obtenerDatos) {
@@ -62,16 +113,22 @@ export function iniciarArmadura(obtenerDatos) {
   caja.setAttribute("role", "alertdialog");
   caja.setAttribute("aria-label", "Recibes daño");
   document.body.append(caja);
-  caja.addEventListener("click", async (e) => {
-    const b = e.target.closest("button[data-armadura]");
+  caja.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
     if (!b) return;
-    respondidas.add(b.dataset.id);
-    pintar();
-    try {
-      await updateDoc(doc(db, "tiradas", b.dataset.id), { respuestaArmadura: b.dataset.armadura === "si" });
-    } catch (err) {
-      console.warn("No se ha podido enviar la respuesta", err);
-    }
+    const t = pendiente();
+    if (!t) return;
+    if (b.dataset.escama !== undefined) {
+      const sel = elegidas.get(t.id) || new Set();
+      const i = Number(b.dataset.escama);
+      if (sel.has(i)) sel.delete(i); else sel.add(i);
+      elegidas.set(t.id, sel);
+      pintar();
+    } else if (b.dataset.armaduraToggle !== undefined) {
+      conArmadura.set(t.id, !conArmadura.get(t.id));
+      pintar();
+    } else if (b.dataset.confirmar) responder(t, true);
+    else if (b.dataset.nada) responder(t, false);
   });
   onSnapshot(query(collection(db, "tiradas"), orderBy("cuando", "desc"), limit(20)), (s) => {
     tiradas = [];
