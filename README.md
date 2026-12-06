@@ -30,11 +30,14 @@ Mesa de juego online para la campaña de Daggerheart **Punto 0**: fichas vivas, 
 | `js/tirar-dj.js` | Tiradas del DJ (ataque contra Evasión, daño con umbrales y Armadura, d20, libre; públicas u ocultas) y Miedo |
 | `js/puente.js` | Puente entre el chat con Claude y la plataforma: bandeja, cambios con «Aplicar», sugerencias, recordatorios y bocadillos |
 | `js/mundo.js` | Mundo: enciclopedia de Punto 0 con capa pública y capa solo para el DJ |
+| `js/mapa.js` | Mapa del DJ: nombres de islas, ciudades y distritos, puntos (edificios y negocios), líneas de transporte, reparto aleatorio y deshacer. Se guarda en `mapa/capas` |
+| `js/mapa-dibujo.js` | Dibujo del mapa al estilo Google Maps sobre canvas: capas, zoom por niveles, etiquetas sin solaparse, arrastre y rueda |
 | `js/efectos.js` | Motor de habilidades automatizadas (campo `auto`): modificadores, ventajas, tras impacto, Desplazamiento, Escamas, usos por descanso |
 | `js/resolver-dj.js` | Resolución automática: éxito contra la Dificultad, daño a adversarios por umbrales y daño a personajes con elección de Armadura |
 | `js/armadura-jugador.js` | Aviso al jugador que recibe daño: gastar o no 1 de Armadura (20 s) |
 | `js/mesa-jugador.js` | Pestaña Mesa del jugador: entrar, salir, volver al recargar y ver a los demás |
 | `datos/oficial-nivel1.json` | Contenido oficial de nivel 1 traducido al español, listo para importar |
+| `datos/mapa-base.json` | Mapa base fijo: dos islas (tres ciudades en la mayor y dos en la menor), relieve, ríos, calles, edificios y distritos generados según la forma de cada ciudad |
 | `firestore.rules` | Reglas de seguridad; se pegan a mano en la consola de Firebase |
 
 ## Estado

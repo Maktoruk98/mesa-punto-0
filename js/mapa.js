@@ -1,0 +1,745 @@
+// Pestaña Mapa del panel del DJ: dos islas fijas (datos/mapa-base.json) y lo que el DJ va añadiendo.
+// mapa/capas: {
+//   nombres: { islas: {id: nombre}, ciudades: {id: nombre}, distritos: {id: nombre} },
+//   puntos: [{ id, cat, nombre, nota, x, y, oculto }],
+//   lineas: [{ id, nombre, tipo, color, vertices: [{ x, y, parada, nombre }] }],
+//   actualizado
+// }
+// Solo el DJ lo lee y lo escribe (lo cubre la regla general de firestore.rules).
+import { db, escapar } from "./firebase.js";
+import { VERSION } from "./version.js";
+import { VisorMapa, ICONOS, dentroPoly } from "./mapa-dibujo.js";
+import { doc, onSnapshot, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const $ = (id) => document.getElementById(id);
+const REF = () => doc(db, "mapa", "capas");
+
+// ---------- categorías de puntos ----------
+const GRIS = "#5f6b7a";
+export const CATEGORIAS = {
+  hospital: { nombre: "Hospital", grupo: "importante", color: "#d93025", icono: "hospital", nombres: ["Hospital General", "Hospital del Norte", "Clínica San Rafael", "Hospital Universitario", "Centro de Salud"] },
+  iglesia: { nombre: "Iglesia", grupo: "importante", color: GRIS, icono: "iglesia", nombres: ["Catedral", "Iglesia Mayor", "Capilla del Puerto", "Basílica", "Parroquia del Carmen", "Ermita"] },
+  comisaria: { nombre: "Comisaría", grupo: "importante", color: GRIS, icono: "policia", nombres: ["Comisaría Central", "Comisaría de Distrito", "Cuartel de la Guardia", "Puesto de Policía"] },
+  oficial: { nombre: "Edificio oficial", grupo: "importante", color: GRIS, icono: "oficial", nombres: ["Ayuntamiento", "Delegación del Estado", "Juzgados", "Archivo Municipal", "Oficina del Censo"] },
+  educacion: { nombre: "Educación", grupo: "importante", color: GRIS, icono: "escuela", nombres: ["Universidad", "Instituto", "Escuela Pública", "Facultad de Ciencias", "Biblioteca Municipal"] },
+  cultura: { nombre: "Museo o cultura", grupo: "importante", color: "#12858f", icono: "museo", nombres: ["Museo de Historia", "Teatro Principal", "Auditorio", "Museo de Ciencias", "Galería de Arte"] },
+  estacion: { nombre: "Estación", grupo: "importante", color: "#1a73e8", icono: "tren", nombres: ["Estación Central", "Estación del Norte", "Terminal de Autobuses", "Estación Marítima"] },
+  puerto: { nombre: "Puerto o muelle", grupo: "importante", color: "#1a73e8", icono: "ancla", nombres: ["Puerto Comercial", "Muelle de Pescadores", "Terminal de Ferris", "Puerto Deportivo"] },
+  industria: { nombre: "Industria", grupo: "importante", color: GRIS, icono: "fabrica", nombres: ["Gasificadora", "Central Eléctrica", "Fábrica de Conservas", "Astilleros", "Planta de Reciclaje"] },
+  monumento: { nombre: "Monumento", grupo: "importante", color: "#12858f", icono: "estrella", nombres: ["Mirador", "Plaza de la Memoria", "Faro", "Torre del Reloj", "Fuente Vieja"] },
+  trama: { nombre: "Lugar de trama", grupo: "importante", color: "#a142f4", icono: "bandera", oculto: true, nombres: ["Lugar clave"] },
+  bar: { prefijo: "Bar", nombre: "Bar", grupo: "negocio", color: "#e8710a", icono: "comida", nombres: ["Bar La Esquina", "Bar Central", "Taberna del Puerto", "Bar El Farol", "Bodega Vieja", "Bar La Escama", "Cervecería Nueva", "Bar Los Faroles"] },
+  restaurante: { prefijo: "Restaurante", nombre: "Restaurante", grupo: "negocio", color: "#e8710a", icono: "comida", nombres: ["Casa Galapa", "Ramen Hongo", "Asador del Norte", "Restaurante La Marea", "Fonda Real", "Marisquería El Ancla", "Casa Fermín"] },
+  cafe: { prefijo: "Café", nombre: "Cafetería", grupo: "negocio", color: "#e8710a", icono: "taza", nombres: ["Café Alba", "Café del Reloj", "Pastelería Mediana", "Horno de Leña", "Café Lumbre", "Churrería La Plaza"] },
+  tienda: { prefijo: "Tienda", nombre: "Tienda", grupo: "negocio", color: "#1a73e8", icono: "bolsa", nombres: ["Ultramarinos", "Electrónica Voltio", "Ferretería Tuerca", "Librería Papel", "Moda Urbana", "Quiosco", "Floristería"] },
+  mercado: { prefijo: "Mercado", nombre: "Mercado o súper", grupo: "negocio", color: "#1a73e8", icono: "bolsa", nombres: ["Mercado de Abastos", "Supermercado Ahorro", "Mercado del Puerto", "Supermercado 24h"] },
+  barkla: { prefijo: "Barkla", nombre: "Barkla", grupo: "negocio", color: "#0b8a8a", icono: "rayo", nombres: ["Barkla 24h", "Barkla Pistón", "Barkla Voltio", "Barkla del Andén", "Barkla Engranaje", "Barkla Tuerca"] },
+  hotel: { prefijo: "Hotel", nombre: "Hotel", grupo: "negocio", color: "#d01884", icono: "cama", nombres: ["Hotel Central", "Hostal del Puerto", "Hotel Bahía", "Pensión La Estrella", "Hotel Mirador"] },
+  ocio: { prefijo: "Sala", nombre: "Club u ocio", grupo: "negocio", color: "#a142f4", icono: "musica", nombres: ["Club Nocturno", "Sala Eco", "Cine Estrella", "Bolera", "Salón Recreativo"] },
+  taller: { prefijo: "Taller", nombre: "Taller o servicios", grupo: "negocio", color: GRIS, icono: "herramienta", nombres: ["Taller Goblin Exprés", "Taller Mecánico", "Reparaciones Clank", "Lavandería", "Cerrajería"] },
+  farmacia: { prefijo: "Farmacia", nombre: "Farmacia", grupo: "negocio", color: "#188038", icono: "hospital", nombres: ["Farmacia", "Farmacia 24h", "Farmacia Central"] },
+  banco: { nombre: "Banco", grupo: "negocio", color: GRIS, icono: "oficial", nombres: ["Banco Central", "Caja de Ahorros", "Banco del Puerto"] },
+  otro: { nombre: "Otro", grupo: "otro", color: "#5f6368", icono: "punto", nombres: ["Lugar"] }
+};
+const GRUPOS = [["importante", "Edificios importantes"], ["negocio", "Negocios"], ["otro", "Otros"]];
+const TIPOS_LINEA = { metro: "Metro", tren: "Tren", tranvia: "Tranvía", autobus: "Autobús", ferry: "Ferri" };
+const PALETA = ["#e53935", "#1e88e5", "#43a047", "#fb8c00", "#8e24aa", "#00897b", "#fdd835", "#6d4c41", "#d81b60", "#546e7a"];
+
+// ---------- estado ----------
+let base = null, visor = null;
+let estado = vacio();
+let ultimo = "";            // última versión guardada o recibida
+let temporizador = null;
+let historial = [];
+let previo = null;          // copia al empezar a escribir en un campo
+let pestana = "lugares";
+let modo = null;            // { tipo: 'punto', cat } | { tipo: 'trazar' }
+let seleccion = null;       // { tipo: 'punto'|'linea'|'distrito', id }
+let ciudadDistritos = "c1";
+let mensajeReparto = "";
+let activado = false;
+
+function vacio() { return { nombres: { islas: {}, ciudades: {}, distritos: {} }, puntos: [], lineas: [] }; }
+function normalizar(d) {
+  return {
+    nombres: { islas: { ...(d?.nombres?.islas || {}) }, ciudades: { ...(d?.nombres?.ciudades || {}) }, distritos: { ...(d?.nombres?.distritos || {}) } },
+    puntos: Array.isArray(d?.puntos) ? d.puntos : [],
+    lineas: Array.isArray(d?.lineas) ? d.lineas : []
+  };
+}
+const nuevoId = (p) => `${p}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+const json = () => JSON.stringify(estado);
+
+export function iniciarMapa() {
+  onSnapshot(REF(), (snap) => {
+    if (snap.metadata.hasPendingWrites || temporizador) return;
+    const nuevo = normalizar(snap.exists() ? snap.data() : {});
+    const j = JSON.stringify(nuevo);
+    if (j === ultimo) return;
+    estado = nuevo; ultimo = j;
+    if (seleccion && !existe(seleccion)) seleccion = null;
+    if (visor) { sincronizar(); if (!document.activeElement?.closest("#mapa-panel")) pintarPanel(); }
+  }, (e) => console.warn("No se ha podido leer el mapa", e));
+  document.querySelector(".pestanas")?.addEventListener("click", (e) => {
+    if (e.target.closest("button")?.dataset.seccion === "mapa") activar();
+  });
+}
+
+function existe(sel) {
+  if (sel.tipo === "punto") return estado.puntos.some((p) => p.id === sel.id);
+  if (sel.tipo === "linea") return estado.lineas.some((l) => l.id === sel.id);
+  return true;
+}
+
+// ---------- guardar y deshacer ----------
+function guardar() {
+  clearTimeout(temporizador);
+  indicador("Guardando…");
+  temporizador = setTimeout(async () => {
+    const datos = JSON.parse(json());
+    ultimo = JSON.stringify(datos);
+    try {
+      await setDoc(REF(), { ...datos, actualizado: serverTimestamp() });
+      indicador("Guardado");
+    } catch (e) {
+      console.error(e);
+      indicador(e.code === "permission-denied" ? "Firebase no deja guardar el mapa: revisa las reglas" : "No se ha podido guardar. Revisa la conexión.", true);
+    }
+    temporizador = null;
+  }, 700);
+}
+function indicador(t, error) {
+  const el = $("mapa-guardado");
+  if (!el) return;
+  el.textContent = t;
+  el.classList.toggle("error", !!error);
+}
+function apuntar() {
+  historial.push(json());
+  if (historial.length > 80) historial.shift();
+  pintarBotonDeshacer();
+}
+function cambiar(fn, { panel = true } = {}) {
+  apuntar();
+  fn();
+  sincronizar();
+  guardar();
+  if (panel) pintarPanel();
+}
+function deshacer() {
+  if (!historial.length) return;
+  estado = normalizar(JSON.parse(historial.pop()));
+  if (seleccion && !existe(seleccion)) seleccion = null;
+  sincronizar(); guardar(); pintarPanel(); pintarBotonDeshacer();
+}
+function pintarBotonDeshacer() {
+  const b = $("mapa-deshacer");
+  if (b) b.disabled = !historial.length;
+}
+
+function sincronizar() {
+  if (!visor) return;
+  visor.nombres = estado.nombres;
+  visor.puntos = estado.puntos;
+  visor.lineas = estado.lineas;
+  visor.seleccion = seleccion;
+  visor.resaltado = seleccion?.tipo === "distrito" ? seleccion.id : null;
+  visor.trazo = null;
+  visor.dibujar();
+  pintarAviso();
+}
+
+// ---------- nombres ----------
+const ciudad = (id) => base.ciudades.find((c) => c.id === id);
+const nombreCiudad = (c) => estado.nombres.ciudades[c.id] || c.nombre;
+const nombreDistrito = (d) => estado.nombres.distritos[d.id] || d.nombre;
+const nombreIsla = (i) => estado.nombres.islas[i.id] || i.nombre;
+function lugarDe(x, y) {
+  const d = visor.distritoEn(x, y);
+  if (d) return `${nombreCiudad(ciudad(d.ciudad))} · ${nombreDistrito(d)}`;
+  const c = visor.ciudadEn(x, y);
+  if (c) return nombreCiudad(c);
+  const isla = base.islas.find((i) => i.poly.some((p) => dentroPoly(x, y, p)));
+  return isla ? `${nombreIsla(isla)}, fuera de las ciudades` : "En el mar";
+}
+const COLETILLAS = ["La Luna", "El Rincón", "Los Arcos", "El Cruce", "La Parada", "El Andén", "La Farola", "El Muelle", "Las Palmas",
+  "La Bruma", "El Faro", "La Esquina Azul", "El Reloj", "La Marea", "El Engranaje", "Los Pinos", "La Plaza", "El Mirlo", "La Niebla",
+  "El Puente", "La Estrella", "El Ancla", "Los Tilos", "La Escarcha", "El Olmo", "La Lumbre", "El Telar", "La Brújula", "El Cobre", "La Salina"];
+function nombreLibre(cat, x, y) {
+  const c = CATEGORIAS[cat] || CATEGORIAS.otro;
+  const usados = new Set(estado.puntos.filter((p) => p.cat === cat).map((p) => p.nombre));
+  const libre = c.nombres.find((n) => !usados.has(n));
+  if (libre) return libre;
+  if (c.prefijo) {
+    const opciones = COLETILLAS.map((w) => `${c.prefijo} ${w}`).filter((n) => !usados.has(n));
+    if (opciones.length) return opciones[Math.floor(Math.random() * opciones.length)];
+  }
+  const d = visor.distritoEn(x, y);
+  const conBarrio = d ? `${c.nombres[0]} · ${nombreDistrito(d)}` : null;
+  if (conBarrio && !usados.has(conBarrio)) return conBarrio;
+  let n = 2;
+  while (usados.has(`${c.nombres[0]} ${n}`)) n++;
+  return `${c.nombres[0]} ${n}`;
+}
+function nombreParada(linea, x, y) {
+  const d = visor.distritoEn(x, y);
+  const c = d ? null : visor.ciudadEn(x, y);
+  let base_ = d ? nombreDistrito(d) : c ? nombreCiudad(c) : `Parada ${linea.vertices.filter((v) => v.parada !== false).length + 1}`;
+  const usados = new Set(estado.lineas.flatMap((l) => l.vertices.map((v) => v.nombre)));
+  if (!usados.has(base_)) return base_;
+  let n = 2;
+  while (usados.has(`${base_} ${n}`)) n++;
+  return `${base_} ${n}`;
+}
+
+// ---------- activar ----------
+async function activar() {
+  if (activado) { visor?.redimensionar(); return; }
+  activado = true;
+  const zona = $("mapa-lienzo");
+  try {
+    const r = await fetch(`datos/mapa-base.json?v=${VERSION}`);
+    if (!r.ok) throw new Error(r.status);
+    base = await r.json();
+  } catch (e) {
+    zona.querySelector(".mapa-cargando").textContent = "No se ha podido cargar el mapa base. Recarga la página.";
+    activado = false;
+    return;
+  }
+  zona.querySelector(".mapa-cargando").remove();
+  visor = new VisorMapa($("mapa-canvas"), base);
+  visor.categorias = CATEGORIAS;
+  sincronizar();
+  enlazarLienzo();
+  enlazarPanel();
+  pintarPanel();
+  pintarBotonDeshacer();
+}
+
+// ---------- ratón y teclado sobre el mapa ----------
+function enlazarLienzo() {
+  const cv = $("mapa-canvas");
+  let gesto = null;
+  const pos = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+
+  cv.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    const [x, y] = pos(e);
+    visor.zoomEn(x, y, Math.exp(-e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0016)));
+  }, { passive: false });
+
+  cv.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    cv.setPointerCapture(e.pointerId);
+    const [x, y] = pos(e);
+    gesto = { x0: x, y0: y, x, y, movido: false, tipo: "mover", vista: { ...visor.vista } };
+    if (modo) return;
+    const p = visor.puntoBajo(x, y);
+    if (p) { gesto.tipo = "punto"; gesto.id = p.id; return; }
+    const lsel = seleccion?.tipo === "linea" ? estado.lineas.find((l) => l.id === seleccion.id) : null;
+    const v = visor.verticeBajo(lsel, x, y);
+    if (v >= 0) { gesto.tipo = "vertice"; gesto.indice = v; }
+  });
+
+  cv.addEventListener("pointermove", (e) => {
+    const [x, y] = pos(e);
+    visor.cursor = visor.aMundo(x, y);
+    if (!gesto) {
+      if (modo?.tipo === "trazar") visor.dibujar();
+      cv.style.cursor = modo ? "crosshair" : (visor.puntoBajo(x, y) || visor.lineaBajo(x, y)) ? "pointer" : "grab";
+      return;
+    }
+    if (!gesto.movido && Math.hypot(x - gesto.x0, y - gesto.y0) < 4) return;
+    if (!gesto.movido) {
+      gesto.movido = true;
+      if (gesto.tipo === "punto" || gesto.tipo === "vertice") apuntar();
+      if (gesto.tipo === "punto") { seleccion = { tipo: "punto", id: gesto.id }; visor.seleccion = seleccion; }
+    }
+    if (gesto.tipo === "mover") {
+      cv.style.cursor = "grabbing";
+      visor.vista.x = gesto.vista.x - (x - gesto.x0) / visor.vista.s;
+      visor.vista.y = gesto.vista.y - (y - gesto.y0) / visor.vista.s;
+      visor.limitar(); visor.dibujar();
+    } else if (gesto.tipo === "punto") {
+      const p = estado.puntos.find((q) => q.id === gesto.id);
+      if (p) { [p.x, p.y] = visor.aMundo(x, y).map(Math.round); visor.dibujar(); }
+    } else if (gesto.tipo === "vertice") {
+      const l = estado.lineas.find((q) => q.id === seleccion.id);
+      if (l) { const v = l.vertices[gesto.indice]; [v.x, v.y] = visor.aMundo(x, y).map(Math.round); visor.dibujar(); }
+    }
+  });
+
+  const soltar = (e) => {
+    if (!gesto) return;
+    const g = gesto; gesto = null;
+    cv.style.cursor = modo ? "crosshair" : "grab";
+    if (g.movido) {
+      if (g.tipo === "punto" || g.tipo === "vertice") { guardar(); pintarPanel(); }
+      return;
+    }
+    clic(g.x0, g.y0, e.shiftKey);
+  };
+  cv.addEventListener("pointerup", soltar);
+  cv.addEventListener("pointercancel", () => { gesto = null; });
+  cv.addEventListener("pointerleave", () => { visor.cursor = null; if (modo?.tipo === "trazar") visor.dibujar(); });
+  cv.addEventListener("dblclick", (e) => { if (modo?.tipo === "trazar") { e.preventDefault(); terminarTrazado(); } });
+
+  document.addEventListener("keydown", (e) => {
+    if ($("seccion-mapa")?.classList.contains("oculto")) return;
+    const escribiendo = e.target.closest?.("input, textarea, select");
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !escribiendo) { e.preventDefault(); deshacer(); return; }
+    if (e.key === "Escape") {
+      if (modo?.tipo === "trazar") terminarTrazado(); else if (modo) { modo = null; sincronizar(); pintarPanel(); }
+      else if (seleccion) { seleccion = null; sincronizar(); pintarPanel(); }
+      return;
+    }
+    if (e.key === "Enter" && modo?.tipo === "trazar" && !escribiendo) { terminarTrazado(); return; }
+    if ((e.key === "Delete" || e.key === "Backspace") && !escribiendo && seleccion?.tipo === "punto") { e.preventDefault(); borrarPunto(seleccion.id); }
+  });
+
+  $("mapa-zoom-mas").addEventListener("click", () => visor.zoomEn(visor.w / 2, visor.h / 2, 1.6));
+  $("mapa-zoom-menos").addEventListener("click", () => visor.zoomEn(visor.w / 2, visor.h / 2, 1 / 1.6));
+  $("mapa-ver-todo").addEventListener("click", () => visor.verTodo());
+  $("mapa-deshacer").addEventListener("click", deshacer);
+  $("mapa-imagen").addEventListener("click", async () => {
+    const blob = await visor.imagen();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "mapa-punto-0.png";
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  });
+  $("mapa-capas-boton").addEventListener("click", () => $("mapa-capas").classList.toggle("oculto"));
+  $("mapa-capas").addEventListener("change", (e) => {
+    const k = e.target.dataset.capa;
+    if (k) { visor.capas[k] = e.target.checked; visor.dibujar(); }
+  });
+  $("mapa-aviso-fin").addEventListener("click", () => { if (modo?.tipo === "trazar") terminarTrazado(); else { modo = null; sincronizar(); pintarPanel(); } });
+}
+
+function clic(x, y, mayus) {
+  const [wx, wy] = visor.aMundo(x, y).map(Math.round);
+  if (modo?.tipo === "punto") {
+    const c = CATEGORIAS[modo.cat];
+    const p = { id: nuevoId("p"), cat: modo.cat, nombre: nombreLibre(modo.cat, wx, wy), nota: "", x: wx, y: wy, oculto: !!c.oculto };
+    cambiar(() => { estado.puntos.push(p); seleccion = { tipo: "punto", id: p.id }; });
+    return;
+  }
+  if (modo?.tipo === "trazar") {
+    const l = estado.lineas.find((q) => q.id === seleccion?.id);
+    if (!l) { modo = null; return; }
+    cambiar(() => {
+      l.vertices.push({ x: wx, y: wy, parada: !mayus, nombre: mayus ? "" : nombreParada(l, wx, wy) });
+    });
+    return;
+  }
+  const p = visor.puntoBajo(x, y);
+  if (p) { seleccion = { tipo: "punto", id: p.id }; pestana = "puntos"; sincronizar(); pintarPanel(); return; }
+  const l = visor.lineaBajo(x, y);
+  if (l) { seleccion = { tipo: "linea", id: l.id }; pestana = "transporte"; sincronizar(); pintarPanel(); return; }
+  if (pestana === "lugares") {
+    const d = visor.distritoEn(wx, wy);
+    if (d) {
+      seleccion = { tipo: "distrito", id: d.id }; ciudadDistritos = d.ciudad;
+      sincronizar(); pintarPanel();
+      $("mapa-panel").querySelector(`[data-nombre="distritos"][data-id="${d.id}"]`)?.focus();
+      return;
+    }
+  }
+  if (seleccion) { seleccion = null; sincronizar(); pintarPanel(); }
+}
+
+function terminarTrazado() {
+  modo = null;
+  const l = estado.lineas.find((q) => q.id === seleccion?.id);
+  if (l && !l.vertices.length) {
+    cambiar(() => { estado.lineas = estado.lineas.filter((q) => q.id !== l.id); seleccion = null; });
+    return;
+  }
+  sincronizar(); pintarPanel();
+}
+
+function pintarAviso() {
+  const caja = $("mapa-aviso");
+  if (!caja) return;
+  let t = "";
+  if (modo?.tipo === "punto") t = `Haz clic en el mapa para colocar: ${CATEGORIAS[modo.cat].nombre}. Esc para salir.`;
+  if (modo?.tipo === "trazar") t = "Haz clic para añadir paradas. Con Mayús, punto de paso sin parada. Intro o doble clic para terminar.";
+  caja.classList.toggle("oculto", !t);
+  $("mapa-aviso-texto").textContent = t;
+  $("mapa-aviso-fin").textContent = modo?.tipo === "trazar" ? "Terminar" : "Salir";
+}
+
+// ---------- panel lateral ----------
+function enlazarPanel() {
+  $("mapa-pestanas").addEventListener("click", (e) => {
+    const t = e.target.closest("[data-pestana]")?.dataset.pestana;
+    if (!t) return;
+    pestana = t;
+    if (modo?.tipo === "trazar") terminarTrazado();
+    modo = null;
+    if (seleccion?.tipo === "distrito" && t !== "lugares") seleccion = null;
+    sincronizar(); pintarPanel();
+  });
+  const panel = $("mapa-panel");
+  panel.addEventListener("focusin", (e) => { if (e.target.matches("input, textarea, select")) previo = json(); });
+  panel.addEventListener("change", (e) => {
+    if (previo && previo !== json()) { historial.push(previo); if (historial.length > 80) historial.shift(); pintarBotonDeshacer(); }
+    previo = json();
+    alCambiar(e);
+  });
+  panel.addEventListener("input", alEscribir);
+  panel.addEventListener("click", alClicPanel);
+  panel.addEventListener("mouseover", (e) => {
+    const id = e.target.closest("[data-resaltar]")?.dataset.resaltar;
+    if (visor && visor.resaltado !== (id || (seleccion?.tipo === "distrito" ? seleccion.id : null))) {
+      visor.resaltado = id || (seleccion?.tipo === "distrito" ? seleccion.id : null);
+      visor.dibujar();
+    }
+  });
+}
+
+function alEscribir(e) {
+  const t = e.target;
+  if (t.dataset.nombre) {
+    const grupo = estado.nombres[t.dataset.nombre];
+    const v = t.value.trim();
+    if (!v || v === t.dataset.original) delete grupo[t.dataset.id]; else grupo[t.dataset.id] = v;
+  } else if (t.dataset.punto && t.dataset.campo) {
+    const p = estado.puntos.find((q) => q.id === t.dataset.punto);
+    if (!p) return;
+    p[t.dataset.campo] = t.value;
+  } else if (t.dataset.linea && (t.dataset.campo || t.dataset.vertice !== undefined)) {
+    const l = estado.lineas.find((q) => q.id === t.dataset.linea);
+    if (!l) return;
+    if (t.dataset.vertice !== undefined) l.vertices[Number(t.dataset.vertice)].nombre = t.value;
+    else l[t.dataset.campo] = t.value;
+  } else if (t.id === "mapa-buscar") { pintarPanel(true); return; }
+  else return;
+  visor.dibujar();
+  guardar();
+}
+
+function alCambiar(e) {
+  const t = e.target;
+  if (t.dataset.punto && t.type === "checkbox") {
+    const p = estado.puntos.find((q) => q.id === t.dataset.punto);
+    if (p) { p.oculto = t.checked; sincronizar(); guardar(); }
+  } else if (t.dataset.punto && t.tagName === "SELECT") {
+    const p = estado.puntos.find((q) => q.id === t.dataset.punto);
+    if (p) { p.cat = t.value; sincronizar(); guardar(); pintarPanel(); }
+  } else if (t.dataset.linea && t.dataset.paradaDe !== undefined) {
+    const l = estado.lineas.find((q) => q.id === t.dataset.linea);
+    const v = l?.vertices[Number(t.dataset.paradaDe)];
+    if (v) { v.parada = t.checked; if (t.checked && !v.nombre) v.nombre = nombreParada(l, v.x, v.y); sincronizar(); guardar(); pintarPanel(); }
+  } else if (t.dataset.linea && t.tagName === "SELECT") {
+    const l = estado.lineas.find((q) => q.id === t.dataset.linea);
+    if (l) { l.tipo = t.value; sincronizar(); guardar(); }
+  } else if (t.id === "mapa-ciudad-distritos") {
+    ciudadDistritos = t.value; pintarPanel();
+  } else if (t.dataset.reparto) {
+    pintarPanel();
+  }
+}
+
+function alClicPanel(e) {
+  const b = e.target.closest("button");
+  if (!b) return;
+  const d = b.dataset;
+  if (d.cat) {
+    if (modo?.tipo === "punto" && modo.cat === d.cat) modo = null;
+    else { modo = { tipo: "punto", cat: d.cat }; seleccion = null; }
+    sincronizar(); pintarPanel(); return;
+  }
+  if (d.verCiudad) { const c = ciudad(d.verCiudad); visor.irA(c.centro[0], c.centro[1], Math.min(visor.w, visor.h) / (c.radio * 2.6)); return; }
+  if (d.verDistrito) {
+    const dd = visor.distritos.find((q) => q.id === d.verDistrito);
+    seleccion = { tipo: "distrito", id: dd.id };
+    visor.encuadrar(dd.caja[0], dd.caja[1], dd.caja[2], dd.caja[3], 80);
+    sincronizar(); pintarPanel(); return;
+  }
+  if (d.centrar) {
+    const p = estado.puntos.find((q) => q.id === d.centrar);
+    if (p) visor.irA(p.x, p.y, Math.max(visor.vista.s, 0.8));
+    return;
+  }
+  if (d.borrarPunto) { borrarPunto(d.borrarPunto); return; }
+  if (d.accion === "nueva-linea") {
+    const usados = new Set(estado.lineas.map((l) => l.color));
+    const l = { id: nuevoId("l"), nombre: `Línea ${estado.lineas.length + 1}`, tipo: "metro", color: PALETA.find((c) => !usados.has(c)) || PALETA[0], vertices: [] };
+    cambiar(() => { estado.lineas.push(l); seleccion = { tipo: "linea", id: l.id }; });
+    modo = { tipo: "trazar" }; sincronizar(); pintarPanel(); return;
+  }
+  if (d.elegirLinea) { seleccion = { tipo: "linea", id: d.elegirLinea }; modo = null; sincronizar(); pintarPanel(); return; }
+  if (d.color) {
+    const l = estado.lineas.find((q) => q.id === d.lineaColor);
+    if (l) cambiar(() => { l.color = d.color; });
+    return;
+  }
+  if (d.accion === "trazar") {
+    if (modo?.tipo === "trazar") terminarTrazado(); else { modo = { tipo: "trazar" }; sincronizar(); pintarPanel(); }
+    return;
+  }
+  if (d.quitarVertice !== undefined) {
+    const l = estado.lineas.find((q) => q.id === seleccion?.id);
+    if (l) cambiar(() => { l.vertices.splice(Number(d.quitarVertice), 1); });
+    return;
+  }
+  if (d.accion === "invertir") {
+    const l = estado.lineas.find((q) => q.id === seleccion?.id);
+    if (l) cambiar(() => { l.vertices.reverse(); });
+    return;
+  }
+  if (d.accion === "borrar-linea") {
+    if (b.dataset.confirmar !== "si") { b.dataset.confirmar = "si"; b.textContent = "Pulsa otra vez para borrarla"; return; }
+    cambiar(() => { estado.lineas = estado.lineas.filter((q) => q.id !== seleccion.id); seleccion = null; modo = null; });
+    return;
+  }
+  if (d.accion === "repartir") { repartir(); return; }
+  if (d.accion === "marcar-ciudades") {
+    $("mapa-panel").querySelectorAll('[data-reparto="ciudad"]').forEach((c) => { c.checked = d.valor === "todas"; });
+    pintarPanel(); return;
+  }
+  if (d.ir) {
+    const [tipo, id] = d.ir.split(":");
+    if (tipo === "p") {
+      const p = estado.puntos.find((q) => q.id === id);
+      seleccion = { tipo: "punto", id }; pestana = "puntos";
+      visor.irA(p.x, p.y, Math.max(visor.vista.s, 0.7));
+    } else {
+      const l = estado.lineas.find((q) => q.id === id);
+      seleccion = { tipo: "linea", id }; pestana = "transporte";
+      if (l.vertices.length) {
+        const xs = l.vertices.map((v) => v.x), ys = l.vertices.map((v) => v.y);
+        visor.encuadrar(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys), 90);
+      }
+    }
+    sincronizar(); pintarPanel();
+  }
+}
+
+function borrarPunto(id) {
+  cambiar(() => { estado.puntos = estado.puntos.filter((p) => p.id !== id); if (seleccion?.id === id) seleccion = null; });
+}
+
+// ---------- reparto aleatorio ----------
+let edificiosPorDistrito = null;
+function prepararEdificios() {
+  if (edificiosPorDistrito) return;
+  edificiosPorDistrito = [];
+  for (const [ciudadId, lista] of Object.entries(base.edificios)) {
+    for (const r of lista) {
+      let sx = 0, sy = 0;
+      for (let i = 0; i < r.length; i += 2) { sx += r[i]; sy += r[i + 1]; }
+      const x = sx / (r.length / 2), y = sy / (r.length / 2);
+      let ax = 0;
+      for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) ax += r[j] * r[i + 1] - r[i] * r[j + 1];
+      if (Math.abs(ax) / 2 < 120) continue;
+      const d = visor.distritoEn(x, y);
+      edificiosPorDistrito.push({ ciudad: ciudadId, distrito: d?.id || null, x: Math.round(x), y: Math.round(y) });
+    }
+  }
+}
+function repartir() {
+  const panel = $("mapa-panel");
+  const cat = panel.querySelector("#mapa-reparto-cat").value;
+  const n = Math.max(1, Math.min(60, Number(panel.querySelector("#mapa-reparto-n").value) || 1));
+  const ciudades = [...panel.querySelectorAll('[data-reparto="ciudad"]:checked')].map((c) => c.value);
+  const distritos = [...panel.querySelectorAll('[data-reparto="distrito"]:checked')].map((c) => c.value);
+  const ocultos = panel.querySelector("#mapa-reparto-ocultos").checked;
+  if (!ciudades.length) { mensajeReparto = "Elige al menos una ciudad."; pintarPanel(); return; }
+  prepararEdificios();
+  let cand = edificiosPorDistrito.filter((e) => ciudades.includes(e.ciudad));
+  const distEnCiudades = distritos.filter((id) => ciudades.includes(id.split("-")[0]));
+  if (distEnCiudades.length) {
+    // en las ciudades con distritos marcados, solo esos distritos; en las demás, toda la ciudad
+    const conFiltro = new Set(distEnCiudades.map((id) => id.split("-")[0]));
+    cand = cand.filter((e) => !conFiltro.has(e.ciudad) || distEnCiudades.includes(e.distrito));
+  }
+  const ya = estado.puntos.map((p) => [p.x, p.y, p.cat]);
+  const nuevos = [];
+  for (let i = 0; i < n; i++) {
+    let elegido = null;
+    for (let intento = 0; intento < 60 && cand.length; intento++) {
+      const e = cand[Math.floor(Math.random() * cand.length)];
+      const minimo = intento < 40 ? 70 : 25;
+      if (ya.some(([x, y, c]) => Math.hypot(x - e.x, y - e.y) < (c === cat ? minimo * 2.5 : minimo))) continue;
+      elegido = e; break;
+    }
+    if (!elegido) break;
+    const p = { id: nuevoId("p"), cat, nombre: "", nota: "", x: elegido.x, y: elegido.y, oculto: ocultos || !!CATEGORIAS[cat].oculto };
+    ya.push([p.x, p.y, cat]);
+    nuevos.push(p);
+  }
+  if (!nuevos.length) { mensajeReparto = "No queda sitio libre en esas zonas."; pintarPanel(); return; }
+  cambiar(() => {
+    for (const p of nuevos) { p.nombre = nombreLibre(cat, p.x, p.y); estado.puntos.push(p); }
+  }, { panel: false });
+  const porCiudad = {};
+  for (const p of nuevos) { const c = visor.ciudadEn(p.x, p.y); const k = c ? nombreCiudad(c) : "fuera"; porCiudad[k] = (porCiudad[k] || 0) + 1; }
+  mensajeReparto = `Colocados ${nuevos.length} (${CATEGORIAS[cat].nombre.toLowerCase()}): ${Object.entries(porCiudad).map(([k, v]) => `${v} en ${k}`).join(", ")}.`
+    + (nuevos.length < n ? ` No había sitio para ${n - nuevos.length} más.` : "") + " Si no te gusta, pulsa Deshacer.";
+  pintarPanel();
+}
+
+// ---------- pintar el panel ----------
+function svgIcono(cat, tam = 26) {
+  const c = CATEGORIAS[cat] || CATEGORIAS.otro;
+  return `<span class="mapa-icono" style="--c:${c.color};width:${tam}px;height:${tam}px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONOS[c.icono]}"/></svg></span>`;
+}
+function inputNombre(grupo, id, original, etiqueta, extra = "") {
+  const v = estado.nombres[grupo][id] || original;
+  return `<div class="mapa-fila" ${grupo === "distritos" ? `data-resaltar="${escapar(id)}"` : ""}>
+    <label class="mapa-campo"><span>${escapar(etiqueta)}</span>
+      <input data-nombre="${grupo}" data-id="${escapar(id)}" data-original="${escapar(original)}" value="${escapar(v)}" placeholder="${escapar(original)}" autocomplete="off"></label>
+    ${extra}</div>`;
+}
+
+function pintarPanel(soloLista) {
+  const panel = $("mapa-panel");
+  if (!panel || !base) return;
+  document.querySelectorAll("#mapa-pestanas [data-pestana]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.pestana === pestana)));
+  if (soloLista && pestana === "lista") { $("mapa-resultados").innerHTML = htmlResultados(); return; }
+  const foco = document.activeElement?.closest("#mapa-panel") ? document.activeElement : null;
+  const clave = foco ? [foco.id, foco.dataset.nombre, foco.dataset.id, foco.dataset.punto, foco.dataset.campo, foco.dataset.vertice].join("|") : null;
+  panel.innerHTML = ({ lugares: htmlLugares, puntos: htmlPuntos, transporte: htmlTransporte, reparto: htmlReparto, lista: htmlLista })[pestana]();
+  if (clave) {
+    const nuevo = [...panel.querySelectorAll("input, textarea, select")].find((el) => [el.id, el.dataset.nombre, el.dataset.id, el.dataset.punto, el.dataset.campo, el.dataset.vertice].join("|") === clave);
+    if (nuevo) { nuevo.focus(); if (nuevo.setSelectionRange && nuevo.type === "text") { const n = nuevo.value.length; nuevo.setSelectionRange(n, n); } }
+  }
+}
+
+function htmlLugares() {
+  const islas = base.islas.map((i) => inputNombre("islas", i.id, i.nombre, i.id === "isla-a" ? "Isla mayor (tres ciudades)" : "Isla menor (dos ciudades)")).join("");
+  const ciudades = base.ciudades.map((c) => inputNombre("ciudades", c.id, c.nombre,
+    `${c.isla === "isla-a" ? "Isla mayor" : "Isla menor"} · ${c.nombre}`,
+    `<button type="button" class="pequeno fantasma" data-ver-ciudad="${c.id}">Ver</button>`)).join("");
+  const opciones = base.ciudades.map((c) => `<option value="${c.id}" ${c.id === ciudadDistritos ? "selected" : ""}>${escapar(nombreCiudad(c))}</option>`).join("");
+  const tipos = { centro: "centro histórico", ensanche: "ensanche", barrio: "barrio", puerto: "puerto" };
+  const distritos = base.distritos.filter((d) => d.ciudad === ciudadDistritos).map((d) => inputNombre("distritos", d.id, d.nombre,
+    `${d.nombre} · ${tipos[d.tipo] || d.tipo}`, `<button type="button" class="pequeno fantasma" data-ver-distrito="${d.id}">Ver</button>`)).join("");
+  return `
+    <h3>Islas</h3>${islas}
+    <h3>Ciudades</h3>${ciudades}
+    <h3>Distritos</h3>
+    <p class="suave mapa-ayuda">Salen de la forma de cada ciudad. Haz clic en uno del mapa para cambiarle el nombre.</p>
+    <label class="mapa-campo"><span>Ciudad</span><select id="mapa-ciudad-distritos">${opciones}</select></label>
+    <div class="mapa-lista-distritos">${distritos}</div>`;
+}
+
+function htmlCategorias() {
+  return GRUPOS.map(([g, titulo]) => `
+    <h3>${titulo}</h3>
+    <div class="mapa-cats">${Object.entries(CATEGORIAS).filter(([, c]) => c.grupo === g).map(([id, c]) => `
+      <button type="button" data-cat="${id}" aria-pressed="${modo?.tipo === "punto" && modo.cat === id}">${svgIcono(id, 22)}<span>${escapar(c.nombre)}</span></button>`).join("")}
+    </div>`).join("");
+}
+
+function htmlPuntos() {
+  const p = seleccion?.tipo === "punto" ? estado.puntos.find((q) => q.id === seleccion.id) : null;
+  let editor = "";
+  if (p) {
+    const opciones = GRUPOS.map(([g, t]) => `<optgroup label="${t}">${Object.entries(CATEGORIAS).filter(([, c]) => c.grupo === g)
+      .map(([id, c]) => `<option value="${id}" ${id === p.cat ? "selected" : ""}>${escapar(c.nombre)}</option>`).join("")}</optgroup>`).join("");
+    editor = `
+      <div class="mapa-tarjeta">
+        <div class="mapa-tarjeta-cab">${svgIcono(p.cat, 30)}<div><strong>${escapar(p.nombre || CATEGORIAS[p.cat]?.nombre)}</strong><div class="suave">${escapar(lugarDe(p.x, p.y))}</div></div></div>
+        <label class="mapa-campo"><span>Nombre</span><input data-punto="${p.id}" data-campo="nombre" value="${escapar(p.nombre)}" autocomplete="off"></label>
+        <label class="mapa-campo"><span>Tipo</span><select data-punto="${p.id}">${opciones}</select></label>
+        <label class="mapa-campo"><span>Nota (solo la ves tú)</span><textarea data-punto="${p.id}" data-campo="nota" rows="3">${escapar(p.nota || "")}</textarea></label>
+        <label class="mapa-check"><input type="checkbox" data-punto="${p.id}" ${p.oculto ? "checked" : ""}> Oculto a los jugadores</label>
+        <p class="suave mapa-ayuda">Arrastra el icono en el mapa para moverlo. Supr lo borra.</p>
+        <div class="mapa-botones"><button type="button" class="pequeno" data-centrar="${p.id}">Centrar</button>
+          <button type="button" class="pequeno fantasma" data-borrar-punto="${p.id}">Borrar punto</button></div>
+      </div>`;
+  }
+  return `${editor}<p class="suave mapa-ayuda">Elige qué quieres poner y haz clic en el mapa. Puedes colocar varios seguidos; Esc para parar.</p>${htmlCategorias()}`;
+}
+
+function htmlTransporte() {
+  const l = seleccion?.tipo === "linea" ? estado.lineas.find((q) => q.id === seleccion.id) : null;
+  const lista = estado.lineas.map((q) => `
+    <button type="button" class="mapa-item ${q.id === l?.id ? "activo" : ""}" data-elegir-linea="${q.id}">
+      <span class="mapa-linea-color" style="background:${escapar(q.color)}"></span>
+      <span><strong>${escapar(q.nombre || "Sin nombre")}</strong><span class="suave mapa-donde">${TIPOS_LINEA[q.tipo] || ""} · ${q.vertices.filter((v) => v.parada !== false).length} paradas</span></span>
+    </button>`).join("") || '<p class="suave mapa-ayuda">Todavía no hay líneas.</p>';
+  let editor = "";
+  if (l) {
+    const trazando = modo?.tipo === "trazar";
+    editor = `
+      <div class="mapa-tarjeta">
+        <label class="mapa-campo"><span>Nombre</span><input data-linea="${l.id}" data-campo="nombre" value="${escapar(l.nombre)}" autocomplete="off"></label>
+        <label class="mapa-campo"><span>Tipo</span><select data-linea="${l.id}">${Object.entries(TIPOS_LINEA).map(([k, t]) => `<option value="${k}" ${k === l.tipo ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+        <div class="mapa-campo"><span>Color</span><div class="mapa-colores">${PALETA.map((c) => `<button type="button" class="mapa-color" style="background:${c}" data-color="${c}" data-linea-color="${l.id}" aria-pressed="${c === l.color}" aria-label="Color ${c}"></button>`).join("")}</div></div>
+        <div class="mapa-botones">
+          <button type="button" class="pequeno ${trazando ? "principal" : ""}" data-accion="trazar">${trazando ? "Terminar trazado" : "Añadir paradas al final"}</button>
+          <button type="button" class="pequeno fantasma" data-accion="invertir" ${l.vertices.length < 2 ? "disabled" : ""}>Invertir sentido</button>
+        </div>
+        <p class="suave mapa-ayuda">Arrastra las paradas en el mapa para moverlas. Desmarca «Parada» para que un punto solo dé forma al recorrido.</p>
+        <ol class="mapa-paradas">${l.vertices.map((v, i) => `
+          <li class="${v.parada === false ? "paso" : ""}">
+            ${v.parada === false ? '<span class="suave">Punto de paso</span>' : `<input data-linea="${l.id}" data-vertice="${i}" value="${escapar(v.nombre || "")}" aria-label="Nombre de la parada ${i + 1}" autocomplete="off">`}
+            <label class="mapa-check"><input type="checkbox" data-linea="${l.id}" data-parada-de="${i}" ${v.parada === false ? "" : "checked"}> Parada</label>
+            <button type="button" class="pequeno fantasma" data-quitar-vertice="${i}" aria-label="Quitar">✕</button>
+          </li>`).join("") || '<li class="suave">Haz clic en el mapa para poner la primera parada.</li>'}</ol>
+        <button type="button" class="pequeno fantasma" data-accion="borrar-linea">Borrar línea</button>
+      </div>`;
+  }
+  return `
+    <div class="mapa-botones"><button type="button" class="principal pequeno" data-accion="nueva-linea">Nueva línea</button></div>
+    ${editor}
+    <h3>Líneas</h3>${lista}`;
+}
+
+function htmlReparto() {
+  const panel = $("mapa-panel");
+  const previoCat = panel.querySelector("#mapa-reparto-cat")?.value || "bar";
+  const previoN = panel.querySelector("#mapa-reparto-n")?.value || "5";
+  const previoOcultos = panel.querySelector("#mapa-reparto-ocultos")?.checked || false;
+  const marcadas = panel.querySelector('[data-reparto="ciudad"]') ? new Set([...panel.querySelectorAll('[data-reparto="ciudad"]:checked')].map((c) => c.value)) : new Set(base.ciudades.map((c) => c.id));
+  const distMarcados = new Set([...panel.querySelectorAll('[data-reparto="distrito"]:checked')].map((c) => c.value));
+  const opciones = GRUPOS.map(([g, t]) => `<optgroup label="${t}">${Object.entries(CATEGORIAS).filter(([, c]) => c.grupo === g)
+    .map(([id, c]) => `<option value="${id}" ${id === previoCat ? "selected" : ""}>${escapar(c.nombre)}</option>`).join("")}</optgroup>`).join("");
+  const ciudades = base.ciudades.map((c) => `<label class="mapa-check"><input type="checkbox" data-reparto="ciudad" value="${c.id}" ${marcadas.has(c.id) ? "checked" : ""}> ${escapar(nombreCiudad(c))}</label>`).join("");
+  const distritos = base.ciudades.filter((c) => marcadas.has(c.id)).map((c) => `
+    <div class="mapa-reparto-ciudad"><strong>${escapar(nombreCiudad(c))}</strong>
+      ${base.distritos.filter((d) => d.ciudad === c.id).map((d) => `<label class="mapa-check" data-resaltar="${d.id}"><input type="checkbox" data-reparto="distrito" value="${d.id}" ${distMarcados.has(d.id) ? "checked" : ""}> ${escapar(nombreDistrito(d))}</label>`).join("")}
+    </div>`).join("");
+  return `
+    <p class="suave mapa-ayuda">Coloca varios elementos al azar sobre edificios de las ciudades que elijas. Luego puedes moverlos, renombrarlos o borrarlos uno a uno.</p>
+    <label class="mapa-campo"><span>Qué</span><select id="mapa-reparto-cat">${opciones}</select></label>
+    <label class="mapa-campo"><span>Cuántos (máximo 60)</span><input id="mapa-reparto-n" type="number" min="1" max="60" value="${escapar(previoN)}"></label>
+    <div class="mapa-campo"><span>En qué ciudades</span>
+      <div class="mapa-checks">${ciudades}</div>
+      <div class="mapa-botones"><button type="button" class="pequeno fantasma" data-accion="marcar-ciudades" data-valor="todas">Todas</button><button type="button" class="pequeno fantasma" data-accion="marcar-ciudades" data-valor="ninguna">Ninguna</button></div>
+    </div>
+    <details class="mapa-detalles" ${distMarcados.size ? "open" : ""}><summary>Solo en distritos concretos (opcional)</summary>
+      <p class="suave mapa-ayuda">Si en una ciudad marcas distritos, solo se reparte en esos. Las ciudades sin distritos marcados se usan enteras.</p>
+      ${distritos || '<p class="suave mapa-ayuda">Marca antes alguna ciudad.</p>'}
+    </details>
+    <label class="mapa-check"><input type="checkbox" id="mapa-reparto-ocultos" ${previoOcultos ? "checked" : ""}> Ocultos a los jugadores</label>
+    <div class="mapa-botones"><button type="button" class="principal" data-accion="repartir">Repartir</button></div>
+    <p class="aviso" role="status">${escapar(mensajeReparto)}</p>`;
+}
+
+function htmlLista() {
+  const q = $("mapa-buscar")?.value || "";
+  return `
+    <label class="mapa-campo"><span>Buscar</span><input id="mapa-buscar" type="search" value="${escapar(q)}" placeholder="Nombre, tipo o nota" autocomplete="off"></label>
+    <div id="mapa-resultados">${htmlResultados()}</div>`;
+}
+function htmlResultados() {
+  const q = ($("mapa-buscar")?.value || "").trim().toLowerCase();
+  const casa = (...t) => !q || t.some((x) => String(x || "").toLowerCase().includes(q));
+  const puntos = estado.puntos.filter((p) => casa(p.nombre, CATEGORIAS[p.cat]?.nombre, p.nota))
+    .sort((a, b) => (a.nombre || "").localeCompare(b.nombre || ""));
+  const lineas = estado.lineas.filter((l) => casa(l.nombre, TIPOS_LINEA[l.tipo], ...l.vertices.map((v) => v.nombre)));
+  const cuenta = {};
+  for (const p of estado.puntos) cuenta[p.cat] = (cuenta[p.cat] || 0) + 1;
+  const resumen = Object.entries(cuenta).sort((a, b) => b[1] - a[1]).map(([c, n]) => `${n} ${CATEGORIAS[c]?.nombre.toLowerCase() || c}`).join(" · ");
+  return `
+    ${resumen && !q ? `<p class="suave mapa-ayuda">${escapar(resumen)}</p>` : ""}
+    ${lineas.length ? `<h3>Transporte</h3>${lineas.map((l) => `<button type="button" class="mapa-item" data-ir="l:${l.id}"><span class="mapa-linea-color" style="background:${escapar(l.color)}"></span><span>${escapar(l.nombre)}<span class="suave mapa-donde">${TIPOS_LINEA[l.tipo] || ""} · ${l.vertices.filter((v) => v.parada !== false).length} paradas</span></span></button>`).join("")}` : ""}
+    ${puntos.length ? `<h3>Puntos (${puntos.length})</h3>${puntos.map((p) => `<button type="button" class="mapa-item" data-ir="p:${p.id}">${svgIcono(p.cat, 22)}<span>${escapar(p.nombre || CATEGORIAS[p.cat]?.nombre)}${p.oculto ? ' <span class="mapa-oculto">oculto</span>' : ""}<span class="suave mapa-donde">${escapar(lugarDe(p.x, p.y))}</span></span></button>`).join("")}` : ""}
+    ${!puntos.length && !lineas.length ? `<p class="suave mapa-ayuda">${q ? "Nada coincide con la búsqueda." : "Todavía no has añadido nada al mapa."}</p>` : ""}`;
+}

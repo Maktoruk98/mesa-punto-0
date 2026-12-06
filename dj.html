@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Punto 0 · Panel del DJ</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Roboto:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/estilo.css">
 </head>
 <body>
@@ -26,6 +26,7 @@
       <button role="tab" aria-selected="false" data-seccion="usuarios">Usuarios</button>
       <button role="tab" aria-selected="false" data-seccion="historial">Historial</button>
       <button role="tab" aria-selected="false" data-seccion="mundo">Mundo</button>
+      <button role="tab" aria-selected="false" data-seccion="mapa">Mapa</button>
       <button role="tab" aria-selected="false" data-seccion="puente">Puente <span id="puente-contador" class="contador-puente oculto">0</span></button>
       <button role="tab" disabled title="Próximamente">Objetos</button>
       <button role="tab" disabled title="Próximamente">Notas del DJ</button>
@@ -146,6 +147,51 @@
           <ul id="mundo-lista" class="lista-biblioteca"></ul>
         </section>
         <section class="panel ancha mundo-articulo" id="mundo-articulo" aria-live="polite"></section>
+      </div>
+    </section>
+
+    <section class="oculto" id="seccion-mapa" aria-label="Mapa">
+      <div class="mapa-envoltorio">
+        <div class="mapa-lienzo" id="mapa-lienzo">
+          <canvas id="mapa-canvas" aria-label="Mapa de las islas: arrastra para moverte y usa la rueda para acercarte"></canvas>
+          <p class="mapa-cargando">Cargando el mapa…</p>
+          <div class="mapa-aviso oculto" id="mapa-aviso" role="status"><span id="mapa-aviso-texto"></span><button type="button" id="mapa-aviso-fin" class="pequeno">Salir</button></div>
+          <div class="mapa-ctrl mapa-ctrl-arriba">
+            <button type="button" id="mapa-capas-boton" class="pequeno">Capas</button>
+            <div id="mapa-capas" class="mapa-capas oculto">
+              <label><input type="checkbox" data-capa="relieve" checked> Relieve</label>
+              <label><input type="checkbox" data-capa="distritos" checked> Distritos</label>
+              <label><input type="checkbox" data-capa="calles" checked> Nombres de calles</label>
+              <label><input type="checkbox" data-capa="importantes" checked> Edificios importantes</label>
+              <label><input type="checkbox" data-capa="negocios" checked> Negocios</label>
+              <label><input type="checkbox" data-capa="transporte" checked> Transporte</label>
+              <label><input type="checkbox" data-capa="ocultos" checked> Elementos ocultos</label>
+            </div>
+          </div>
+          <div class="mapa-ctrl mapa-ctrl-abajo">
+            <button type="button" id="mapa-deshacer" class="pequeno" disabled title="Ctrl+Z">Deshacer</button>
+            <button type="button" id="mapa-ver-todo" class="pequeno">Ver todo</button>
+            <button type="button" id="mapa-imagen" class="pequeno">Descargar imagen</button>
+          </div>
+          <div class="mapa-ctrl mapa-ctrl-zoom">
+            <button type="button" id="mapa-zoom-mas" aria-label="Acercar">+</button>
+            <button type="button" id="mapa-zoom-menos" aria-label="Alejar">−</button>
+          </div>
+        </div>
+        <aside class="panel mapa-lateral">
+          <div class="mapa-lateral-cab">
+            <h2 style="margin:0;font-size:18px">Mapa</h2>
+            <span id="mapa-guardado" class="suave" style="font-size:12px"></span>
+          </div>
+          <nav class="mapa-pestanas" id="mapa-pestanas" role="tablist" aria-label="Herramientas del mapa">
+            <button role="tab" data-pestana="lugares" aria-selected="true">Lugares</button>
+            <button role="tab" data-pestana="puntos" aria-selected="false">Puntos</button>
+            <button role="tab" data-pestana="transporte" aria-selected="false">Transporte</button>
+            <button role="tab" data-pestana="reparto" aria-selected="false">Reparto</button>
+            <button role="tab" data-pestana="lista" aria-selected="false">Lista</button>
+          </nav>
+          <div class="mapa-contenido" id="mapa-panel"></div>
+        </aside>
       </div>
     </section>
 

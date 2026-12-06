@@ -12,6 +12,7 @@ import { iniciarTiradasDJ } from "./tirar-dj.js";
 import { iniciarResolutor } from "./resolver-dj.js";
 import { iniciarPuente } from "./puente.js";
 import { iniciarMundo } from "./mundo.js";
+import { iniciarMapa } from "./mapa.js";
 import { iniciarVisor } from "./visor-tiradas.js";
 import { iniciarEditores } from "./editor.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -68,6 +69,7 @@ onAuthStateChanged(auth, (usuario) => {
   escuchar();
   iniciarPuente();
   iniciarMundo();
+  iniciarMapa();
   iniciarBiblioteca();
   iniciarAdversarios();
   iniciarFichas();
