@@ -31,12 +31,14 @@ Mesa de juego online para la campaña de Daggerheart **Punto 0**: fichas vivas, 
 | `js/puente.js` | Puente entre el chat con Claude y la plataforma: bandeja, cambios con «Aplicar», sugerencias, recordatorios y bocadillos |
 | `js/mundo.js` | Mundo: enciclopedia de Punto 0 con capa pública y capa solo para el DJ |
 | `js/mapa.js` | Mapa del DJ: nombres de islas, ciudades y distritos, puntos (edificios y negocios), líneas de transporte, reparto aleatorio y deshacer. Se guarda en `mapa/capas` |
+| `js/mapa-vistas.js` | Vistas del mapa: topográfica (curvas cada 50 m y relieve sombreado) y contaminación del aire calculada con el viento elegido |
 | `js/mapa-dibujo.js` | Dibujo del mapa al estilo Google Maps sobre canvas: capas, zoom por niveles, etiquetas sin solaparse, arrastre y rueda |
 | `js/efectos.js` | Motor de habilidades automatizadas (campo `auto`): modificadores, ventajas, tras impacto, Desplazamiento, Escamas, usos por descanso |
 | `js/resolver-dj.js` | Resolución automática: éxito contra la Dificultad, daño a adversarios por umbrales y daño a personajes con elección de Armadura |
 | `js/armadura-jugador.js` | Aviso al jugador que recibe daño: gastar o no 1 de Armadura (20 s) |
 | `js/mesa-jugador.js` | Pestaña Mesa del jugador: entrar, salir, volver al recargar y ver a los demás |
 | `datos/oficial-nivel1.json` | Contenido oficial de nivel 1 traducido al español, listo para importar |
+| `datos/mapa-relieve.json`, `datos/mapa-topo.png` | Relieve para la vista topográfica: curvas de nivel, rejilla de alturas e imagen sombreada (salen del mismo generador) |
 | `datos/mapa-base.json` | Mapa base fijo: dos islas (tres ciudades en la mayor y dos en la menor), relieve, ríos, calles, edificios y distritos generados según la forma de cada ciudad |
 | `firestore.rules` | Reglas de seguridad; se pegan a mano en la consola de Firebase |
 

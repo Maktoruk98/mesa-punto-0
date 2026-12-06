@@ -126,6 +126,9 @@ export class VisorMapa {
     this.resaltado = null;          // id de distrito resaltado
     this.trazo = null;              // línea que se está dibujando: { color, vertices }
     this.cursor = null;             // posición del ratón en el mundo
+    this.modo = "normal";           // 'normal' | 'topo' | 'aire'
+    this.topo = null;               // datos de mapa-vistas.js: cargarTopo()
+    this.aire = null;               // datos de mapa-vistas.js: calcularAire()
     this.pendiente = false;
     this.preparar();
     this.redimensionar();
@@ -232,13 +235,26 @@ export class VisorMapa {
 
     ctx.fillStyle = COLORES.tierra; ctx.fill(this.p.islas);
     ctx.strokeStyle = "#c9e3f5"; ctx.lineWidth = px(1.2); ctx.stroke(this.p.islas);
-    if (this.capas.relieve) {
+    const topo = this.modo === "topo" && this.topo;
+    if (topo) {
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(this.topo.img, 0, 0, this.base.ancho, this.base.alto);
+    } else if (this.capas.relieve) {
       this.p.relieve.forEach((r, i) => { ctx.fillStyle = COLORES.relieve[i] || COLORES.relieve.at(-1); ctx.fill(r, "evenodd"); });
     }
+    ctx.globalAlpha = topo ? 0.3 : 1;
     ctx.fillStyle = COLORES.bosque; ctx.fill(this.p.bosques, "evenodd");
+    ctx.globalAlpha = 1;
     ctx.fillStyle = COLORES.playa; ctx.fill(this.p.playas);
+    ctx.globalAlpha = topo ? 0.6 : 1;
     ctx.fillStyle = COLORES.ciudad; ctx.fill(this.p.ciudades, "evenodd");
     ctx.fillStyle = COLORES.parque; ctx.fill(this.p.parques, "evenodd");
+    ctx.globalAlpha = 1;
+    if (topo) {
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = "rgba(128,88,52,0.5)"; ctx.lineWidth = px(0.8); ctx.stroke(this.topo.normal);
+      ctx.strokeStyle = "rgba(112,74,40,0.85)"; ctx.lineWidth = px(1.5); ctx.stroke(this.topo.maestra);
+    }
     ctx.fillStyle = COLORES.agua; ctx.fill(this.p.agua, "evenodd");
 
     // distrito resaltado
@@ -248,6 +264,7 @@ export class VisorMapa {
     }
     // edificios
     if (s >= 0.13) {
+      ctx.globalAlpha = topo ? 0.55 : 1;
       ctx.fillStyle = COLORES.edificio;
       ctx.strokeStyle = COLORES.edificioBorde; ctx.lineWidth = px(0.8);
       for (const e of this.edificios) {
@@ -255,6 +272,7 @@ export class VisorMapa {
         ctx.fill(e.path);
         if (s >= 1.1) ctx.stroke(e.path);
       }
+      ctx.globalAlpha = 1;
     }
     // calles: primero bordes, luego rellenos
     const orden = ["alley", "res", "sec", "pri", "tunel", "hwy"];
@@ -281,6 +299,14 @@ export class VisorMapa {
       if (resaltado) { ctx.strokeStyle = "#1a73e8"; ctx.lineWidth = px(2.5); ctx.stroke(resaltado.path); }
     }
 
+    // contaminación por encima del mapa y por debajo de lo que pone el DJ
+    if (this.modo === "aire" && this.aire) {
+      ctx.fillStyle = "rgba(255,255,255,0.3)";
+      ctx.fillRect(vis[0], vis[1], vis[2] - vis[0], vis[3] - vis[1]);
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(this.aire.canvas, 0, 0, this.aire.gx * this.aire.celda, this.aire.gy * this.aire.celda);
+    }
+
     // ---- capas del DJ y etiquetas en coordenadas de pantalla ----
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     this.ocupado = [];
@@ -288,6 +314,7 @@ export class VisorMapa {
     if (this.capas.transporte) this.dibujarLineas();
     if (this.trazo) this.dibujarTrazo();
     this.etiquetasFijas(s, corta);
+    if (topo) this.etiquetasCurvas(s, corta);
     this.dibujarPuntos(s);
     this.etiquetasCalles(s, corta);
     for (const c of ciudades) this.texto(c.t, c.x, c.y, { ...c.op, forzar: true, reservado: true });
@@ -351,7 +378,7 @@ export class VisorMapa {
       }
     }
     // picos
-    if (this.capas.relieve) {
+    if (this.capas.relieve || this.modo === "topo") {
       for (const [x0, y0, alt] of b.picos || []) {
         const [x, y] = this.aPantalla(x0, y0);
         if (x < -20 || y < -20 || x > this.w + 20 || y > this.h + 20) continue;
@@ -393,6 +420,33 @@ export class VisorMapa {
       ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.strokeText(e.n, 0, 0);
       ctx.fillStyle = e.c === "pri" ? "#4d5156" : "#6b6f75"; ctx.fillText(e.n, 0, 0);
       ctx.restore();
+    }
+  }
+  etiquetasCurvas(s, corta) {
+    const { ctx } = this;
+    ctx.font = "500 11px Roboto, Inter, Arial, sans-serif";
+    for (const c of this.topo.curvas) {
+      if (!c.i && s < 0.25) continue;
+      if (corta(c.caja) || c.largo * s < 220) continue;
+      const t = `${c.z}`;
+      const tw = ctx.measureText(t).width;
+      const veces = Math.min(4, Math.floor((c.largo * s) / 700) + 1);
+      for (let k = 0; k < veces; k++) {
+        const mitad = c.largo * (k + 0.5) / veces, medio = (tw / 2 + 4) / s;
+        const p0 = this.puntoEn(c.p, mitad - medio), p1 = this.puntoEn(c.p, mitad + medio), pm = this.puntoEn(c.p, mitad);
+        if (Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) / (2 * medio) < 0.9) continue;
+        let ang = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]);
+        if (ang > Math.PI / 2) ang -= Math.PI; if (ang < -Math.PI / 2) ang += Math.PI;
+        const [x, y] = this.aPantalla(pm[0], pm[1]);
+        const hw = tw / 2 + 4, hh = 8;
+        if (!this.libre(x - hw, y - hh, x + hw, y + hh)) continue;
+        this.ocupado.push([x - hw, y - hh, x + hw, y + hh]);
+        ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.strokeStyle = "rgba(245,238,220,0.95)"; ctx.lineWidth = 3.5; ctx.strokeText(t, 0, 0);
+        ctx.fillStyle = "#6e4a2a"; ctx.fillText(t, 0, 0);
+        ctx.restore();
+      }
     }
   }
   puntoEn(flat, d) {

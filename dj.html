@@ -156,6 +156,12 @@
           <canvas id="mapa-canvas" aria-label="Mapa de las islas: arrastra para moverte y usa la rueda para acercarte"></canvas>
           <p class="mapa-cargando">Cargando el mapa…</p>
           <div class="mapa-aviso oculto" id="mapa-aviso" role="status"><span id="mapa-aviso-texto"></span><button type="button" id="mapa-aviso-fin" class="pequeno">Salir</button></div>
+          <div class="mapa-ctrl mapa-ctrl-vistas" id="mapa-vistas" role="group" aria-label="Vista del mapa">
+            <button type="button" class="pequeno" data-vista="normal" aria-pressed="true">Normal</button>
+            <button type="button" class="pequeno" data-vista="topo" aria-pressed="false">Topográfica</button>
+            <button type="button" class="pequeno" data-vista="aire" aria-pressed="false">Contaminación</button>
+          </div>
+          <div class="mapa-leyenda oculto" id="mapa-leyenda" aria-live="polite"></div>
           <div class="mapa-ctrl mapa-ctrl-arriba">
             <button type="button" id="mapa-capas-boton" class="pequeno">Capas</button>
             <div id="mapa-capas" class="mapa-capas oculto">

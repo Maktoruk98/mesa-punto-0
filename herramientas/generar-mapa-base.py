@@ -577,3 +577,53 @@ json.dump(out, open(sys.argv[1] if len(sys.argv) > 1 else 'datos/mapa-base.json'
 print('calles', {k: len(v) for k, v in out['calles'].items()}, 'edificios', {k: len(v) for k, v in out['edificios'].items()},
       'distritos', len(out['distritos']), 'picos', len(picos), 'etiquetas', len(etq))
 for d in out['distritos']: print(d['id'], d['tipo'], d['nombre'])
+
+# ---------- relieve para la vista topográfica ----------
+# datos/mapa-relieve.json: curvas de nivel cada 50 m y rejilla de altura (para la contaminación)
+# datos/mapa-topo.png: tintas hipsométricas con sombreado, del tamaño del mundo a 12,5 m por píxel
+import os, base64
+from PIL import Image
+destino = os.path.dirname(os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else 'datos/mapa-base.json'))
+ALT = elev * 1.12   # misma escala que las cotas de los picos
+zmar = np.where(mask, np.clip(ALT, 0, None), -40.0)
+curvas = []
+fig = plt.figure()
+niveles = list(range(50, 1450, 50))
+cs = plt.contour(grid_x, grid_y, zmar, levels=niveles)
+for lv, segs in zip(cs.levels, cs.allsegs):
+    for seg in segs:
+        if len(seg) < 4: continue
+        ln = LineString(seg).simplify(6)
+        if ln.length < 150: continue
+        curvas.append({'z': int(lv), 'i': int(lv) % 250 == 0, 'p': [round(v) for xy in ln.coords for v in xy]})
+plt.close(fig)
+rejilla = np.clip(np.round(np.where(mask, ALT, 0) / 6), 0, 255).astype(np.uint8)
+json.dump({'celda': CELL, 'gx': GX, 'gy': GY, 'escala': 6,
+           'altura': base64.b64encode(rejilla.tobytes()).decode(), 'curvas': curvas},
+          open(os.path.join(destino, 'mapa-relieve.json'), 'w'), separators=(',', ':'))
+# imagen
+F = 4
+ez = ndzoom(np.where(mask, ALT, 0), F, order=3)
+H_, W_ = ez.shape
+px = CELL / F
+gy_, gx_ = np.gradient(ez, px)
+az, alt = math.radians(315), math.radians(45)
+slope = np.arctan(np.hypot(gx_, gy_) * 1.6)
+aspect = np.arctan2(-gx_, gy_)
+shade = np.sin(alt) * np.cos(slope) + np.cos(alt) * np.sin(slope) * np.cos(az - aspect)
+shade = np.clip(shade, 0, 1)
+stops = [(0, (183, 214, 165)), (170, (214, 226, 172)), (390, (232, 228, 176)), (670, (231, 206, 154)),
+         (950, (210, 171, 128)), (1180, (186, 148, 116)), (1400, (226, 222, 218))]
+zs = np.array([s[0] for s in stops], float)
+cols = np.array([s[1] for s in stops], float)
+rgb = np.stack([np.interp(np.clip(ez, 0, 1400), zs, cols[:, k]) for k in range(3)], -1)
+luz = 0.62 + 0.55 * shade
+rgb = np.clip(rgb * luz[..., None], 0, 255)
+yy = (np.arange(H_) + 0.5) * px
+xx = (np.arange(W_) + 0.5) * px
+XX, YY = np.meshgrid(xx, yy)
+tierra_m = contains_xy(tierra.buffer(2), XX, YY)
+alpha = np.where(tierra_m, 255, 0)
+img = np.dstack([rgb, alpha]).astype(np.uint8)
+Image.fromarray(img, 'RGBA').save(os.path.join(destino, 'mapa-topo.png'), optimize=True)
+print('relieve:', len(curvas), 'curvas;', 'imagen', W_, 'x', H_)

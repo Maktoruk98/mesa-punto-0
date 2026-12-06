@@ -638,3 +638,18 @@ button.peligro { background: #E5484D; border-color: #E5484D; color: #fff; font-w
 .mapa-reparto-ciudad { display: flex; flex-direction: column; margin-top: 6px; }
 .mapa-reparto-ciudad strong { font-size: 13px; }
 @media (max-width: 980px) { .mapa-envoltorio { grid-template-columns: 1fr; height: auto; } .mapa-lienzo { height: 70vh; } .mapa-lateral { max-height: none; } }
+.mapa-ctrl-vistas { top: 12px; left: 12px; gap: 0; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
+.mapa-ctrl-vistas button { border-radius: 0; box-shadow: none; }
+.mapa-ctrl-vistas button + button { border-left: 1px solid #e0e0e0; }
+.mapa-ctrl-vistas button[aria-pressed="true"] { background: #e8f0fe; color: #1967d2; }
+.mapa-leyenda { position: absolute; top: 60px; left: 12px; width: 250px; background: #fff; color: #3c4043; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.3);
+  padding: 10px 12px; font-size: 12.5px; line-height: 1.4; display: flex; flex-direction: column; gap: 6px; }
+.mapa-leyenda p { margin: 0; color: #5f6368; }
+.mapa-leyenda .mapa-lectura { color: #202124; font-weight: 600; min-height: 1.4em; }
+.mapa-leyenda .mapa-campo { color: #5f6368; }
+.mapa-leyenda select { background: #fff; color: #202124; border: 1px solid #dadce0; min-height: 36px; }
+.mapa-escala-topo { height: 12px; border-radius: 6px; background: linear-gradient(90deg, #b7d6a5 0%, #d6e2ac 12%, #e8e4b0 28%, #e7ce9a 48%, #d2ab80 68%, #ba9474 84%, #e2deda 100%); }
+.mapa-escala-numeros { display: flex; justify-content: space-between; font-size: 11px; color: #5f6368; }
+.mapa-niveles-aire { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.mapa-niveles-aire span { display: inline-flex; align-items: center; gap: 5px; }
+.mapa-niveles-aire i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }

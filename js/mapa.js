@@ -9,6 +9,7 @@
 import { db, escapar } from "./firebase.js";
 import { VERSION } from "./version.js";
 import { VisorMapa, ICONOS, dentroPoly } from "./mapa-dibujo.js";
+import { cargarTopo, calcularAire, nivelAireEn, alturaEn, VIENTOS, NIVELES_AIRE } from "./mapa-vistas.js";
 import { doc, onSnapshot, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const $ = (id) => document.getElementById(id);
@@ -58,6 +59,11 @@ let seleccion = null;       // { tipo: 'punto'|'linea'|'distrito', id }
 let ciudadDistritos = "c1";
 let mensajeReparto = "";
 let activado = false;
+let vista = "normal";        // 'normal' | 'topo' | 'aire'
+let viento = "poniente";
+let topoDatos = null, cargandoTopo = null;
+try { vista = localStorage.getItem("mapa-vista") || "normal"; viento = localStorage.getItem("mapa-viento") || "poniente"; } catch { /* sin almacenamiento */ }
+if (!VIENTOS[viento]) viento = "poniente";
 
 function vacio() { return { nombres: { islas: {}, ciudades: {}, distritos: {} }, puntos: [], lineas: [] }; }
 function normalizar(d) {
@@ -145,6 +151,7 @@ function sincronizar() {
   visor.seleccion = seleccion;
   visor.resaltado = seleccion?.tipo === "distrito" ? seleccion.id : null;
   visor.trazo = null;
+  if (vista === "aire") visor.aire = calcularAire(base, estado.puntos, viento, topoDatos?.altura);
   visor.dibujar();
   pintarAviso();
 }
@@ -212,6 +219,7 @@ async function activar() {
   sincronizar();
   enlazarLienzo();
   enlazarPanel();
+  enlazarVistas();
   pintarPanel();
   pintarBotonDeshacer();
 }
@@ -245,6 +253,7 @@ function enlazarLienzo() {
     const [x, y] = pos(e);
     visor.cursor = visor.aMundo(x, y);
     if (!gesto) {
+      lecturaBajoRaton();
       if (modo?.tipo === "trazar") visor.dibujar();
       cv.style.cursor = modo ? "crosshair" : (visor.puntoBajo(x, y) || visor.lineaBajo(x, y)) ? "pointer" : "grab";
       return;
@@ -368,6 +377,74 @@ function pintarAviso() {
   caja.classList.toggle("oculto", !t);
   $("mapa-aviso-texto").textContent = t;
   $("mapa-aviso-fin").textContent = modo?.tipo === "trazar" ? "Terminar" : "Salir";
+}
+
+// ---------- vistas ----------
+function enlazarVistas() {
+  $("mapa-vistas").addEventListener("click", (e) => {
+    const v = e.target.closest("[data-vista]")?.dataset.vista;
+    if (v) ponerVista(v);
+  });
+  $("mapa-leyenda").addEventListener("change", (e) => {
+    if (e.target.id !== "mapa-viento") return;
+    viento = e.target.value;
+    try { localStorage.setItem("mapa-viento", viento); } catch { /* nada */ }
+    sincronizar();
+  });
+  ponerVista(vista);
+}
+
+async function ponerVista(v) {
+  vista = v;
+  try { localStorage.setItem("mapa-vista", v); } catch { /* nada */ }
+  document.querySelectorAll("#mapa-vistas [data-vista]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.vista === v)));
+  pintarLeyenda();
+  if (v !== "normal" && !topoDatos) {
+    if (!cargandoTopo) cargandoTopo = cargarTopo(VERSION).then((d) => { topoDatos = d; visor.topo = d; }).catch((e) => { console.error(e); cargandoTopo = null; });
+    $("mapa-leyenda-estado").textContent = "Cargando el relieve…";
+    await cargandoTopo;
+    if (!topoDatos) { $("mapa-leyenda-estado").textContent = "No se ha podido cargar el relieve. Recarga la página."; return; }
+    if (vista !== v) return;
+    pintarLeyenda();
+  }
+  visor.modo = v;
+  sincronizar();
+}
+
+function pintarLeyenda() {
+  const caja = $("mapa-leyenda");
+  if (vista === "normal") { caja.classList.add("oculto"); caja.innerHTML = ""; return; }
+  caja.classList.remove("oculto");
+  if (vista === "topo") {
+    caja.innerHTML = `
+      <strong>Altura</strong>
+      <div class="mapa-escala-topo" aria-hidden="true"></div>
+      <div class="mapa-escala-numeros"><span>0</span><span>350</span><span>700</span><span>1.050</span><span>1.400 m</span></div>
+      <p>Curvas de nivel cada 50 m; las gruesas, cada 250 m.</p>
+      <p id="mapa-leyenda-estado" class="mapa-lectura"></p>`;
+  } else {
+    caja.innerHTML = `
+      <strong>Calidad del aire</strong>
+      <div class="mapa-niveles-aire">${NIVELES_AIRE.map((n) => `<span><i style="background:rgb(${n.color.join(",")})"></i>${n.nombre}</span>`).join("")}</div>
+      <label class="mapa-campo"><span>Viento</span><select id="mapa-viento">${Object.entries(VIENTOS).map(([k, w]) => `<option value="${k}" ${k === viento ? "selected" : ""}>${w.nombre}</option>`).join("")}</select></label>
+      <p>Sale del tráfico, la industria, los puertos y la densidad de edificios. Cambia si añades o mueves puntos de industria, puerto o estación.</p>
+      <p id="mapa-leyenda-estado" class="mapa-lectura"></p>`;
+  }
+}
+
+function lecturaBajoRaton() {
+  const el = $("mapa-leyenda-estado");
+  if (!el || !visor.cursor || vista === "normal") return;
+  const [x, y] = visor.cursor;
+  const enTierra = visor.ciudadEn(x, y) || base.islas.some((i) => i.poly.some((p) => dentroPoly(x, y, p)));
+  if (!enTierra) { el.textContent = ""; return; }
+  if (vista === "topo") {
+    const z = alturaEn(topoDatos?.altura, x, y);
+    el.textContent = `Aquí: ${Math.round(z / 10) * 10} m sobre el mar`;
+  } else {
+    const n = nivelAireEn(visor.aire, x, y);
+    el.textContent = n ? `Aquí: ${n.nombre.toLowerCase()}` : "";
+  }
 }
 
 // ---------- panel lateral ----------
