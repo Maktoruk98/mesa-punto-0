@@ -451,13 +451,16 @@ export class VisorMapa {
         this.ocupado.push([x - 6, y - 6, x + 6, y + 6]);
       });
     }
-    // nombres de paradas
+    // nombres de paradas (una sola vez si varias líneas comparten parada)
+    const hechos = [];
     for (const l of this.lineas) {
       const sel = this.seleccion?.tipo === "linea" && this.seleccion.id === l.id;
       if (s < 0.22 && !sel) continue;
       for (const p of l.vertices || []) {
         if (p.parada === false || !p.nombre) continue;
         const [x, y] = this.aPantalla(p.x, p.y);
+        if (hechos.some((h) => h.n === p.nombre && Math.hypot(h.x - x, h.y - y) < 40)) continue;
+        hechos.push({ n: p.nombre, x, y });
         for (const [dx, dy, al] of [[10, 4, "left"], [-10, 4, "right"], [0, -11, "center"], [0, 19, "center"]]) {
           if (this.texto(p.nombre, x + dx, y + dy, { tam: 12, peso: 500, color: "#202124", alin: al })) break;
         }
