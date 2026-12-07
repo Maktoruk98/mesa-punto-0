@@ -95,11 +95,12 @@
             <div class="escena-cabeza">
               <div><h2 id="escena-titulo" style="margin:0;font-size:18px">Adversarios en escena</h2><p id="escena-sub" class="suave" style="margin:2px 0 0;font-size:13px"></p></div>
               <div class="escena-botones">
-                <button id="escena-biblioteca" type="button" class="pequeno">Añadir desde la biblioteca</button>
+                <button id="escena-biblioteca" type="button" class="pequeno" aria-expanded="false" aria-controls="escena-adversarios">Adversarios</button>
                 <button id="escena-derrotados" type="button" class="pequeno fantasma oculto">Sacar derrotados</button>
                 <button id="escena-vaciar" type="button" class="pequeno fantasma oculto">Vaciar escena</button>
               </div>
             </div>
+            <div id="escena-adversarios" class="ev-mesa oculto"></div>
             <div id="escena-lista" class="rejilla-adv-mesa"></div>
           </section>
           <details class="panel mesa-fuera">
@@ -242,6 +243,7 @@
      <div class="pestanas subpestanas" role="tablist" aria-label="Biblioteca">
       <button role="tab" aria-selected="true" data-bib="cartas">Cartas</button>
       <button role="tab" aria-selected="false" data-bib="adversarios">Adversarios</button>
+      <button role="tab" aria-selected="false" data-bib="eventos">Eventos</button>
      </div>
      <div class="columnas" id="bib-cartas">
       <section class="panel estrecha" aria-labelledby="titulo-biblioteca">
@@ -355,6 +357,11 @@
         <div id="adv-ficha" class="oculto"></div>
         <form id="adv-form" class="formulario oculto" novalidate></form>
         <p class="suave" style="font-size:12px;margin:0">Los 52 adversarios oficiales de tier 1, traducidos. Solo tú los ves; a los jugadores solo les llegará lo que metas en escena.</p>
+      </section>
+     </div>
+     <div class="oculto" id="bib-eventos">
+      <section class="panel" style="display:flex;flex-direction:column;gap:12px">
+        <div id="ev-zona" style="display:flex;flex-direction:column;gap:12px"></div>
       </section>
      </div>
     </div>

@@ -30,6 +30,7 @@ Mesa de juego online para la campaña de Daggerheart **Punto 0**: fichas vivas, 
 | `js/tirar-dj.js` | Tiradas del DJ (ataque contra Evasión, daño con umbrales y Armadura, d20, libre; públicas u ocultas) y Miedo |
 | `js/puente.js` | Puente entre el chat con Claude y la plataforma: bandeja, cambios con «Aplicar», sugerencias, recordatorios y bocadillos |
 | `js/buscador.js` | Buscador general del DJ (cabecera, atajo «/» o Ctrl+K): busca a la vez en Mundo, Fichas, Mapa, Cartas, Adversarios y lo pendiente del Puente, sin tildes ni mayúsculas, y abre el resultado en su sección |
+| `js/eventos.js` | Eventos: carpetas de adversarios preparados para cada encuentro (Biblioteca › Eventos), con copias editables; en La mesa, el botón «Adversarios» abre la Biblioteca y los eventos para meterlos en escena |
 | `js/mundo.js` | Mundo: enciclopedia de Punto 0 con capa pública y capa solo para el DJ |
 | `js/mapa.js` | Mapa del DJ: nombres de islas, ciudades y distritos, puntos (edificios y negocios), líneas de transporte, carreteras y caminos (con la opción «Oculto a los jugadores»), reparto aleatorio y deshacer. Se guarda en `mapa/capas` |
 | `js/mapa-vistas.js` | Vistas del mapa: topográfica (curvas cada 50 m y relieve sombreado) y contaminación del aire calculada con el viento elegido |

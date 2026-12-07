@@ -258,12 +258,11 @@ function mover(paso) {
 
 export function iniciarAdversarios() {
   // Subpestañas de la biblioteca: Cartas / Adversarios
-  document.querySelector(".subpestanas").addEventListener("click", (e) => {
+  document.querySelector("#seccion-biblioteca .subpestanas").addEventListener("click", (e) => {
     const b = e.target.closest("[data-bib]");
     if (!b) return;
     document.querySelectorAll(".subpestanas [data-bib]").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
-    $("bib-cartas").classList.toggle("oculto", b.dataset.bib !== "cartas");
-    $("bib-adversarios").classList.toggle("oculto", b.dataset.bib !== "adversarios");
+    for (const sub of ["cartas", "adversarios", "eventos"]) $(`bib-${sub}`)?.classList.toggle("oculto", b.dataset.bib !== sub);
   });
 
   $("adv-buscar").addEventListener("input", (e) => { busqueda = e.target.value; pintarRejilla(); });

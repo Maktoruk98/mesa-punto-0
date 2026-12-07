@@ -177,7 +177,7 @@ function pintar() {
   $("escena-titulo").textContent = todas.length ? `Adversarios en escena (${todas.length})` : "Adversarios en escena";
   $("escena-sub").textContent = todas.length
     ? `${vivos} en pie${todas.length - vivos ? ` · ${todas.length - vivos} derrotados` : ""}. Los jugadores solo ven el nombre, la barra de vida y los estados.`
-    : "Ninguno. Mételos desde Biblioteca → Adversarios con «Introducir en la mesa».";
+    : "Ninguno. Pulsa «Adversarios» para meterlos desde la Biblioteca o desde tus eventos.";
   $("escena-derrotados").classList.toggle("oculto", vivos === todas.length);
   $("escena-vaciar").classList.toggle("oculto", !todas.length);
   $("escena-vaciar").textContent = confirmarVaciar ? "Pulsa otra vez para vaciar" : "Vaciar escena";
@@ -265,9 +265,6 @@ export function iniciarEscena() {
       if (!confirmarVaciar) { confirmarVaciar = true; pintar(); setTimeout(() => { confirmarVaciar = false; pintar(); }, 4000); return; }
       confirmarVaciar = false;
       guardar({}, Object.keys(instancias));
-    } else if (b.id === "escena-biblioteca") {
-      document.querySelector('[data-seccion="biblioteca"]')?.click();
-      document.querySelector('[data-bib="adversarios"]')?.click();
     }
   });
   zona.addEventListener("submit", (e) => {
