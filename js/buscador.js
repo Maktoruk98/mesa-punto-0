@@ -251,10 +251,75 @@ function cerrar() {
 function ir(seccion, coleccion, id, extra = {}) {
   document.querySelector(`.pestanas [data-seccion="${seccion}"]`)?.click();
   window.dispatchEvent(new CustomEvent("puente:ir", { detail: { coleccion, id, ...extra } }));
+  resaltarEnPagina(seccion);
+}
+
+/* ---------- resaltar la palabra en lo que se abre ---------- */
+
+let terminosAbiertos = [];
+
+function quitarResaltado() {
+  document.querySelectorAll("mark.resaltado-busqueda").forEach((m) => m.replaceWith(document.createTextNode(m.textContent)));
+  document.querySelectorAll(".campo-encontrado").forEach((c) => c.classList.remove("campo-encontrado"));
+  document.querySelectorAll("[data-resaltado-padre]").forEach((p) => { p.normalize(); p.removeAttribute("data-resaltado-padre"); });
+}
+
+// Marca la palabra buscada en el texto de la sección abierta (y los campos que la contienen)
+// y lleva la vista hasta la primera. Se reintenta un poco porque algunas secciones se pintan con retraso.
+function resaltarEnPagina(seccion, intento = 0) {
+  const zona = $(`seccion-${seccion}`);
+  const terminos = terminosAbiertos;
+  if (!zona || !terminos.length) return;
+  if (intento === 0) quitarResaltado();
+  const marcas = [];
+  const recorrido = document.createTreeWalker(zona, NodeFilter.SHOW_TEXT, {
+    acceptNode(n) {
+      const p = n.parentElement;
+      if (!p || p.closest("script, style, textarea, select, option, mark, .buscador, canvas, .oculto")) return NodeFilter.FILTER_REJECT;
+      return terminos.some((q) => norm(n.nodeValue).includes(q)) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+    }
+  });
+  const nodos = [];
+  while (recorrido.nextNode()) nodos.push(recorrido.currentNode);
+  for (const nodo of nodos) {
+    const t = nodo.nodeValue;
+    const { n, pos } = mapaNorm(t);
+    const tramos = [];
+    for (const q of terminos) { let i = n.indexOf(q); while (i !== -1) { tramos.push([pos[i], pos[i + q.length]]); i = n.indexOf(q, i + q.length); } }
+    tramos.sort((a, b) => a[0] - b[0]);
+    const frag = document.createDocumentFragment();
+    let ult = 0;
+    for (const [a, b] of tramos) {
+      if (a < ult) continue;
+      if (a > ult) frag.append(t.slice(ult, a));
+      const m = document.createElement("mark");
+      m.className = "resaltado-busqueda";
+      m.textContent = t.slice(a, b);
+      frag.append(m); marcas.push(m);
+      ult = b;
+    }
+    if (ult < t.length) frag.append(t.slice(ult));
+    nodo.parentElement.setAttribute("data-resaltado-padre", "");
+    nodo.replaceWith(frag);
+  }
+  // Campos de texto (fichas, cartas, notas del mapa): se enmarcan en vez de marcar dentro.
+  const campos = [...zona.querySelectorAll("input:not([type=checkbox]):not([type=file]), textarea")]
+    .filter((c) => !c.closest(".oculto") && terminos.some((q) => norm(c.value).includes(q)));
+  campos.forEach((c) => c.classList.add("campo-encontrado"));
+  // Mejor el contenido abierto que la lista lateral.
+  const visibles = [...marcas, ...campos].filter((x) => x.offsetParent !== null);
+  const primero = visibles.find((x) => !x.closest(".lista-biblioteca")) || visibles[0];
+  if (primero) {
+    primero.scrollIntoView({ block: "center", behavior: "smooth" });
+    primero.classList.add("resaltado-actual");
+  } else if (intento < 4) {
+    setTimeout(() => resaltarEnPagina(seccion, intento + 1), [150, 350, 700, 1200][intento]);
+  }
 }
 
 function abrir(r) {
   if (!r) return;
+  terminosAbiertos = norm($("buscador").value).split(/\s+/).filter(Boolean);
   cerrar();
   $("buscador").blur();
   if (r.grupo === "mundo") ir("mundo", "mundo", r.id, { capa: r.enSecreto ? "secreto" : "publico" });

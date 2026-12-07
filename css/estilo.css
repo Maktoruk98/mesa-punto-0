@@ -673,6 +673,11 @@ button.peligro { background: #E5484D; border-color: #E5484D; color: #fff; font-w
 .buscador-meta { font-size: 11px; color: var(--suave); }
 .buscador-trozo { font-size: 12px; color: #C3CBD5; line-height: 1.45; }
 .buscador-trozo em { color: var(--suave); font-style: normal; }
-.buscador mark { background: rgba(242, 181, 68, .28); color: var(--texto); border-radius: 3px; padding: 0 1px; }
+.buscador mark { background: rgba(242, 181, 68, .45); color: #fff; font-weight: 700; border-radius: 3px; padding: 0 2px; }
+mark.resaltado-busqueda { background: rgba(242, 181, 68, .45); color: inherit; font-weight: 700; border-radius: 3px; padding: 0 2px; }
+mark.resaltado-busqueda.resaltado-actual { background: var(--esperanza); color: #1A1405; box-shadow: 0 0 0 3px rgba(242, 181, 68, .35); animation: latido-busqueda 1.2s ease-out 2; }
+.campo-encontrado { border-color: var(--esperanza) !important; box-shadow: 0 0 0 3px rgba(242, 181, 68, .3); }
+@keyframes latido-busqueda { 50% { box-shadow: 0 0 0 7px rgba(242, 181, 68, .15); } }
+@media (prefers-reduced-motion: reduce) { mark.resaltado-busqueda.resaltado-actual { animation: none; } }
 .buscador-secreto { margin-left: 4px; background: rgba(201, 184, 255, .18); color: var(--miedo); }
 @media (max-width: 640px) { .buscador { order: 3; flex-basis: 100%; max-width: none; } .buscador-resultados { width: 100%; } }
