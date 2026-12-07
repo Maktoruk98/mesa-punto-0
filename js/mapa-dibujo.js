@@ -28,6 +28,7 @@ export const ICONOS = {
   fabrica: "M2 21V10l6 3V10l6 3V4h3l1 9h4v8z",
   estrella: "M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z",
   bandera: "M5 3h2v18H5zm3 1h11l-3 4 3 4H8z",
+  entrada: "M13 3h8v18h-8v-2h6V5h-6zM3 11h8v2H3zM10 7l5 5-5 5z",
   comida: "M7 2h1.5v6H10V2h1.5v6a2.5 2.5 0 01-2 2.4V22h-2V10.4A2.5 2.5 0 015.5 8V2H7zM16 2c2 0 3 2 3 5v6h-2v9h-2V2z",
   taza: "M4 6h13v5a6 6 0 01-6 6H10a6 6 0 01-6-6zm13 1h1.5a2.5 2.5 0 010 5H17v-2h1.5a.5.5 0 000-1H17zM4 19h14v2H4z",
   bolsa: "M6 8h12l1 13H5zM9 8a3 3 0 016 0h-2a1 1 0 00-2 0z",

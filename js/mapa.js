@@ -29,6 +29,7 @@ export const CATEGORIAS = {
   puerto: { nombre: "Puerto o muelle", grupo: "importante", color: "#1a73e8", icono: "ancla", nombres: ["Puerto Comercial", "Muelle de Pescadores", "Terminal de Ferris", "Puerto Deportivo"] },
   industria: { nombre: "Industria", grupo: "importante", color: GRIS, icono: "fabrica", nombres: ["Gasificadora", "Central Eléctrica", "Fábrica de Conservas", "Astilleros", "Planta de Reciclaje"] },
   monumento: { nombre: "Monumento", grupo: "importante", color: "#12858f", icono: "estrella", nombres: ["Mirador", "Plaza de la Memoria", "Faro", "Torre del Reloj", "Fuente Vieja"] },
+  acceso: { nombre: "Entrada o salida", grupo: "importante", color: "#188038", icono: "entrada", nombres: ["Salida de emergencia", "Entrada", "Acceso de servicio", "Salida", "Boca de metro"] },
   trama: { nombre: "Lugar de trama", grupo: "importante", color: "#a142f4", icono: "bandera", oculto: true, nombres: ["Lugar clave"] },
   bar: { prefijo: "Bar", nombre: "Bar", grupo: "negocio", color: "#e8710a", icono: "comida", nombres: ["Bar La Esquina", "Bar Central", "Taberna del Puerto", "Bar El Farol", "Bodega Vieja", "Bar La Escama", "Cervecería Nueva", "Bar Los Faroles"] },
   restaurante: { prefijo: "Restaurante", nombre: "Restaurante", grupo: "negocio", color: "#e8710a", icono: "comida", nombres: ["Casa Galapa", "Ramen Hongo", "Asador del Norte", "Restaurante La Marea", "Fonda Real", "Marisquería El Ancla", "Casa Fermín"] },
