@@ -89,6 +89,48 @@ export function iniciarMapa() {
   document.querySelector(".pestanas")?.addEventListener("click", (e) => {
     if (e.target.closest("button")?.dataset.seccion === "mapa") activar();
   });
+  // Ir a un sitio del mapa desde el buscador: "p:" punto, "l:" línea, "c:" ciudad, "d:" distrito, "i:" isla.
+  window.addEventListener("puente:ir", async (e) => {
+    if (e.detail.coleccion !== "mapa") return;
+    await activar();
+    if (!visor) return;
+    requestAnimationFrame(() => irAElemento(e.detail.id));
+  });
+}
+
+function irAElemento(clave) {
+  const [tipo, id] = String(clave).split(":");
+  visor.redimensionar();
+  if (tipo === "p") {
+    const p = estado.puntos.find((q) => q.id === id);
+    if (!p) return;
+    seleccion = { tipo: "punto", id }; pestana = "puntos"; modo = null;
+    visor.irA(p.x, p.y, Math.max(visor.vista.s, 0.8));
+  } else if (tipo === "l") {
+    const l = estado.lineas.find((q) => q.id === id);
+    if (!l) return;
+    seleccion = { tipo: "linea", id }; pestana = "transporte"; modo = null;
+    if (l.vertices.length) {
+      const xs = l.vertices.map((v) => v.x), ys = l.vertices.map((v) => v.y);
+      visor.encuadrar(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys), 90);
+    }
+  } else if (tipo === "c") {
+    const c = ciudad(id);
+    if (!c) return;
+    visor.irA(c.centro[0], c.centro[1], Math.min(visor.w, visor.h) / (c.radio * 2.6));
+  } else if (tipo === "d") {
+    const dd = visor.distritos.find((q) => q.id === id);
+    if (!dd) return;
+    seleccion = { tipo: "distrito", id }; modo = null;
+    visor.encuadrar(dd.caja[0], dd.caja[1], dd.caja[2], dd.caja[3], 80);
+  } else if (tipo === "i") {
+    const isla = base.islas.find((q) => q.id === id);
+    if (!isla) return;
+    const xs = [], ys = [];
+    for (const poly of isla.poly) for (const r of poly) for (let k = 0; k < r.length; k += 2) { xs.push(r[k]); ys.push(r[k + 1]); }
+    if (xs.length) visor.encuadrar(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys), 60);
+  }
+  sincronizar(); pintarPanel();
 }
 
 function existe(sel) {
@@ -200,9 +242,15 @@ function nombreParada(linea, x, y) {
 }
 
 // ---------- activar ----------
-async function activar() {
-  if (activado) { visor?.redimensionar(); return; }
+let cargaMapa = null;
+function activar() {
+  if (activado) { visor?.redimensionar(); return cargaMapa; }
   activado = true;
+  cargaMapa = cargarMapa();
+  return cargaMapa;
+}
+
+async function cargarMapa() {
   const zona = $("mapa-lienzo");
   try {
     const r = await fetch(`datos/mapa-base.json?v=${VERSION}`);

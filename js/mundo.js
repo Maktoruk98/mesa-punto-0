@@ -157,6 +157,7 @@ export function iniciarMundo() {
   window.addEventListener("puente:ir", (e) => {
     if (e.detail.coleccion !== "mundo") return;
     seleccion = e.detail.id; editando = false;
+    if (e.detail.capa) capa = e.detail.capa;
     pintar();
   });
   onSnapshot(collection(db, "mundo"), (s) => {

@@ -307,6 +307,12 @@ export function iniciarAdversarios() {
     }
   });
   $("adv-form").addEventListener("submit", guardar);
+  // Ir a un adversario desde el buscador.
+  window.addEventListener("puente:ir", (e) => {
+    if (e.detail.coleccion !== "adversarios" || !adversarios[e.detail.id]) return;
+    document.querySelector('.subpestanas [data-bib="adversarios"]')?.click();
+    abrir(e.detail.id);
+  });
 
   // Flechas para pasar de ficha y Escape para volver a la cuadrícula
   document.addEventListener("keydown", (e) => {

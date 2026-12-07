@@ -15,6 +15,7 @@ import { iniciarMundo } from "./mundo.js";
 import { iniciarMapa } from "./mapa.js";
 import { iniciarVisor } from "./visor-tiradas.js";
 import { iniciarEditores } from "./editor.js";
+import { iniciarBuscador } from "./buscador.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
   getAuth, onAuthStateChanged, signOut, createUserWithEmailAndPassword
@@ -70,6 +71,7 @@ onAuthStateChanged(auth, (usuario) => {
   iniciarPuente();
   iniciarMundo();
   iniciarMapa();
+  iniciarBuscador();
   iniciarBiblioteca();
   iniciarAdversarios();
   iniciarFichas();

@@ -653,3 +653,26 @@ button.peligro { background: #E5484D; border-color: #E5484D; color: #fff; font-w
 .mapa-niveles-aire { display: flex; flex-wrap: wrap; gap: 4px 10px; }
 .mapa-niveles-aire span { display: inline-flex; align-items: center; gap: 5px; }
 .mapa-niveles-aire i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+/* Buscador general del DJ */
+.buscador { position: relative; flex: 1 1 320px; max-width: 560px; }
+.buscador input { padding-right: 40px; }
+.buscador input::-webkit-search-cancel-button { display: none; }
+.buscador-atajo { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font: 500 12px "JetBrains Mono", monospace; color: var(--suave); border: 1px solid var(--borde); border-radius: 6px; padding: 1px 7px; pointer-events: none; }
+.buscador input:focus + .buscador-atajo { display: none; }
+.buscador-resultados { position: absolute; z-index: 60; top: calc(100% + 6px); left: 0; width: min(640px, calc(100vw - 32px)); max-height: 70vh; overflow-y: auto; background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; padding: 8px; box-shadow: 0 16px 40px rgba(0, 0, 0, .45); }
+.buscador-vacio { margin: 8px; font-size: 13px; }
+.buscador-grupo + .buscador-grupo { margin-top: 6px; border-top: 1px solid var(--borde); padding-top: 6px; }
+.buscador-grupo-cab { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--esperanza); padding: 4px 8px; }
+.buscador-grupo-cab .suave { font-weight: 500; letter-spacing: 0; text-transform: none; }
+.buscador-grupo ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.buscador-item { width: 100%; min-height: 0; text-align: left; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 10px; border-color: transparent; background: transparent; }
+.buscador-item:hover, .buscador-item[aria-selected="true"] { background: var(--panel-2); border-color: var(--borde); }
+.buscador-item[aria-selected="true"] { border-color: var(--esperanza); }
+.buscador-titulo { font-weight: 600; }
+.buscador-meta { font-size: 11px; color: var(--suave); }
+.buscador-trozo { font-size: 12px; color: #C3CBD5; line-height: 1.45; }
+.buscador-trozo em { color: var(--suave); font-style: normal; }
+.buscador mark { background: rgba(242, 181, 68, .28); color: var(--texto); border-radius: 3px; padding: 0 1px; }
+.buscador-secreto { margin-left: 4px; background: rgba(201, 184, 255, .18); color: var(--miedo); }
+@media (max-width: 640px) { .buscador { order: 3; flex-basis: 100%; max-width: none; } .buscador-resultados { width: 100%; } }

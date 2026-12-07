@@ -327,6 +327,13 @@ export function iniciarBiblioteca() {
   $("bib-form").addEventListener("submit", guardar);
   $("bib-borrar").addEventListener("click", borrar);
   $("bib-importar").addEventListener("click", importar);
+  // Ir a una carta desde el buscador o el puente.
+  window.addEventListener("puente:ir", (e) => {
+    if (e.detail.coleccion !== "biblioteca" || !entradas[e.detail.id]) return;
+    document.querySelector('.subpestanas [data-bib="cartas"]')?.click();
+    abrir(e.detail.id);
+    $("bib-lista").querySelector(`[data-id="${CSS.escape(e.detail.id)}"]`)?.scrollIntoView({ block: "nearest" });
+  });
 
   onSnapshot(collection(db, "biblioteca"), (instantanea) => {
     entradas = {};
