@@ -146,7 +146,7 @@ function elementos() {
       lista.push({ grupo: "mapa", id: `p:${p.id}`, titulo: p.nombre || cat, meta: [cat, donde, p.oculto ? "oculto" : ""].filter(Boolean).join(" · "), campos: [...cadenas({ nota: p.nota }), ["", cat]] });
     }
     for (const l of m.lineas || []) {
-      lista.push({ grupo: "mapa", id: `l:${l.id}`, titulo: l.nombre || "Línea sin nombre", meta: `Línea de ${l.tipo || "transporte"}`, campos: (l.vertices || []).filter((v) => v.parada && v.nombre).map((v) => ["paradas", v.nombre]) });
+      lista.push({ grupo: "mapa", id: `l:${l.id}`, titulo: l.nombre || "Línea sin nombre", meta: [l.tipo === "camino" ? "Camino" : l.tipo === "carretera" ? "Carretera" : `Línea de ${l.tipo || "transporte"}`, l.oculto ? "oculto" : ""].filter(Boolean).join(" · "), campos: (l.vertices || []).filter((v) => v.parada && v.nombre).map((v) => ["paradas", v.nombre]) });
     }
   }
   if (base) {

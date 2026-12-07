@@ -465,10 +465,12 @@ export class VisorMapa {
   // ---------- transporte ----------
   estiloLinea(l, sel) {
     const t = l.tipo || "metro";
+    const ruta = t === "carretera" || t === "camino";
     return {
-      ancho: (t === "autobus" || t === "tranvia" ? 3.2 : 4.5) + (sel ? 1.5 : 0),
-      guiones: t === "ferry" ? [9, 6] : null,
-      tren: t === "tren"
+      ancho: (t === "autobus" || t === "tranvia" ? 3.2 : t === "camino" ? 2.6 : t === "carretera" ? 4 : 4.5) + (sel ? 1.5 : 0),
+      guiones: t === "ferry" ? [9, 6] : t === "camino" ? [7, 5] : null,
+      tren: t === "tren",
+      ruta
     };
   }
   pantallaCurva(vertices) {
@@ -479,8 +481,10 @@ export class VisorMapa {
     const s = this.vista.s;
     for (const l of this.lineas) {
       if ((l.vertices || []).length < 1) continue;
+      if (l.oculto && !this.capas.ocultos) continue;
       const sel = this.seleccion?.tipo === "linea" && this.seleccion.id === l.id;
       const st = this.estiloLinea(l, sel);
+      ctx.globalAlpha = l.oculto && !sel ? 0.75 : 1;
       const pts = this.pantallaCurva(l.vertices);
       ctx.lineCap = "round"; ctx.lineJoin = "round";
       const trazar = () => { ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); };
@@ -492,6 +496,9 @@ export class VisorMapa {
       trazar();
       ctx.setLineDash([]);
       if (st.tren) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.6; ctx.setLineDash([6, 6]); trazar(); ctx.setLineDash([]); }
+      ctx.globalAlpha = 1;
+      // Los caminos ocultos llevan un halo morado punteado, como los puntos ocultos.
+      if (l.oculto) { ctx.strokeStyle = "rgba(161,66,244,0.55)"; ctx.lineWidth = st.ancho + 8; ctx.setLineDash([2, 7]); trazar(); ctx.setLineDash([]); }
       // paradas
       l.vertices.forEach((p, i) => {
         const [x, y] = this.aPantalla(p.x, p.y);
@@ -510,6 +517,7 @@ export class VisorMapa {
     for (const l of this.lineas) {
       const sel = this.seleccion?.tipo === "linea" && this.seleccion.id === l.id;
       if (s < 0.22 && !sel) continue;
+      if (l.oculto && !this.capas.ocultos) continue;
       for (const p of l.vertices || []) {
         if (p.parada === false || !p.nombre) continue;
         const [x, y] = this.aPantalla(p.x, p.y);
@@ -613,6 +621,7 @@ export class VisorMapa {
   lineaBajo(px, py) {
     if (!this.capas.transporte) return null;
     for (const l of this.lineas) {
+      if (l.oculto && !this.capas.ocultos) continue;
       const pts = this.pantallaCurva(l.vertices || []);
       for (let i = 1; i < pts.length; i++) {
         if (distSeg(px, py, pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1]) < 7) return l;

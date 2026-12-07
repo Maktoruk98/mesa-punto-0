@@ -2,7 +2,8 @@
 // mapa/capas: {
 //   nombres: { islas: {id: nombre}, ciudades: {id: nombre}, distritos: {id: nombre} },
 //   puntos: [{ id, cat, nombre, nota, x, y, oculto }],
-//   lineas: [{ id, nombre, tipo, color, vertices: [{ x, y, parada, nombre }] }],
+//   lineas: [{ id, nombre, tipo, color, oculto, vertices: [{ x, y, parada, nombre }] }],
+//     tipo "carretera" o "camino": rutas sin paradas; oculto = no lo ven los jugadores.
 //   actualizado
 // }
 // Solo el DJ lo lee y lo escribe (lo cubre la regla general de firestore.rules).
@@ -43,7 +44,8 @@ export const CATEGORIAS = {
   otro: { nombre: "Otro", grupo: "otro", color: "#5f6368", icono: "punto", nombres: ["Lugar"] }
 };
 const GRUPOS = [["importante", "Edificios importantes"], ["negocio", "Negocios"], ["otro", "Otros"]];
-const TIPOS_LINEA = { metro: "Metro", tren: "Tren", tranvia: "Tranvía", autobus: "Autobús", ferry: "Ferri" };
+const TIPOS_LINEA = { metro: "Metro", tren: "Tren", tranvia: "Tranvía", autobus: "Autobús", ferry: "Ferri", carretera: "Carretera", camino: "Camino o sendero" };
+const esRuta = (l) => l?.tipo === "carretera" || l?.tipo === "camino";
 const PALETA = ["#e53935", "#1e88e5", "#43a047", "#fb8c00", "#8e24aa", "#00897b", "#fdd835", "#6d4c41", "#d81b60", "#546e7a"];
 
 // ---------- estado ----------
@@ -386,7 +388,9 @@ function clic(x, y, mayus) {
     const l = estado.lineas.find((q) => q.id === seleccion?.id);
     if (!l) { modo = null; return; }
     cambiar(() => {
-      l.vertices.push({ x: wx, y: wy, parada: !mayus, nombre: mayus ? "" : nombreParada(l, wx, wy) });
+      // En carreteras y caminos cada clic es un punto de paso; con Mayús, un punto con nombre.
+      const parada = esRuta(l) ? mayus : !mayus;
+      l.vertices.push({ x: wx, y: wy, parada, nombre: parada ? nombreParada(l, wx, wy) : "" });
     });
     return;
   }
@@ -421,7 +425,9 @@ function pintarAviso() {
   if (!caja) return;
   let t = "";
   if (modo?.tipo === "punto") t = `Haz clic en el mapa para colocar: ${CATEGORIAS[modo.cat].nombre}. Esc para salir.`;
-  if (modo?.tipo === "trazar") t = "Haz clic para añadir paradas. Con Mayús, punto de paso sin parada. Intro o doble clic para terminar.";
+  if (modo?.tipo === "trazar") t = esRuta(estado.lineas.find((q) => q.id === seleccion?.id))
+    ? "Haz clic para dibujar el camino. Con Mayús, un punto con nombre. Intro o doble clic para terminar."
+    : "Haz clic para añadir paradas. Con Mayús, punto de paso sin parada. Intro o doble clic para terminar.";
   caja.classList.toggle("oculto", !t);
   $("mapa-aviso-texto").textContent = t;
   $("mapa-aviso-fin").textContent = modo?.tipo === "trazar" ? "Terminar" : "Salir";
@@ -553,13 +559,16 @@ function alCambiar(e) {
   } else if (t.dataset.punto && t.tagName === "SELECT") {
     const p = estado.puntos.find((q) => q.id === t.dataset.punto);
     if (p) { p.cat = t.value; sincronizar(); guardar(); pintarPanel(); }
+  } else if (t.dataset.lineaOculta) {
+    const l = estado.lineas.find((q) => q.id === t.dataset.lineaOculta);
+    if (l) { l.oculto = t.checked; sincronizar(); guardar(); pintarPanel(); }
   } else if (t.dataset.linea && t.dataset.paradaDe !== undefined) {
     const l = estado.lineas.find((q) => q.id === t.dataset.linea);
     const v = l?.vertices[Number(t.dataset.paradaDe)];
     if (v) { v.parada = t.checked; if (t.checked && !v.nombre) v.nombre = nombreParada(l, v.x, v.y); sincronizar(); guardar(); pintarPanel(); }
   } else if (t.dataset.linea && t.tagName === "SELECT") {
     const l = estado.lineas.find((q) => q.id === t.dataset.linea);
-    if (l) { l.tipo = t.value; sincronizar(); guardar(); }
+    if (l) { l.tipo = t.value; sincronizar(); guardar(); pintarPanel(); }
   } else if (t.id === "mapa-ciudad-distritos") {
     ciudadDistritos = t.value; pintarPanel();
   } else if (t.dataset.reparto) {
@@ -589,9 +598,12 @@ function alClicPanel(e) {
     return;
   }
   if (d.borrarPunto) { borrarPunto(d.borrarPunto); return; }
-  if (d.accion === "nueva-linea") {
+  if (d.accion === "nueva-linea" || d.accion === "nuevo-camino") {
     const usados = new Set(estado.lineas.map((l) => l.color));
-    const l = { id: nuevoId("l"), nombre: `Línea ${estado.lineas.length + 1}`, tipo: "metro", color: PALETA.find((c) => !usados.has(c)) || PALETA[0], vertices: [] };
+    const camino = d.accion === "nuevo-camino";
+    const l = camino
+      ? { id: nuevoId("l"), nombre: `Ruta oculta ${estado.lineas.filter((q) => q.oculto).length + 1}`, tipo: "carretera", color: "#a142f4", oculto: true, vertices: [] }
+      : { id: nuevoId("l"), nombre: `Línea ${estado.lineas.length + 1}`, tipo: "metro", color: PALETA.find((c) => !usados.has(c)) || PALETA[0], vertices: [] };
     cambiar(() => { estado.lineas.push(l); seleccion = { tipo: "linea", id: l.id }; });
     modo = { tipo: "trazar" }; sincronizar(); pintarPanel(); return;
   }
@@ -786,7 +798,7 @@ function htmlTransporte() {
   const lista = estado.lineas.map((q) => `
     <button type="button" class="mapa-item ${q.id === l?.id ? "activo" : ""}" data-elegir-linea="${q.id}">
       <span class="mapa-linea-color" style="background:${escapar(q.color)}"></span>
-      <span><strong>${escapar(q.nombre || "Sin nombre")}</strong><span class="suave mapa-donde">${TIPOS_LINEA[q.tipo] || ""} · ${q.vertices.filter((v) => v.parada !== false).length} paradas</span></span>
+      <span><strong>${escapar(q.nombre || "Sin nombre")}</strong><span class="suave mapa-donde">${[TIPOS_LINEA[q.tipo] || "", esRuta(q) ? "" : `${q.vertices.filter((v) => v.parada !== false).length} paradas`, q.oculto ? "oculto" : ""].filter(Boolean).join(" · ")}</span></span>
     </button>`).join("") || '<p class="suave mapa-ayuda">Todavía no hay líneas.</p>';
   let editor = "";
   if (l) {
@@ -795,25 +807,27 @@ function htmlTransporte() {
       <div class="mapa-tarjeta">
         <label class="mapa-campo"><span>Nombre</span><input data-linea="${l.id}" data-campo="nombre" value="${escapar(l.nombre)}" autocomplete="off"></label>
         <label class="mapa-campo"><span>Tipo</span><select data-linea="${l.id}">${Object.entries(TIPOS_LINEA).map(([k, t]) => `<option value="${k}" ${k === l.tipo ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+        <label class="mapa-check"><input type="checkbox" data-linea-oculta="${l.id}" ${l.oculto ? "checked" : ""}> Oculto a los jugadores</label>
+        ${l.oculto ? '<p class="suave mapa-ayuda">Cuando la descubran, desmarca «Oculto» y pasará a ser visible.</p>' : ""}
         <div class="mapa-campo"><span>Color</span><div class="mapa-colores">${PALETA.map((c) => `<button type="button" class="mapa-color" style="background:${c}" data-color="${c}" data-linea-color="${l.id}" aria-pressed="${c === l.color}" aria-label="Color ${c}"></button>`).join("")}</div></div>
         <div class="mapa-botones">
-          <button type="button" class="pequeno ${trazando ? "principal" : ""}" data-accion="trazar">${trazando ? "Terminar trazado" : "Añadir paradas al final"}</button>
+          <button type="button" class="pequeno ${trazando ? "principal" : ""}" data-accion="trazar">${trazando ? "Terminar trazado" : esRuta(l) ? "Seguir dibujando" : "Añadir paradas al final"}</button>
           <button type="button" class="pequeno fantasma" data-accion="invertir" ${l.vertices.length < 2 ? "disabled" : ""}>Invertir sentido</button>
         </div>
-        <p class="suave mapa-ayuda">Arrastra las paradas en el mapa para moverlas. Desmarca «Parada» para que un punto solo dé forma al recorrido.</p>
+        <p class="suave mapa-ayuda">${esRuta(l) ? "Arrastra los puntos en el mapa para moverlos. Marca «Parada» si quieres poner nombre a un punto (un cruce, una entrada…)." : "Arrastra las paradas en el mapa para moverlas. Desmarca «Parada» para que un punto solo dé forma al recorrido."}</p>
         <ol class="mapa-paradas">${l.vertices.map((v, i) => `
           <li class="${v.parada === false ? "paso" : ""}">
             ${v.parada === false ? '<span class="suave">Punto de paso</span>' : `<input data-linea="${l.id}" data-vertice="${i}" value="${escapar(v.nombre || "")}" aria-label="Nombre de la parada ${i + 1}" autocomplete="off">`}
             <label class="mapa-check"><input type="checkbox" data-linea="${l.id}" data-parada-de="${i}" ${v.parada === false ? "" : "checked"}> Parada</label>
             <button type="button" class="pequeno fantasma" data-quitar-vertice="${i}" aria-label="Quitar">✕</button>
           </li>`).join("") || '<li class="suave">Haz clic en el mapa para poner la primera parada.</li>'}</ol>
-        <button type="button" class="pequeno fantasma" data-accion="borrar-linea">Borrar línea</button>
+        <button type="button" class="pequeno fantasma" data-accion="borrar-linea">${esRuta(l) ? "Borrar camino" : "Borrar línea"}</button>
       </div>`;
   }
   return `
-    <div class="mapa-botones"><button type="button" class="principal pequeno" data-accion="nueva-linea">Nueva línea</button></div>
+    <div class="mapa-botones"><button type="button" class="principal pequeno" data-accion="nueva-linea">Nueva línea</button><button type="button" class="pequeno" data-accion="nuevo-camino">Nueva ruta oculta</button></div>
     ${editor}
-    <h3>Líneas</h3>${lista}`;
+    <h3>Líneas y caminos</h3>${lista}`;
 }
 
 function htmlReparto() {
