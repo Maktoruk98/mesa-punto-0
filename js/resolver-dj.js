@@ -8,6 +8,7 @@ import { db } from "./firebase.js";
 import { registrar } from "./comun.js";
 import { danarInstancia, datosInstancia, escenaCargada, alCambiarEscena } from "./escena-dj.js";
 import { escamasLibres } from "./efectos.js";
+import { JUGADORES_A_MANO } from "./config.js";
 import {
   collection, doc, onSnapshot, updateDoc, writeBatch, query, orderBy, limit
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -52,6 +53,7 @@ function puedeDecidir(p, total) {
 
 // Daños a personajes que esperan la decisión del jugador.
 export function pendientesArmadura() {
+  if (JUGADORES_A_MANO) return [];
   return tiradas.filter((t) => t.tipo === "dano" && t.objetivo?.tipo === "personaje" && !t.aplicado);
 }
 export function alCambiarPendientes(fn) { oyentes.push(fn); }
@@ -127,7 +129,7 @@ function procesar() {
       && !esperandoAutor(t)) {
       enCurso.add(t.id);
       resolverDanoAdversario(t).catch(() => enCurso.delete(t.id));
-    } else if (o.tipo === "personaje" && t.tipo === "dano" && !t.aplicado) {
+    } else if (o.tipo === "personaje" && t.tipo === "dano" && !t.aplicado && !JUGADORES_A_MANO) {
       const p = personajes[o.id];
       if (!p) continue;
       if (t.respuestaArmadura === true || t.respuestaArmadura === false) aplicarDanoPersonaje(t, t.respuestaArmadura);

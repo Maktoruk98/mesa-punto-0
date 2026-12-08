@@ -3,6 +3,7 @@
 // - Daño (con los umbrales del objetivo y la opción de gastar Armadura), d20 y tirada libre.
 // - Públicas u ocultas: el panel cambia de color en cada modo.
 // - El Miedo sube solo cuando un jugador saca una tirada con Miedo.
+import { JUGADORES_A_MANO } from "./config.js";
 import { db, escapar } from "./firebase.js";
 import { registrar } from "./comun.js";
 import { MIEDO_MAX, htmlMiedo } from "./mesa-comun.js";
@@ -77,7 +78,7 @@ function htmlDano() {
     <label>Fórmula de daño <input data-st="formula" value="${escapar(st.formula)}" placeholder="Ej.: 1d8+3" autocomplete="off"></label>
     ${selectorObjetivo()}
     <label class="casilla"><input type="checkbox" data-st="critico" ${st.critico ? "checked" : ""}> Crítico (suma el máximo de los dados)</label>
-    ${st.objetivo && oculta ? '<p class="suave" style="margin:0;font-size:12px">El daño a un personaje siempre es público, para que el jugador pueda decidir si gasta Armadura.</p>' : ""}
+    ${st.objetivo && oculta ? `<p class="suave" style="margin:0;font-size:12px">El daño a un personaje siempre es público, ${JUGADORES_A_MANO ? "para que el jugador lo marque en su ficha" : "para que el jugador pueda decidir si gasta Armadura"}.</p>` : ""}
     <button type="button" class="principal tirar-boton" data-tirar="dano" ${f ? "" : "disabled"}>${f ? `Tirar ${escapar(textoFormula(f))}` : "Escribe una fórmula"}</button>`;
 }
 
@@ -194,7 +195,8 @@ async function tirarDano() {
   await publicarTirada({
     tipo: "dano", autorUid: "dj", autor: a ? nombreDeInstancia(a) : "DJ",
     titulo: `Daño${p ? ` a ${p.nombre}` : ""}`,
-    objetivo: p ? { tipo: "personaje", id: st.objetivo, nombre: p.nombre, uid: p.jugadorUid } : null,
+    // Con los jugadores a mano, el daño es un número público: cada jugador marca su Vida.
+    objetivo: p && !JUGADORES_A_MANO ? { tipo: "personaje", id: st.objetivo, nombre: p.nombre, uid: p.jugadorUid } : null,
     nivel: p ? NIVELES[nivelDanoPersonaje(p, r.total)] : null,
     detalle: `${r.dados.map((d) => d.valor).join(" + ")}${f.fijo ? ` ${f.fijo > 0 ? "+" : "−"} ${Math.abs(f.fijo)}` : ""}${r.extraCritico ? ` + ${r.extraCritico} (crítico)` : ""} = ${r.total}`,
     dados: r.dados, total: r.total, resultado: null,

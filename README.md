@@ -20,6 +20,7 @@ Mesa de juego online para la campaña de Daggerheart **Punto 0**: fichas vivas, 
 | `css/mesa-pro.css`, `img/grano.png`, `img/calles.png` | Estilo de la Mesa nueva: degradados, grano y plano de calles |
 | `jugador.html` | Pantalla del jugador |
 | `js/firebase.js` | Configuración común y utilidades |
+| `js/config.js` | Interruptores generales. `JUGADORES_A_MANO = true`: los jugadores marcan sus recursos a mano y tiran con sus dados; quedan apagados su panel de tiradas, el aviso de Armadura y el daño automático del DJ a personajes |
 | `js/fichas.js` | Creador de fichas del DJ |
 | `js/biblioteca.js` | Biblioteca de cartas del DJ: crear, editar, borrar e importar |
 | `js/editor.js` | Barra de formato de las cajas de texto (negrita, cursiva, listas, imágenes) |

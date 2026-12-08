@@ -6,6 +6,7 @@ import {
 import { iniciarTiradasJugador, pintarPanelTiradas } from "./tirar-jugador.js";
 import { iniciarVisor } from "./visor-tiradas.js";
 import { iniciarArmadura } from "./armadura-jugador.js";
+import { JUGADORES_A_MANO } from "./config.js";
 import {
   doc, collection, onSnapshot, setDoc, updateDoc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -167,6 +168,11 @@ function pintar() {
     : "Cuando tu DJ la abra, verás aquí a los demás jugadores.";
 }
 
+// Con los jugadores a mano no hay panel de tiradas: no se pinta.
+function pintarTiradas() {
+  if (!JUGADORES_A_MANO) pintarPanelTiradas();
+}
+
 // La pantalla del jugador avisa cada vez que cambia su personaje.
 export function actualizarPersonajeMesa(nuevos) {
   datos = { ...datos, ...nuevos };
@@ -180,7 +186,7 @@ export function actualizarPersonajeMesa(nuevos) {
   }
   intentarVolver();
   pintar();
-  pintarPanelTiradas();
+  pintarTiradas();
 }
 
 // Si recargas la página estando en la mesa, vuelves a entrar solo.
@@ -191,11 +197,15 @@ function intentarVolver() {
 export function iniciarMesaJugador(miUid) {
   uid = miUid;
   $("jm-boton").addEventListener("click", () => (dentro ? salir() : entrar()));
-  iniciarTiradasJugador(() => ({
-    personaje: datos.personaje, personajeId: datos.personajeId, uid, bib: datos.bib, mesa,
-    escena: Object.entries(escena).map(([id, a]) => ({ id, ...a })).sort((a, b) => (a.orden || 0) - (b.orden || 0))
-  }));
-  iniciarArmadura(() => ({ personaje: datos.personaje, personajeId: datos.personajeId, dentro, mesa, bib: datos.bib }));
+  if (JUGADORES_A_MANO) {
+    $("jm-tirar")?.classList.add("oculto");
+  } else {
+    iniciarTiradasJugador(() => ({
+      personaje: datos.personaje, personajeId: datos.personajeId, uid, bib: datos.bib, mesa,
+      escena: Object.entries(escena).map(([id, a]) => ({ id, ...a })).sort((a, b) => (a.orden || 0) - (b.orden || 0))
+    }));
+    iniciarArmadura(() => ({ personaje: datos.personaje, personajeId: datos.personajeId, dentro, mesa, bib: datos.bib }));
+  }
   iniciarVisor({ activo: () => dentro, registro: "jm-registro" });
 
   onSnapshot(doc(db, "mesa", "estado"), (d) => {
@@ -203,7 +213,7 @@ export function iniciarMesaJugador(miUid) {
     mesa = d.exists() ? d.data({ serverTimestamps: "estimate" }) : { abierta: false };
     rastreador.anotar("dj", mesa.djLatido);
     if (!mesa.abierta && dentro) salir("Tu DJ ha cerrado la mesa.");
-    pintarPanelTiradas();
+    pintarTiradas();
     intentarVolver();
     pintar();
   }, () => { sinPermiso = true; pintar(); });
@@ -225,7 +235,7 @@ export function iniciarMesaJugador(miUid) {
     escena = {};
     s.forEach((d) => { escena[d.id] = d.data(); });
     pintar();
-    pintarPanelTiradas();
+    pintarTiradas();
   }, () => {});
 
   // Al cerrar la pestaña se sale de la mesa; si solo se recarga, se vuelve a entrar.
