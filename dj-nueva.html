@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Punto 0 · La Mesa (nueva)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&family=Roboto:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilo.css">
+  <link rel="stylesheet" href="css/mesa-pro.css">
+</head>
+<body class="pro">
+  <div class="app">
+    <header class="app-cabecera">
+      <div class="app-marca">
+        <span class="app-logo" aria-hidden="true">0</span>
+        <span class="marca">Punto 0</span>
+        <span class="suave">La Mesa</span>
+      </div>
+      <div class="buscador" role="search">
+        <input id="buscador" type="search" autocomplete="off" spellcheck="false"
+          placeholder="Buscar en todo: personajes, mundo, mapa, cartas…" aria-label="Buscar en toda la plataforma"
+          aria-controls="buscador-resultados" aria-expanded="false">
+        <kbd class="buscador-atajo" aria-hidden="true">/</kbd>
+        <div id="buscador-resultados" class="buscador-resultados oculto" aria-live="polite"></div>
+      </div>
+      <a class="app-enlace" href="dj.html">Mesa clásica</a>
+      <span class="app-dj" aria-hidden="true">DJ</span>
+      <button id="salir" class="fantasma pequeno">Cerrar sesión</button>
+    </header>
+
+    <nav class="pestanas rail" role="tablist" aria-label="Secciones">
+      <span class="rail-grupo">Partida</span>
+      <button role="tab" aria-selected="true" data-seccion="mesa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v10H3z M7 17v3 M17 17v3 M8 11h.01 M12 11h.01 M16 11h.01"/></svg><span class="rail-texto">La mesa</span></button>
+      <button role="tab" aria-selected="false" data-seccion="fichas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z M9 10a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M7.5 18c1.5-3 7.5-3 9 0"/></svg><span class="rail-texto">Fichas</span></button>
+      <button role="tab" aria-selected="false" data-seccion="solicitudes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z M9 9h6 M9 13h6 M9 17h3"/></svg><span class="rail-texto">Solicitudes</span></button>
+      <button role="tab" aria-selected="false" data-seccion="historial"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v4l3 2 M3.5 12a8.5 8.5 0 1 0 2.5-6 M3 3.5V8h4.5"/></svg><span class="rail-texto">Historial</span></button>
+      <span class="rail-grupo">Preparar</span>
+      <button role="tab" aria-selected="false" data-seccion="biblioteca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h5v14H4z M10 5h5v14h-5z M16 6l3.5-1 3 13-3.5 1z"/></svg><span class="rail-texto">Biblioteca</span></button>
+      <button role="tab" aria-selected="false" data-seccion="mundo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M3.6 9h16.8 M3.6 15h16.8 M12 3a14 14 0 0 1 0 18 M12 3a14 14 0 0 0 0 18"/></svg><span class="rail-texto">Mundo</span></button>
+      <button role="tab" aria-selected="false" data-seccion="mapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 10a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/></svg><span class="rail-texto">Mapa</span></button>
+      <button role="tab" aria-selected="false" data-seccion="puente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17c3-6 15-6 18 0 M6 13v4 M12 11v6 M18 13v4 M2 17h20"/></svg><span class="rail-texto">Puente</span> <span id="puente-contador" class="contador-puente oculto">0</span></button>
+      <button role="tab" aria-selected="false" data-seccion="usuarios"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8a3 3 0 1 0 0.01 0 M3 19c1-4 11-4 12 0 M16 6a2.5 2.5 0 1 1 0 5 M17 14c2 .3 3.5 1.8 4 4.5"/></svg><span class="rail-texto">Usuarios</span></button>
+      <span class="rail-grupo">Pronto</span>
+      <button role="tab" disabled title="Próximamente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h4l5 4v-13l-5 4z M16.5 9a4 4 0 0 1 0 6 M19 6.5a8 8 0 0 1 0 11"/></svg><span class="rail-texto">Sonidos</span></button>
+      <button role="tab" disabled title="Próximamente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z M8 9.5h8 M8 12.5h5"/></svg><span class="rail-texto">Chats</span></button>
+      <button role="tab" disabled title="Próximamente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16v11H4z M4 9l2-5h12l2 5 M10 13h4"/></svg><span class="rail-texto">Objetos</span></button>
+      <button role="tab" disabled title="Próximamente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M10 8.5l5.5 3.5-5.5 3.5z"/></svg><span class="rail-texto">Multimedia</span></button>
+      <button role="tab" disabled title="Próximamente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h5v5H4z M15 15h5v5h-5z M9 6.5h4a2 2 0 0 1 2 2v6.5"/></svg><span class="rail-texto">Progreso</span></button>
+      <button role="tab" disabled title="Próximamente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5z M9 9h6 M9 13h6 M9 17h4"/></svg><span class="rail-texto">Notas</span></button>
+    </nav>
+
+    <main class="app-contenido">
+    <p id="estado" class="error" role="alert"></p>
+
+    <div class="columnas oculto" id="seccion-usuarios">
+      <section class="panel ancha" aria-labelledby="titulo-usuarios">
+        <h2 id="titulo-usuarios" style="margin:0 0 4px;font-size:18px">Usuarios</h2>
+        <p class="suave" style="margin:0 0 12px;font-size:13px">Solo tú puedes ver esta lista. Los jugadores no pueden cambiar su contraseña.</p>
+        <div class="tabla-envoltorio">
+          <table>
+            <thead>
+              <tr><th>Usuario</th><th>Contraseña</th><th>Personaje activo</th><th>Archivados</th><th></th></tr>
+            </thead>
+            <tbody id="lista">
+              <tr><td colspan="5" class="suave">Cargando…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel estrecha" aria-labelledby="titulo-crear">
+        <h2 id="titulo-crear" style="margin:0 0 12px;font-size:18px">Crear usuario</h2>
+        <form id="crear" class="formulario" novalidate>
+          <label>Usuario (letras, números, punto o guion; de 3 a 30)
+            <input id="nuevo-usuario" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="user22123">
+          </label>
+          <label>Contraseña (mínimo 6 caracteres, inventada por ti)
+            <input id="nueva-contrasena" autocomplete="off" spellcheck="false">
+          </label>
+          <p class="suave" style="margin:0;font-size:12px">La ficha se asigna desde la pestaña Fichas.</p>
+          <p id="error-crear" class="error" role="alert"></p>
+          <p id="aviso-crear" class="aviso" role="status"></p>
+          <button id="boton-crear" class="principal" type="submit">Crear usuario</button>
+        </form>
+      </section>
+    </div>
+
+    <section id="seccion-mesa" aria-label="La mesa" style="display:flex;flex-direction:column;gap:14px">
+      <div class="panel mesa-barra">
+        <div class="mesa-estado">
+          <span id="mesa-luz" class="mesa-luz" aria-hidden="true"></span>
+          <div><strong id="mesa-titulo">La mesa está cerrada</strong><div id="mesa-sub" class="suave" style="font-size:13px"></div></div>
+        </div>
+
+        <button id="mesa-abrir" class="principal" type="button">Abrir la mesa</button>
+      </div>
+      <p id="mesa-vacia" class="suave mesa-vacia"></p>
+      <div class="mesa-juego">
+        <div class="mesa-juego-principal">
+          <div id="mesa-lista" class="rejilla-cartas-mesa" aria-live="polite"></div>
+          <section id="escena" class="panel escena" aria-labelledby="escena-titulo">
+            <div class="escena-cabeza">
+              <div><h2 id="escena-titulo" style="margin:0;font-size:18px">Adversarios en escena</h2><p id="escena-sub" class="suave" style="margin:2px 0 0;font-size:13px"></p></div>
+              <div class="escena-botones">
+                <button id="escena-biblioteca" type="button" class="pequeno" aria-expanded="false" aria-controls="escena-adversarios">Adversarios</button>
+                <button id="escena-derrotados" type="button" class="pequeno fantasma oculto">Sacar derrotados</button>
+                <button id="escena-vaciar" type="button" class="pequeno fantasma oculto">Vaciar escena</button>
+              </div>
+            </div>
+            <div id="escena-adversarios" class="ev-mesa oculto"></div>
+            <div id="escena-lista" class="rejilla-adv-mesa"></div>
+          </section>
+          <details class="panel mesa-fuera">
+            <summary id="mesa-fuera-titulo">Personajes fuera de la mesa</summary>
+            <p class="suave" style="font-size:13px;margin:8px 0 12px">Para ajustar sus recursos entre sesiones. Los jugadores no los ven.</p>
+            <div id="mesa-fuera-lista" class="rejilla-cartas-mesa"></div>
+          </details>
+        </div>
+        <aside class="mesa-juego-lado">
+          <section id="dj-tirar" class="panel tirar" aria-label="Tiradas del DJ"></section>
+          <section class="panel registro">
+            <h2>Historial de tiradas</h2>
+            <ul id="dj-registro" class="registro-tiradas"></ul>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <section class="oculto panel" id="seccion-solicitudes" aria-labelledby="titulo-solicitudes" style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <h2 id="titulo-solicitudes" style="margin:0;font-size:18px">Solicitudes de cambio</h2>
+        <div id="sol-filtros" class="chips">
+          <button type="button" data-filtro="pendiente" aria-pressed="true">Pendientes</button>
+          <button type="button" data-filtro="todas" aria-pressed="false">Todas</button>
+        </div>
+      </div>
+      <p class="suave" style="margin:0;font-size:13px">Al aprobar, el cambio se aplica a la ficha y se recalculan los valores automáticos.</p>
+      <div id="sol-lista" style="display:flex;flex-direction:column;gap:10px"></div>
+    </section>
+
+    <section class="oculto" id="seccion-puente" aria-labelledby="titulo-puente" style="display:flex;flex-direction:column;gap:12px">
+      <div class="panel" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div>
+          <h2 id="titulo-puente" style="margin:0;font-size:18px">Puente</h2>
+          <p class="suave" style="margin:2px 0 0;font-size:13px">Lo que te deja Claude desde el chat: cambios para aplicar con un clic, sugerencias y recordatorios. Nada se aplica sin tu clic.</p>
+        </div>
+        <div class="chips" role="group" aria-label="Filtro">
+          <button type="button" class="pequeno" data-filtro-puente="pendiente" aria-pressed="true">Pendientes</button>
+          <button type="button" class="pequeno" data-filtro-puente="archivo" aria-pressed="false">Archivo</button>
+        </div>
+      </div>
+      <div id="puente-lista" class="puente-lista"></div>
+    </section>
+
+    <section class="oculto" id="seccion-mundo" aria-labelledby="titulo-mundo">
+      <div class="columnas">
+        <section class="panel estrecha">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px">
+            <h2 id="titulo-mundo" style="margin:0;font-size:18px">Mundo</h2>
+            <button id="mundo-nuevo" class="principal pequeno" type="button">Nuevo artículo</button>
+          </div>
+          <ul id="mundo-lista" class="lista-biblioteca"></ul>
+        </section>
+        <section class="panel ancha mundo-articulo" id="mundo-articulo" aria-live="polite"></section>
+      </div>
+    </section>
+
+    <section class="oculto" id="seccion-mapa" aria-label="Mapa">
+      <div class="mapa-envoltorio">
+        <div class="mapa-lienzo" id="mapa-lienzo">
+          <canvas id="mapa-canvas" aria-label="Mapa de las islas: arrastra para moverte y usa la rueda para acercarte"></canvas>
+          <p class="mapa-cargando">Cargando el mapa…</p>
+          <div class="mapa-aviso oculto" id="mapa-aviso" role="status"><span id="mapa-aviso-texto"></span><button type="button" id="mapa-aviso-fin" class="pequeno">Salir</button></div>
+          <div class="mapa-ctrl mapa-ctrl-vistas" id="mapa-vistas" role="group" aria-label="Vista del mapa">
+            <button type="button" class="pequeno" data-vista="normal" aria-pressed="true">Normal</button>
+            <button type="button" class="pequeno" data-vista="topo" aria-pressed="false">Topográfica</button>
+            <button type="button" class="pequeno" data-vista="aire" aria-pressed="false">Contaminación</button>
+          </div>
+          <div class="mapa-leyenda oculto" id="mapa-leyenda" aria-live="polite"></div>
+          <div class="mapa-ctrl mapa-ctrl-arriba">
+            <button type="button" id="mapa-capas-boton" class="pequeno">Capas</button>
+            <div id="mapa-capas" class="mapa-capas oculto">
+              <label><input type="checkbox" data-capa="relieve" checked> Relieve</label>
+              <label><input type="checkbox" data-capa="distritos" checked> Distritos</label>
+              <label><input type="checkbox" data-capa="calles" checked> Nombres de calles</label>
+              <label><input type="checkbox" data-capa="importantes" checked> Edificios importantes</label>
+              <label><input type="checkbox" data-capa="negocios" checked> Negocios</label>
+              <label><input type="checkbox" data-capa="transporte" checked> Transporte</label>
+              <label><input type="checkbox" data-capa="ocultos" checked> Elementos ocultos</label>
+            </div>
+          </div>
+          <div class="mapa-ctrl mapa-ctrl-abajo">
+            <button type="button" id="mapa-deshacer" class="pequeno" disabled title="Ctrl+Z">Deshacer</button>
+            <button type="button" id="mapa-ver-todo" class="pequeno">Ver todo</button>
+            <button type="button" id="mapa-imagen" class="pequeno">Descargar imagen</button>
+          </div>
+          <div class="mapa-ctrl mapa-ctrl-zoom">
+            <button type="button" id="mapa-zoom-mas" aria-label="Acercar">+</button>
+            <button type="button" id="mapa-zoom-menos" aria-label="Alejar">−</button>
+          </div>
+        </div>
+        <aside class="panel mapa-lateral">
+          <div class="mapa-lateral-cab">
+            <h2 style="margin:0;font-size:18px">Mapa</h2>
+            <span id="mapa-guardado" class="suave" style="font-size:12px"></span>
+          </div>
+          <nav class="mapa-pestanas" id="mapa-pestanas" role="tablist" aria-label="Herramientas del mapa">
+            <button role="tab" data-pestana="lugares" aria-selected="true">Lugares</button>
+            <button role="tab" data-pestana="puntos" aria-selected="false">Puntos</button>
+            <button role="tab" data-pestana="transporte" aria-selected="false">Transporte</button>
+            <button role="tab" data-pestana="reparto" aria-selected="false">Reparto</button>
+            <button role="tab" data-pestana="lista" aria-selected="false">Lista</button>
+          </nav>
+          <div class="mapa-contenido" id="mapa-panel"></div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="oculto panel" id="seccion-historial" aria-labelledby="titulo-historial" style="display:flex;flex-direction:column;gap:12px">
+      <h2 id="titulo-historial" style="margin:0;font-size:18px">Historial</h2>
+      <div id="hist-filtros" class="chips"></div>
+      <ul id="hist-lista" class="lista-historial"></ul>
+    </section>
+
+    <div class="columnas oculto" id="seccion-fichas">
+      <section class="panel estrecha" aria-labelledby="titulo-fichas">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+          <h2 id="titulo-fichas" style="margin:0;font-size:18px">Fichas</h2>
+          <button id="fichas-nueva" class="principal pequeno" type="button">Nueva ficha</button>
+        </div>
+        <ul id="fichas-lista" class="lista-biblioteca"></ul>
+        <div class="importar">
+          <label class="pequeno" style="color:var(--texto)">Importar ficha (archivo .json)
+            <input id="fichas-importar" type="file" accept=".json,application/json" style="min-height:0;padding:8px">
+          </label>
+          <p id="fichas-importar-estado" class="aviso" role="status" style="margin:0;font-size:13px"></p>
+        </div>
+        <div class="importar">
+          <button id="fichas-exportar" type="button" class="pequeno">Exportar todas las fichas (.json)</button>
+          <p class="suave" style="margin:0;font-size:12px">Copia de seguridad de las fichas y de sus cartas y rasgos propios. No incluye contraseñas.</p>
+        </div>
+      </section>
+      <section class="panel ancha" aria-label="Editor de ficha">
+        <p id="fichas-vacio" class="suave" style="margin:0">Elige una ficha de la lista o pulsa «Nueva ficha».</p>
+        <form id="ficha-form" class="formulario oculto" novalidate></form>
+      </section>
+    </div>
+
+    <div class="oculto" id="seccion-biblioteca">
+     <div class="pestanas subpestanas" role="tablist" aria-label="Biblioteca">
+      <button role="tab" aria-selected="true" data-bib="cartas">Cartas</button>
+      <button role="tab" aria-selected="false" data-bib="adversarios">Adversarios</button>
+      <button role="tab" aria-selected="false" data-bib="eventos">Eventos</button>
+     </div>
+     <div class="columnas" id="bib-cartas">
+      <section class="panel estrecha" aria-labelledby="titulo-biblioteca">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+          <h2 id="titulo-biblioteca" style="margin:0;font-size:18px">Biblioteca</h2>
+          <button id="bib-nueva" class="principal pequeno" type="button">Nueva entrada</button>
+        </div>
+        <label>Buscar<input id="bib-buscar" placeholder="Nombre…" autocomplete="off"></label>
+        <div id="bib-filtros" class="chips" style="margin:10px 0"></div>
+        <p id="bib-contador" class="suave" style="font-size:12px;margin:0 0 8px"></p>
+        <ul id="bib-lista" class="lista-biblioteca"></ul>
+        <div class="importar">
+          <p class="suave" style="font-size:12px;margin:0">Contenido oficial de nivel 1 en español: cartas de dominio, clases, subclases, ascendencias y comunidades. Solo añade lo que falte; no toca lo que hayas editado.</p>
+          <button id="bib-importar" class="pequeno" type="button">Cargar contenido oficial</button>
+          <p id="bib-importar-estado" class="aviso" role="status"></p>
+        </div>
+      </section>
+
+      <section class="panel ancha" aria-labelledby="bib-titulo-form">
+        <p id="bib-vacio" class="suave" style="margin:0">Elige una entrada de la lista o pulsa «Nueva entrada».</p>
+        <form id="bib-form" class="formulario oculto" novalidate>
+          <h2 id="bib-titulo-form" style="margin:0;font-size:18px">Nueva entrada</h2>
+          <div class="rejilla-2">
+            <label>Tipo<select id="f-tipo"></select></label>
+            <label>Origen<input id="f-origen" disabled></label>
+            <label>Nombre<input id="f-nombre" autocomplete="off"></label>
+            <label>Nombre original (opcional)<input id="f-nombreOriginal" autocomplete="off"></label>
+          </div>
+
+          <fieldset data-tipos="dominio personal">
+            <legend>Carta</legend>
+            <div class="rejilla-3">
+              <label>Dominio<select id="f-dominio"></select></label>
+              <label>Nivel<input id="f-nivel" type="number" min="1" max="10"></label>
+              <label>Categoría<select id="f-categoria"><option>Habilidad</option><option>Hechizo</option><option>Grimorio</option></select></label>
+              <label>Coste de recuperación<input id="f-costeRecuperacion" type="number" min="0" max="10"></label>
+              <label>Coste al usarla<select id="f-costeTipo"></select></label>
+              <label>Cantidad<input id="f-costeCantidad" type="number" min="0" max="6"></label>
+              <label>Frecuencia<select id="f-frecuencia"></select></label>
+              <label>Dado (opcional)<input id="f-dado" placeholder="d6+2" autocomplete="off"></label>
+              <label data-tipos="personal">Exclusiva de<input id="f-exclusivaDe" placeholder="Nombre del personaje" autocomplete="off"></label>
+            </div>
+          </fieldset>
+
+          <fieldset data-tipos="clase">
+            <legend>Clase</legend>
+            <div class="rejilla-3">
+              <label>Dominio 1<select id="f-dominio1"></select></label>
+              <label>Dominio 2<select id="f-dominio2"></select></label>
+              <label>Evasión inicial<input id="f-evasion" type="number" min="0" max="20"></label>
+              <label>Vida inicial<input id="f-vida" type="number" min="1" max="12"></label>
+            </div>
+            <label>Objetos de clase<input id="f-objetos" autocomplete="off"></label>
+            <label>Rasgo de Esperanza: nombre<input id="f-esperanzaNombre" autocomplete="off"></label>
+            <label>Rasgo de Esperanza: texto<textarea id="f-esperanzaTexto" rows="3" data-formato></textarea></label>
+          </fieldset>
+
+          <fieldset data-tipos="subclase">
+            <legend>Subclase</legend>
+            <div class="rejilla-2">
+              <label>Clase<input id="f-clase" list="lista-clases" autocomplete="off"></label>
+              <label>Rasgo de Lanzamiento<select id="f-rasgoLanzamiento"></select></label>
+            </div>
+            <datalist id="lista-clases"></datalist>
+          </fieldset>
+
+          <label data-tipos="comunidad">Suelen ser…<input id="f-adjetivos" autocomplete="off"></label>
+
+          <label><span id="f-texto-etiqueta">Texto</span><textarea id="f-texto" rows="7" data-formato></textarea></label>
+          <p class="suave" style="font-size:12px;margin:-6px 0 0">Formato: **negrita**, _cursiva_ y líneas que empiezan por «- » para listas.</p>
+
+          <fieldset data-tipos="clase subclase ascendencia comunidad">
+            <legend>Rasgos</legend>
+            <div id="f-rasgos" class="formulario"></div>
+            <button id="f-anadir-rasgo" class="pequeno" type="button">Añadir rasgo</button>
+          </fieldset>
+
+          <div>
+            <p class="suave" style="font-size:12px;margin:0 0 6px">Vista previa</p>
+            <div id="f-vista" class="vista-carta"></div>
+          </div>
+
+          <p id="bib-error" class="error" role="alert"></p>
+          <p id="bib-aviso" class="aviso" role="status"></p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="principal" type="submit">Guardar</button>
+            <button id="bib-borrar" class="fantasma" type="button">Borrar</button>
+          </div>
+        </form>
+      </section>
+     </div>
+
+     <div class="oculto" id="bib-adversarios">
+      <section class="panel" aria-labelledby="adv-titulo" style="display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <h2 id="adv-titulo" style="margin:0;font-size:18px">Adversarios</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button id="adv-nuevo" class="principal pequeno" type="button">Nuevo adversario</button>
+            <button id="adv-importar" class="pequeno" type="button">Cargar adversarios oficiales</button>
+          </div>
+        </div>
+        <p id="adv-importar-estado" class="aviso" role="status" style="margin:0"></p>
+        <div id="adv-rejilla-zona" style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+            <label style="flex:1 1 220px">Buscar<input id="adv-buscar" placeholder="Nombre o tipo…" autocomplete="off"></label>
+            <div id="adv-filtros" class="chips"></div>
+          </div>
+          <p id="adv-contador" class="suave" style="font-size:12px;margin:0"></p>
+          <div id="adv-rejilla" class="adv-rejilla"></div>
+        </div>
+        <div id="adv-ficha" class="oculto"></div>
+        <form id="adv-form" class="formulario oculto" novalidate></form>
+        <p class="suave" style="font-size:12px;margin:0">Los 52 adversarios oficiales de tier 1, traducidos. Solo tú los ves; a los jugadores solo les llegará lo que metas en escena.</p>
+      </section>
+     </div>
+     <div class="oculto" id="bib-eventos">
+      <section class="panel" style="display:flex;flex-direction:column;gap:12px">
+        <div id="ev-zona" style="display:flex;flex-direction:column;gap:12px"></div>
+      </section>
+     </div>
+    </div>
+
+    <footer class="suave app-licencia" style="font-size:11px;line-height:1.5">
+      Incluye material del Daggerheart System Reference Document 1.0, © Critical Role, LLC, bajo la Darrington Press Community Gaming License (DPCGL). Traducción no oficial. Proyecto no afiliado a Critical Role ni a Darrington Press.
+    </footer>
+    </main>
+
+    <footer class="app-pie">
+      <div id="mesa-miedo" class="miedo-contador miedo-dj">
+        <button type="button" class="pequeno" data-miedo="-1" aria-label="Gastar 1 de Miedo">−</button>
+        <span id="mesa-miedo-valor"></span>
+        <button type="button" class="pequeno" data-miedo="1" aria-label="Ganar 1 de Miedo">+</button>
+      </div>
+    </footer>
+  </div>
+  <script type="module" src="js/dj.js"></script>
+</body>
+</html>

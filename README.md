@@ -14,6 +14,8 @@ Mesa de juego online para la campaña de Daggerheart **Punto 0**: fichas vivas, 
 | --- | --- |
 | `index.html` | Pantalla de acceso |
 | `dj.html` | Panel del DJ |
+| `dj-nueva.html` | Mesa nueva del DJ (en pruebas): barra lateral, mesa, escena, historial y Miedo en el pie, con el estilo de `css/mesa-pro.css`. Usa los mismos módulos que `dj.html` |
+| `css/mesa-pro.css`, `img/grano.png`, `img/calles.png` | Estilo de la Mesa nueva: degradados, grano y plano de calles |
 | `jugador.html` | Pantalla del jugador |
 | `js/firebase.js` | Configuración común y utilidades |
 | `js/fichas.js` | Creador de fichas del DJ |
