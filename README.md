@@ -14,10 +14,12 @@ Mesa de juego online para la campaña de Daggerheart **Punto 0**: fichas vivas, 
 | --- | --- |
 | `index.html` | Pantalla de acceso |
 | `dj.html` | Panel del DJ |
-| `mesa.html` | La Mesa compartida (en pruebas): el escenario de la partida, igual para jugadores y DJ. Nunca muestra nada secreto; el DJ solo añade los botones del Miedo y el «Modo grabación» para OBS |
-| `js/mesa.js` | Arranque de la Mesa compartida: modo jugador (reutiliza `mesa-jugador.js`) o modo DJ (vista pública con Miedo) |
+| `mesa.html` | La Mesa (en pruebas): sala de espera (quién está, prueba de sonido, entrar o abrir la mesa) y pantalla de juego: escena con narración, adversarios, el grupo, el panel propio del jugador (casillas a mano, Acciones, Mis cartas, foco, Mapa, Inventario, Notas), cuenta atrás y Miedo. El DJ ve lo mismo sin nada secreto y añade Miedo, Escena, Cuenta atrás y «Modo grabación» |
+| `js/mesa.js` | La Mesa: presencia (sala y mesa), foco (`presencia.foco`), pintado de la pantalla y controles del DJ (`mesa/estado.escena`, `ambiente`, `cuentaAtras`) |
+| `js/mesa-capas.js` | Capas a pantalla completa de la Mesa: Acciones en cartas (arma → golpe o carta → objetivo → resumen, y lo anuncia en `tiradas` como `tipo: "anuncio"`), Mis cartas, Mapa (lee `mapaPublico/capas`, vista Nocturna), Inventario y Notas (se guardan en la ficha) y los formularios del DJ |
+| `css/mesa-juego.css` | Estilo de la Mesa |
 | `dj-nueva.html` | Vista del DJ nueva (en pruebas): barra lateral con Partida (control de la mesa), Fichas, Biblioteca, Mundo, Mapa, Puente…, y el botón «Ver la Mesa» que abre `mesa.html` en otra ventana. Usa los mismos módulos que `dj.html` |
-| `css/mesa-pro.css`, `img/grano.png`, `img/calles.png` | Estilo de la Mesa nueva: degradados, grano y plano de calles |
+| `css/mesa-pro.css`, `img/grano.png`, `img/calles.png` | Estilo de la Vista del DJ nueva: degradados, grano y plano de calles (las imágenes también las usa la Mesa) |
 | `jugador.html` | Pantalla del jugador |
 | `js/firebase.js` | Configuración común y utilidades |
 | `js/config.js` | Interruptores generales. `JUGADORES_A_MANO = true`: los jugadores marcan sus recursos a mano y tiran con sus dados; quedan apagados su panel de tiradas, el aviso de Armadura y el daño automático del DJ a personajes |
@@ -37,7 +39,7 @@ Mesa de juego online para la campaña de Daggerheart **Punto 0**: fichas vivas, 
 | `js/buscador.js` | Buscador general del DJ (cabecera, atajo «/» o Ctrl+K): busca a la vez en Mundo, Fichas, Mapa, Cartas, Adversarios y lo pendiente del Puente, sin tildes ni mayúsculas, y abre el resultado en su sección |
 | `js/eventos.js` | Eventos: carpetas de adversarios preparados para cada encuentro (Biblioteca › Eventos), con copias editables; en La mesa, el botón «Adversarios» abre la Biblioteca y los eventos para meterlos en escena |
 | `js/mundo.js` | Mundo: enciclopedia de Punto 0 con capa pública y capa solo para el DJ |
-| `js/mapa.js` | Mapa del DJ: nombres de islas, ciudades y distritos, puntos (edificios y negocios), líneas de transporte, carreteras y caminos (con la opción «Oculto a los jugadores»), reparto aleatorio y deshacer. Se guarda en `mapa/capas` |
+| `js/mapa.js` | Mapa del DJ: nombres de islas, ciudades y distritos, puntos (edificios y negocios), líneas de transporte, carreteras y caminos (con la opción «Oculto a los jugadores»), reparto aleatorio y deshacer. Se guarda en `mapa/capas`, y una copia sin lo oculto en `mapaPublico/capas` para los jugadores. El punto «El grupo (estáis aquí)» marca dónde está el grupo |
 | `js/mapa-vistas.js` | Vistas del mapa: topográfica (curvas cada 50 m y relieve sombreado) y contaminación del aire calculada con el viento elegido |
 | `js/mapa-dibujo.js` | Dibujo del mapa al estilo Google Maps sobre canvas: capas, zoom por niveles, etiquetas sin solaparse, arrastre y rueda |
 | `js/efectos.js` | Motor de habilidades automatizadas (campo `auto`): modificadores, ventajas, tras impacto, Desplazamiento, Escamas, usos por descanso |

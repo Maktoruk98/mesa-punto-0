@@ -201,7 +201,8 @@ export function iniciarVisor({ esDJ = false, activo = () => true, registro = nul
     });
     primera[col] = false;
     // Las nuevas, de la más antigua a la más reciente.
-    nuevas.reverse().forEach((t) => { if (activo()) cola.push(t); });
+    // Los anuncios de acciones (jugadores a mano) no tienen dados: solo van al registro.
+    nuevas.reverse().forEach((t) => { if (activo() && t.tipo !== "anuncio") cola.push(t); });
     pintarRegistro();
     procesar();
   }, () => {});

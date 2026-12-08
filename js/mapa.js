@@ -7,6 +7,7 @@
 //   actualizado
 // }
 // Solo el DJ lo lee y lo escribe (lo cubre la regla general de firestore.rules).
+// mapaPublico/capas: la misma información sin nada oculto; es lo que ven los jugadores en la Mesa.
 import { db, escapar } from "./firebase.js";
 import { VERSION } from "./version.js";
 import { VisorMapa, ICONOS, dentroPoly } from "./mapa-dibujo.js";
@@ -15,6 +16,21 @@ import { doc, onSnapshot, setDoc, serverTimestamp } from "https://www.gstatic.co
 
 const $ = (id) => document.getElementById(id);
 const REF = () => doc(db, "mapa", "capas");
+const REF_PUBLICO = () => doc(db, "mapaPublico", "capas");
+let publicado = false;
+
+// Copia para los jugadores: sin puntos ni caminos ocultos.
+async function publicar(datos) {
+  const publico = {
+    nombres: datos.nombres || {},
+    puntos: (datos.puntos || []).filter((p) => !p.oculto && !CATEGORIAS[p.cat]?.oculto),
+    lineas: (datos.lineas || []).filter((l) => !l.oculto),
+    actualizado: serverTimestamp()
+  };
+  try { await setDoc(REF_PUBLICO(), publico); } catch (e) {
+    indicador(e.code === "permission-denied" ? "Guardado, pero los jugadores no lo ven: actualiza las reglas de Firebase" : "Guardado, pero no se ha podido publicar para los jugadores.", true);
+  }
+}
 
 // ---------- categorías de puntos ----------
 const GRIS = "#5f6b7a";
@@ -42,6 +58,7 @@ export const CATEGORIAS = {
   taller: { prefijo: "Taller", nombre: "Taller o servicios", grupo: "negocio", color: GRIS, icono: "herramienta", nombres: ["Taller Goblin Exprés", "Taller Mecánico", "Reparaciones Clank", "Lavandería", "Cerrajería"] },
   farmacia: { prefijo: "Farmacia", nombre: "Farmacia", grupo: "negocio", color: "#188038", icono: "hospital", nombres: ["Farmacia", "Farmacia 24h", "Farmacia Central"] },
   banco: { nombre: "Banco", grupo: "negocio", color: GRIS, icono: "oficial", nombres: ["Banco Central", "Caja de Ahorros", "Banco del Puerto"] },
+  grupo: { nombre: "El grupo (estáis aquí)", grupo: "otro", color: "#12a58f", icono: "bandera", nombres: ["El grupo"] },
   otro: { nombre: "Otro", grupo: "otro", color: "#5f6368", icono: "punto", nombres: ["Lugar"] }
 };
 const GRUPOS = [["importante", "Edificios importantes"], ["negocio", "Negocios"], ["otro", "Otros"]];
@@ -86,6 +103,7 @@ export function iniciarMapa() {
     const j = JSON.stringify(nuevo);
     if (j === ultimo) return;
     estado = nuevo; ultimo = j;
+    if (!publicado) { publicado = true; publicar(JSON.parse(j)); }
     if (seleccion && !existe(seleccion)) seleccion = null;
     if (visor) { sincronizar(); if (!document.activeElement?.closest("#mapa-panel")) pintarPanel(); }
   }, (e) => console.warn("No se ha podido leer el mapa", e));
@@ -152,6 +170,7 @@ function guardar() {
     try {
       await setDoc(REF(), { ...datos, actualizado: serverTimestamp() });
       indicador("Guardado");
+      await publicar(datos);
     } catch (e) {
       console.error(e);
       indicador(e.code === "permission-denied" ? "Firebase no deja guardar el mapa: revisa las reglas" : "No se ha podido guardar. Revisa la conexión.", true);

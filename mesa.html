@@ -5,59 +5,110 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Punto 0 · La Mesa</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&family=Roboto:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Roboto:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/estilo.css">
-  <link rel="stylesheet" href="css/mesa-pro.css">
+  <link rel="stylesheet" href="css/mesa-juego.css">
 </head>
-<body class="pro mesa-sola">
-  <div class="app">
-    <header class="app-cabecera">
-      <div class="app-marca">
-        <span class="app-logo" aria-hidden="true">0</span>
-        <span class="marca">Punto 0</span>
-        <span class="suave">La Mesa</span>
+<body class="juego">
+  <div class="mj">
+    <!-- Barra superior -->
+    <header class="mj-cabecera">
+      <div class="mj-marca">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+        <strong>PUNTO 0</strong><span>La Mesa</span>
       </div>
-      <div class="mesa-estado mesa-cabecera-estado">
-        <span id="jm-luz" class="mesa-luz" aria-hidden="true"></span>
-        <div><strong id="jm-titulo">Comprobando la mesa…</strong><div id="jm-sub" class="suave" role="status"></div></div>
+      <div class="mj-separa" aria-hidden="true"></div>
+      <div class="mj-escena-titulo">
+        <strong id="m-escena-titulo">Sala de espera</strong>
+        <span id="m-escena-sub"></span>
       </div>
-      <button id="jm-boton" class="principal pequeno oculto" type="button">Entrar en la mesa</button>
-      <a id="m-volver" class="app-enlace" href="jugador.html">Mi ficha</a>
-      <button id="salir" class="fantasma pequeno">Cerrar sesión</button>
+      <div id="m-ambiente" class="mj-chips"></div>
+      <div class="mj-hueco"></div>
+      <div id="m-ultimo" class="mj-ultimo oculto" aria-live="polite"></div>
+      <button id="m-historial" type="button" class="mj-boton-fino oculto" aria-expanded="false">Historial</button>
+      <a id="m-volver" class="mj-boton-fino" href="jugador.html">Mi ficha</a>
+      <button id="salir" type="button" class="mj-boton-fino">Salir</button>
     </header>
 
-    <main class="app-contenido mesa-contenido">
-      <p id="m-aviso" class="error" role="alert"></p>
-      <p id="jm-vacia" class="suave mesa-vacia"></p>
-      <div id="jm-juego" class="mesa-juego oculto">
-        <div class="mesa-juego-principal">
-          <div id="jm-rejilla" class="rejilla-cartas-mesa" aria-live="polite"></div>
-          <section id="jm-escena" class="panel escena escena-jugador oculto" aria-labelledby="jm-escena-titulo">
-            <h2 id="jm-escena-titulo">Adversarios en escena</h2>
-            <div id="jm-adv" class="rejilla-adv-mesa publica" aria-live="polite"></div>
-          </section>
+    <p id="m-aviso" class="mj-aviso oculto" role="alert"></p>
+
+    <!-- Sala de espera (Lobby) -->
+    <section id="m-sala" class="mj-sala oculto" aria-labelledby="m-sala-titulo">
+      <div class="mj-sala-caja">
+        <div class="mj-sala-cabeza">
+          <span id="m-sala-luz" class="mj-luz" aria-hidden="true"></span>
+          <div>
+            <h1 id="m-sala-titulo">Comprobando la mesa…</h1>
+            <p id="m-sala-sub" class="mj-suave"></p>
+          </div>
         </div>
-        <aside class="mesa-juego-lado">
-          <section id="jm-tirar" class="panel tirar solo-jugador" aria-label="Tirar dados"></section>
-          <section class="panel registro">
-            <h2>Historial de tiradas</h2>
-            <ul id="jm-registro" class="registro-tiradas"></ul>
-          </section>
-        </aside>
+        <div class="mj-sala-cuerpo">
+          <div class="mj-sala-bloque">
+            <h2>En la sala</h2>
+            <ul id="m-sala-lista" class="mj-sala-lista"></ul>
+          </div>
+          <div class="mj-sala-bloque">
+            <h2>Sonido</h2>
+            <p class="mj-suave">Comprueba que te llegan los efectos y el narrador antes de entrar.</p>
+            <label class="mj-volumen"><span>Volumen</span><input id="m-volumen" type="range" min="0" max="100" step="5"><output id="m-volumen-valor"></output></label>
+            <button id="m-probar" type="button" class="mj-boton-fino">Probar sonido</button>
+          </div>
+        </div>
+        <div class="mj-sala-pie">
+          <button id="m-entrar" type="button" class="mj-principal oculto">Entrar en la mesa</button>
+          <button id="m-abrir" type="button" class="mj-principal oculto">Abrir la mesa</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- La partida -->
+    <main id="m-juego" class="mj-juego oculto">
+      <section class="mj-centro">
+        <div id="m-escena" class="mj-escena">
+          <img id="m-escena-img" class="oculto" alt="">
+          <div class="mj-narra oculto" id="m-narra">
+            <div class="mj-etq">EL DJ NARRA</div>
+            <p id="m-narra-texto"></p>
+          </div>
+        </div>
+        <div id="m-enemigos-zona" class="mj-enemigos-zona oculto">
+          <div class="mj-etq mj-suave">EN ESCENA</div>
+          <div id="m-enemigos" class="mj-enemigos" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <aside id="m-propio" class="mj-propio oculto" aria-label="Tu personaje"></aside>
+
+      <div id="m-cuenta" class="mj-cuenta oculto" aria-label="Cuenta atrás">
+        <span id="m-cuenta-nombre" class="mj-cuenta-nombre"></span>
+        <div class="mj-cuenta-barra"><span id="m-cuenta-relleno"></span></div>
       </div>
     </main>
 
-    <footer class="app-pie">
-      <div class="miedo-pie">
-        <button id="m-miedo-menos" type="button" class="pequeno solo-dj oculto" aria-label="Gastar 1 de Miedo">−</button>
-        <div id="jm-miedo" class="miedo-contador oculto" title="Miedo del DJ"></div>
-        <button id="m-miedo-mas" type="button" class="pequeno solo-dj oculto" aria-label="Ganar 1 de Miedo">+</button>
-      </div>
-      <div class="barra-dj solo-dj oculto">
-        <button id="m-grabar" type="button" class="pequeno fantasma" aria-pressed="false">Modo grabación</button>
+    <section id="m-grupo" class="mj-grupo oculto" aria-label="El grupo"></section>
+
+    <footer class="mj-pie">
+      <div id="m-miedo" class="mj-miedo oculto" aria-label="Miedo del DJ"></div>
+      <div class="mj-barra-dj solo-dj oculto">
+        <button id="m-miedo-menos" type="button" class="mj-boton-fino" aria-label="Gastar 1 de Miedo">− Miedo</button>
+        <button id="m-miedo-mas" type="button" class="mj-boton-fino" aria-label="Ganar 1 de Miedo">+ Miedo</button>
+        <button id="m-editar-escena" type="button" class="mj-boton-fino">Escena</button>
+        <button id="m-cuenta-menos" type="button" class="mj-boton-fino oculto" aria-label="Bajar la cuenta atrás">−</button>
+        <button id="m-editar-cuenta" type="button" class="mj-boton-fino">Cuenta atrás</button>
+        <button id="m-cuenta-mas" type="button" class="mj-boton-fino oculto" aria-label="Subir la cuenta atrás">+</button>
+        <button id="m-grabar" type="button" class="mj-boton-fino" aria-pressed="false">Modo grabación</button>
       </div>
     </footer>
+
+    <aside id="m-historial-panel" class="mj-historial oculto" aria-label="Historial">
+      <div class="mj-capa-cabeza"><span class="mj-etq">HISTORIAL</span><button type="button" class="mj-boton-fino" data-cerrar-historial>Cerrar</button></div>
+      <ul id="m-registro" class="registro-tiradas"></ul>
+    </aside>
   </div>
+
+  <!-- Capas a pantalla completa: acciones, cartas, mapa, inventario, notas, y los formularios del DJ -->
+  <div id="m-capa" class="mj-capa oculto" role="dialog" aria-modal="true"></div>
+
   <script type="module" src="js/mesa.js"></script>
 </body>
 </html>

@@ -66,9 +66,15 @@ service cloud.firestore {
       allow read: if conSesion();
       allow create, update: if esDJ() || (
         conSesion() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['enMesa', 'latido', 'entrada', 'usuario', 'personajeId', 'carta'])
+        && request.resource.data.keys().hasOnly(['enMesa', 'latido', 'entrada', 'usuario', 'personajeId', 'carta', 'foco', 'focoEn'])
       );
       allow delete: if esDJ() || (conSesion() && request.auth.uid == uid);
+    }
+
+    // El mapa que ven los jugadores: copia sin lo oculto que publica el DJ al guardar.
+    match /mapaPublico/{id} {
+      allow read: if conSesion();
+      allow write: if esDJ();
     }
 
     // Las contraseñas solo las ve el DJ.
