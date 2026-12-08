@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Punto 0 · La Mesa (nueva)</title>
+  <title>Punto 0 · Vista del DJ</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&family=Roboto:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/estilo.css">
@@ -15,7 +15,7 @@
       <div class="app-marca">
         <span class="app-logo" aria-hidden="true">0</span>
         <span class="marca">Punto 0</span>
-        <span class="suave">La Mesa</span>
+        <span class="suave">Vista del DJ</span>
       </div>
       <div class="buscador" role="search">
         <input id="buscador" type="search" autocomplete="off" spellcheck="false"
@@ -24,14 +24,15 @@
         <kbd class="buscador-atajo" aria-hidden="true">/</kbd>
         <div id="buscador-resultados" class="buscador-resultados oculto" aria-live="polite"></div>
       </div>
-      <a class="app-enlace" href="dj.html">Mesa clásica</a>
+      <a class="app-enlace app-enlace-mesa" href="mesa.html" target="punto0-mesa">Ver la Mesa ↗</a>
+      <a class="app-enlace" href="dj.html">Panel clásico</a>
       <span class="app-dj" aria-hidden="true">DJ</span>
       <button id="salir" class="fantasma pequeno">Cerrar sesión</button>
     </header>
 
     <nav class="pestanas rail" role="tablist" aria-label="Secciones">
-      <span class="rail-grupo">Partida</span>
-      <button role="tab" aria-selected="true" data-seccion="mesa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v10H3z M7 17v3 M17 17v3 M8 11h.01 M12 11h.01 M16 11h.01"/></svg><span class="rail-texto">La mesa</span></button>
+      <span class="rail-grupo">En juego</span>
+      <button role="tab" aria-selected="true" data-seccion="mesa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v10H3z M7 17v3 M17 17v3 M8 11h.01 M12 11h.01 M16 11h.01"/></svg><span class="rail-texto">Partida</span></button>
       <button role="tab" aria-selected="false" data-seccion="fichas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z M9 10a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M7.5 18c1.5-3 7.5-3 9 0"/></svg><span class="rail-texto">Fichas</span></button>
       <button role="tab" aria-selected="false" data-seccion="solicitudes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z M9 9h6 M9 13h6 M9 17h3"/></svg><span class="rail-texto">Solicitudes</span></button>
       <button role="tab" aria-selected="false" data-seccion="historial"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v4l3 2 M3.5 12a8.5 8.5 0 1 0 2.5-6 M3 3.5V8h4.5"/></svg><span class="rail-texto">Historial</span></button>
@@ -86,7 +87,7 @@
       </section>
     </div>
 
-    <section id="seccion-mesa" aria-label="La mesa" style="display:flex;flex-direction:column;gap:14px">
+    <section id="seccion-mesa" aria-label="Partida" style="display:flex;flex-direction:column;gap:14px">
       <div class="panel mesa-barra">
         <div class="mesa-estado">
           <span id="mesa-luz" class="mesa-luz" aria-hidden="true"></span>

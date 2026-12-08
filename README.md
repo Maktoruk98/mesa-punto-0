@@ -14,7 +14,9 @@ Mesa de juego online para la campaña de Daggerheart **Punto 0**: fichas vivas, 
 | --- | --- |
 | `index.html` | Pantalla de acceso |
 | `dj.html` | Panel del DJ |
-| `dj-nueva.html` | Mesa nueva del DJ (en pruebas): barra lateral, mesa, escena, historial y Miedo en el pie, con el estilo de `css/mesa-pro.css`. Usa los mismos módulos que `dj.html` |
+| `mesa.html` | La Mesa compartida (en pruebas): el escenario de la partida, igual para jugadores y DJ. Nunca muestra nada secreto; el DJ solo añade los botones del Miedo y el «Modo grabación» para OBS |
+| `js/mesa.js` | Arranque de la Mesa compartida: modo jugador (reutiliza `mesa-jugador.js`) o modo DJ (vista pública con Miedo) |
+| `dj-nueva.html` | Vista del DJ nueva (en pruebas): barra lateral con Partida (control de la mesa), Fichas, Biblioteca, Mundo, Mapa, Puente…, y el botón «Ver la Mesa» que abre `mesa.html` en otra ventana. Usa los mismos módulos que `dj.html` |
 | `css/mesa-pro.css`, `img/grano.png`, `img/calles.png` | Estilo de la Mesa nueva: degradados, grano y plano de calles |
 | `jugador.html` | Pantalla del jugador |
 | `js/firebase.js` | Configuración común y utilidades |

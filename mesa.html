@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Punto 0 · La Mesa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&family=Roboto:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilo.css">
+  <link rel="stylesheet" href="css/mesa-pro.css">
+</head>
+<body class="pro mesa-sola">
+  <div class="app">
+    <header class="app-cabecera">
+      <div class="app-marca">
+        <span class="app-logo" aria-hidden="true">0</span>
+        <span class="marca">Punto 0</span>
+        <span class="suave">La Mesa</span>
+      </div>
+      <div class="mesa-estado mesa-cabecera-estado">
+        <span id="jm-luz" class="mesa-luz" aria-hidden="true"></span>
+        <div><strong id="jm-titulo">Comprobando la mesa…</strong><div id="jm-sub" class="suave" role="status"></div></div>
+      </div>
+      <button id="jm-boton" class="principal pequeno oculto" type="button">Entrar en la mesa</button>
+      <a id="m-volver" class="app-enlace" href="jugador.html">Mi ficha</a>
+      <button id="salir" class="fantasma pequeno">Cerrar sesión</button>
+    </header>
+
+    <main class="app-contenido mesa-contenido">
+      <p id="m-aviso" class="error" role="alert"></p>
+      <p id="jm-vacia" class="suave mesa-vacia"></p>
+      <div id="jm-juego" class="mesa-juego oculto">
+        <div class="mesa-juego-principal">
+          <div id="jm-rejilla" class="rejilla-cartas-mesa" aria-live="polite"></div>
+          <section id="jm-escena" class="panel escena escena-jugador oculto" aria-labelledby="jm-escena-titulo">
+            <h2 id="jm-escena-titulo">Adversarios en escena</h2>
+            <div id="jm-adv" class="rejilla-adv-mesa publica" aria-live="polite"></div>
+          </section>
+        </div>
+        <aside class="mesa-juego-lado">
+          <section id="jm-tirar" class="panel tirar solo-jugador" aria-label="Tirar dados"></section>
+          <section class="panel registro">
+            <h2>Historial de tiradas</h2>
+            <ul id="jm-registro" class="registro-tiradas"></ul>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="app-pie">
+      <div class="miedo-pie">
+        <button id="m-miedo-menos" type="button" class="pequeno solo-dj oculto" aria-label="Gastar 1 de Miedo">−</button>
+        <div id="jm-miedo" class="miedo-contador oculto" title="Miedo del DJ"></div>
+        <button id="m-miedo-mas" type="button" class="pequeno solo-dj oculto" aria-label="Ganar 1 de Miedo">+</button>
+      </div>
+      <div class="barra-dj solo-dj oculto">
+        <button id="m-grabar" type="button" class="pequeno fantasma" aria-pressed="false">Modo grabación</button>
+      </div>
+    </footer>
+  </div>
+  <script type="module" src="js/mesa.js"></script>
+</body>
+</html>
