@@ -15,6 +15,29 @@ const DESDE = { alley: 0.4, res: 0.17, sec: 0.09, pri: 0.05, hwy: 0, tunel: 0 };
 const BORDE = { alley: "#d8dbe0", res: "#d3d6db", sec: "#cdd1d6", pri: "#efc75e", hwy: "#e0a33a", tunel: "#e9c98b" };
 const RELLENO = { alley: "#ffffff", res: "#ffffff", sec: "#ffffff", pri: "#fde59a", hwy: "#f8c45a", tunel: "#fbe7b8" };
 
+// Paletas de dibujo: la normal (estilo Google Maps) y la nocturna (oscura, la de la Mesa).
+const DIA = {
+  ...COLORES, borde: BORDE, relleno: RELLENO,
+  costa: "#c9e3f5", halo: "#fff", limites: "rgba(120,124,134,0.55)", resalte: "#1a73e8",
+  isla: "#7a7f78", distritoTexto: "#757a82", picoTexto: "#6b5d4a",
+  etiquetaCalle: "#6b6f75", etiquetaCallePri: "#4d5156",
+  casing: "rgba(255,255,255,0.9)", paradaBorde: "#3c4043", textoParada: "#202124",
+  escalaFondo: "rgba(255,255,255,0.85)", escalaTinta: "#3c4043"
+};
+const NOCHE = {
+  mar: "#06080c", tierra: "#10141c", islote: "#10141c", bosque: "#121b19", agua: "#0a121d",
+  playa: "#191b1f", ciudad: "#131823", edificio: "#1a202b", edificioBorde: "#232b38", parque: "#13201d",
+  relieve: ["#11151d", "#12161f", "#141821", "#161a23", "#181c26"],
+  distrito: "#5f6a7c", texto: "#8a94a6", textoFuerte: "#dfe4ec",
+  borde: { alley: "#0c0f15", res: "#0c0f15", sec: "#0b0e14", pri: "#0a0d12", hwy: "#090b10", tunel: "#0b0e14" },
+  relleno: { alley: "#1a202a", res: "#1e2531", sec: "#242c3a", pri: "#2b3546", hwy: "#36425a", tunel: "#2a3140" },
+  costa: "#1d2633", halo: "#0b0e14", limites: "rgba(120,140,170,0.35)", resalte: "#3cc9b0",
+  isla: "#55606f", distritoTexto: "#6f7a8c", picoTexto: "#7d8696",
+  etiquetaCalle: "#8792a5", etiquetaCallePri: "#aab4c4",
+  casing: "rgba(8,10,14,0.9)", paradaBorde: "#0b0e14", textoParada: "#dfe4ec",
+  escalaFondo: "rgba(16,20,28,0.85)", escalaTinta: "#aab4c4"
+};
+
 // Iconos de 24×24 (se dibujan en blanco dentro de un círculo de color).
 export const ICONOS = {
   hospital: "M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z",
@@ -127,7 +150,7 @@ export class VisorMapa {
     this.resaltado = null;          // id de distrito resaltado
     this.trazo = null;              // línea que se está dibujando: { color, vertices }
     this.cursor = null;             // posición del ratón en el mundo
-    this.modo = "normal";           // 'normal' | 'topo' | 'aire'
+    this.modo = "normal";           // 'normal' | 'topo' | 'aire' | 'noche'
     this.topo = null;               // datos de mapa-vistas.js: cargarTopo()
     this.aire = null;               // datos de mapa-vistas.js: calcularAire()
     this.pendiente = false;
@@ -223,40 +246,42 @@ export class VisorMapa {
   }
 
   // ---------- dibujo ----------
+  get pal() { return this.modo === "noche" ? NOCHE : DIA; }
   _dibujar() {
     const { ctx, vista: v, dpr } = this;
+    const P = this.pal;
     const s = v.s;
     const px = (n) => n / s;               // n píxeles en unidades del mundo
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = COLORES.mar;
+    ctx.fillStyle = P.mar;
     ctx.fillRect(0, 0, this.w, this.h);
     ctx.setTransform(dpr * s, 0, 0, dpr * s, -v.x * s * dpr, -v.y * s * dpr);
     const vis = [v.x, v.y, v.x + this.w / s, v.y + this.h / s];
     const corta = (c) => c[2] < vis[0] || c[0] > vis[2] || c[3] < vis[1] || c[1] > vis[3];
 
-    ctx.fillStyle = COLORES.tierra; ctx.fill(this.p.islas);
-    ctx.strokeStyle = "#c9e3f5"; ctx.lineWidth = px(1.2); ctx.stroke(this.p.islas);
+    ctx.fillStyle = P.tierra; ctx.fill(this.p.islas);
+    ctx.strokeStyle = P.costa; ctx.lineWidth = px(1.2); ctx.stroke(this.p.islas);
     const topo = this.modo === "topo" && this.topo;
     if (topo) {
       ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
       ctx.drawImage(this.topo.img, 0, 0, this.base.ancho, this.base.alto);
     } else if (this.capas.relieve) {
-      this.p.relieve.forEach((r, i) => { ctx.fillStyle = COLORES.relieve[i] || COLORES.relieve.at(-1); ctx.fill(r, "evenodd"); });
+      this.p.relieve.forEach((r, i) => { ctx.fillStyle = P.relieve[i] || P.relieve.at(-1); ctx.fill(r, "evenodd"); });
     }
     ctx.globalAlpha = topo ? 0.3 : 1;
-    ctx.fillStyle = COLORES.bosque; ctx.fill(this.p.bosques, "evenodd");
+    ctx.fillStyle = P.bosque; ctx.fill(this.p.bosques, "evenodd");
     ctx.globalAlpha = 1;
-    ctx.fillStyle = COLORES.playa; ctx.fill(this.p.playas);
+    ctx.fillStyle = P.playa; ctx.fill(this.p.playas);
     ctx.globalAlpha = topo ? 0.6 : 1;
-    ctx.fillStyle = COLORES.ciudad; ctx.fill(this.p.ciudades, "evenodd");
-    ctx.fillStyle = COLORES.parque; ctx.fill(this.p.parques, "evenodd");
+    ctx.fillStyle = P.ciudad; ctx.fill(this.p.ciudades, "evenodd");
+    ctx.fillStyle = P.parque; ctx.fill(this.p.parques, "evenodd");
     ctx.globalAlpha = 1;
     if (topo) {
       ctx.lineJoin = "round";
       ctx.strokeStyle = "rgba(128,88,52,0.5)"; ctx.lineWidth = px(0.8); ctx.stroke(this.topo.normal);
       ctx.strokeStyle = "rgba(112,74,40,0.85)"; ctx.lineWidth = px(1.5); ctx.stroke(this.topo.maestra);
     }
-    ctx.fillStyle = COLORES.agua; ctx.fill(this.p.agua, "evenodd");
+    ctx.fillStyle = P.agua; ctx.fill(this.p.agua, "evenodd");
 
     // distrito resaltado
     const resaltado = this.distritos.find((d) => d.id === this.resaltado);
@@ -266,8 +291,8 @@ export class VisorMapa {
     // edificios
     if (s >= 0.13) {
       ctx.globalAlpha = topo ? 0.55 : 1;
-      ctx.fillStyle = COLORES.edificio;
-      ctx.strokeStyle = COLORES.edificioBorde; ctx.lineWidth = px(0.8);
+      ctx.fillStyle = P.edificio;
+      ctx.strokeStyle = P.edificioBorde; ctx.lineWidth = px(0.8);
       for (const e of this.edificios) {
         if (corta(e.caja)) continue;
         ctx.fill(e.path);
@@ -282,22 +307,22 @@ export class VisorMapa {
     for (const cl of orden) {
       if (!this.p.calles[cl] || s < DESDE[cl]) continue;
       if (cl === "tunel") ctx.setLineDash([px(6), px(4)]);
-      ctx.strokeStyle = BORDE[cl]; ctx.lineWidth = px(ancho(cl) + (s > 0.2 ? 2 : 1));
+      ctx.strokeStyle = P.borde[cl]; ctx.lineWidth = px(ancho(cl) + (s > 0.2 ? 2 : 1));
       ctx.stroke(this.p.calles[cl]);
       ctx.setLineDash([]);
     }
     for (const cl of orden) {
       if (!this.p.calles[cl] || s < DESDE[cl]) continue;
-      ctx.strokeStyle = RELLENO[cl]; ctx.lineWidth = px(ancho(cl));
+      ctx.strokeStyle = P.relleno[cl]; ctx.lineWidth = px(ancho(cl));
       ctx.stroke(this.p.calles[cl]);
     }
     // límites de distrito
     if (this.capas.distritos && s >= 0.06) {
-      ctx.strokeStyle = "rgba(120,124,134,0.55)"; ctx.lineWidth = px(1.3);
+      ctx.strokeStyle = P.limites; ctx.lineWidth = px(1.3);
       ctx.setLineDash([px(5), px(4)]);
       ctx.stroke(this.p.limites);
       ctx.setLineDash([]);
-      if (resaltado) { ctx.strokeStyle = "#1a73e8"; ctx.lineWidth = px(2.5); ctx.stroke(resaltado.path); }
+      if (resaltado) { ctx.strokeStyle = P.resalte; ctx.lineWidth = px(2.5); ctx.stroke(resaltado.path); }
     }
 
     // contaminación por encima del mapa y por debajo de lo que pone el DJ
@@ -332,7 +357,7 @@ export class VisorMapa {
     const { ctx } = this;
     return this.base.ciudades.map((c) => {
       const [x, y] = this.aPantalla(c.centro[0], c.centro[1]);
-      const op = { tam: s < 0.1 ? 15 : 17, peso: 700, color: COLORES.textoFuerte };
+      const op = { tam: s < 0.1 ? 15 : 17, peso: 700, color: this.pal.textoFuerte };
       const t = this.nombreCiudad(c);
       ctx.font = `700 ${op.tam}px Roboto, Inter, Arial, sans-serif`;
       const w = ctx.measureText(t).width;
@@ -340,7 +365,7 @@ export class VisorMapa {
       return { t, x, y: y + 5, op };
     });
   }
-  texto(t, x, y, { tam = 12, peso = 400, color = COLORES.texto, alin = "center", espacio = 0, halo = "#fff", forzar = false, cursiva = false, reservado = false } = {}) {
+  texto(t, x, y, { tam = 12, peso = 400, color = this.pal.texto, alin = "center", espacio = 0, halo = this.pal.halo, forzar = false, cursiva = false, reservado = false } = {}) {
     const { ctx } = this;
     ctx.font = `${cursiva ? "italic " : ""}${peso} ${tam}px Roboto, Inter, Arial, sans-serif`;
     if ("letterSpacing" in ctx) ctx.letterSpacing = `${espacio}px`;
@@ -366,7 +391,7 @@ export class VisorMapa {
     if (s < 0.09) {
       for (const i of b.islas) {
         const [x, y] = this.aPantalla(i.centro[0], i.centro[1]);
-        this.texto(this.nombreIsla(i).toUpperCase(), x, y, { tam: 14, peso: 500, color: "#7a7f78", espacio: 4 });
+        this.texto(this.nombreIsla(i).toUpperCase(), x, y, { tam: 14, peso: 500, color: this.pal.isla, espacio: 4 });
       }
     }
     // distritos
@@ -375,7 +400,7 @@ export class VisorMapa {
         if (corta(d.caja)) continue;
         const [x, y] = this.aPantalla(d.centro[0], d.centro[1]);
         const sel = d.id === this.resaltado;
-        this.texto(this.nombreDistrito(d).toUpperCase(), x, y, { tam: s < 0.2 ? 10.5 : 12, peso: 500, color: sel ? "#1a73e8" : "#757a82", espacio: 1.6, forzar: sel });
+        this.texto(this.nombreDistrito(d).toUpperCase(), x, y, { tam: s < 0.2 ? 10.5 : 12, peso: 500, color: sel ? this.pal.resalte : this.pal.distritoTexto, espacio: 1.6, forzar: sel });
       }
     }
     // picos
@@ -387,7 +412,7 @@ export class VisorMapa {
         ctx.fillStyle = "#7d6e5a";
         ctx.beginPath(); ctx.moveTo(x, y - 6); ctx.lineTo(x + 5.5, y + 3); ctx.lineTo(x - 5.5, y + 3); ctx.closePath(); ctx.fill();
         this.ocupado.push([x - 6, y - 7, x + 6, y + 4]);
-        this.texto(`${alt.toLocaleString("es-ES")} m`, x, y + 16, { tam: 11, color: "#6b5d4a" });
+        this.texto(`${alt.toLocaleString("es-ES")} m`, x, y + 16, { tam: 11, color: this.pal.picoTexto });
       }
     }
   }
@@ -418,8 +443,8 @@ export class VisorMapa {
       this.ocupado.push([x - hw, y - hh, x + hw, y + hh]);
       ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.strokeText(e.n, 0, 0);
-      ctx.fillStyle = e.c === "pri" ? "#4d5156" : "#6b6f75"; ctx.fillText(e.n, 0, 0);
+      ctx.strokeStyle = this.pal.halo; ctx.lineWidth = 3; ctx.strokeText(e.n, 0, 0);
+      ctx.fillStyle = e.c === "pri" ? this.pal.etiquetaCallePri : this.pal.etiquetaCalle; ctx.fillText(e.n, 0, 0);
       ctx.restore();
     }
   }
@@ -490,7 +515,7 @@ export class VisorMapa {
       ctx.lineCap = "round"; ctx.lineJoin = "round";
       const trazar = () => { ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); };
       ctx.setLineDash([]);
-      ctx.strokeStyle = sel ? "rgba(26,115,232,0.35)" : "rgba(255,255,255,0.9)";
+      ctx.strokeStyle = sel ? "rgba(26,115,232,0.35)" : this.pal.casing;
       ctx.lineWidth = st.ancho + (sel ? 7 : 3.5); trazar();
       ctx.strokeStyle = l.color || "#e53935"; ctx.lineWidth = st.ancho;
       if (st.guiones) ctx.setLineDash(st.guiones);
@@ -508,7 +533,7 @@ export class VisorMapa {
           return;
         }
         if (s < 0.035 && !sel) return;
-        ctx.fillStyle = "#fff"; ctx.strokeStyle = sel ? "#1a73e8" : "#3c4043"; ctx.lineWidth = 2.2;
+        ctx.fillStyle = "#fff"; ctx.strokeStyle = sel ? "#1a73e8" : this.pal.paradaBorde; ctx.lineWidth = 2.2;
         ctx.beginPath(); ctx.arc(x, y, 5.5, 0, 7); ctx.fill(); ctx.stroke();
         this.ocupado.push([x - 6, y - 6, x + 6, y + 6]);
       });
@@ -525,7 +550,7 @@ export class VisorMapa {
         if (hechos.some((h) => h.n === p.nombre && Math.hypot(h.x - x, h.y - y) < 40)) continue;
         hechos.push({ n: p.nombre, x, y });
         for (const [dx, dy, al] of [[10, 4, "left"], [-10, 4, "right"], [0, -11, "center"], [0, 19, "center"]]) {
-          if (this.texto(p.nombre, x + dx, y + dy, { tam: 12, peso: 500, color: "#202124", alin: al })) break;
+          if (this.texto(p.nombre, x + dx, y + dy, { tam: 12, peso: 500, color: this.pal.textoParada, alin: al })) break;
         }
       }
     }
@@ -593,10 +618,10 @@ export class VisorMapa {
     const m = pasos.find((p) => p >= objetivo * 0.6) || 10000;
     const w = m * s;
     const x = this.w - w - 20, y = this.h - 18;
-    ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.fillRect(x - 52, y - 16, w + 62, 24);
-    ctx.strokeStyle = "#3c4043"; ctx.lineWidth = 2;
+    ctx.fillStyle = this.pal.escalaFondo; ctx.fillRect(x - 52, y - 16, w + 62, 24);
+    ctx.strokeStyle = this.pal.escalaTinta; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(x, y - 6); ctx.lineTo(x, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y - 6); ctx.stroke();
-    ctx.font = "12px Roboto, Inter, Arial, sans-serif"; ctx.fillStyle = "#3c4043"; ctx.textAlign = "right";
+    ctx.font = "12px Roboto, Inter, Arial, sans-serif"; ctx.fillStyle = this.pal.escalaTinta; ctx.textAlign = "right";
     ctx.fillText(m >= 1000 ? `${m / 1000} km` : `${m} m`, x - 6, y);
   }
 

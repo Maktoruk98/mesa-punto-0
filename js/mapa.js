@@ -62,7 +62,7 @@ let seleccion = null;       // { tipo: 'punto'|'linea'|'distrito', id }
 let ciudadDistritos = "c1";
 let mensajeReparto = "";
 let activado = false;
-let vista = "normal";        // 'normal' | 'topo' | 'aire'
+let vista = "normal";        // 'normal' | 'topo' | 'aire' | 'noche'
 let viento = "poniente";
 let topoDatos = null, cargandoTopo = null;
 try { vista = localStorage.getItem("mapa-vista") || "normal"; viento = localStorage.getItem("mapa-viento") || "poniente"; } catch { /* sin almacenamiento */ }
@@ -454,7 +454,7 @@ async function ponerVista(v) {
   try { localStorage.setItem("mapa-vista", v); } catch { /* nada */ }
   document.querySelectorAll("#mapa-vistas [data-vista]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.vista === v)));
   pintarLeyenda();
-  if (v !== "normal" && !topoDatos) {
+  if ((v === "topo" || v === "aire") && !topoDatos) {
     if (!cargandoTopo) cargandoTopo = cargarTopo(VERSION).then((d) => { topoDatos = d; visor.topo = d; }).catch((e) => { console.error(e); cargandoTopo = null; });
     $("mapa-leyenda-estado").textContent = "Cargando el relieve…";
     await cargandoTopo;
@@ -468,7 +468,7 @@ async function ponerVista(v) {
 
 function pintarLeyenda() {
   const caja = $("mapa-leyenda");
-  if (vista === "normal") { caja.classList.add("oculto"); caja.innerHTML = ""; return; }
+  if (vista === "normal" || vista === "noche") { caja.classList.add("oculto"); caja.innerHTML = ""; return; }
   caja.classList.remove("oculto");
   if (vista === "topo") {
     caja.innerHTML = `
@@ -489,7 +489,7 @@ function pintarLeyenda() {
 
 function lecturaBajoRaton() {
   const el = $("mapa-leyenda-estado");
-  if (!el || !visor.cursor || vista === "normal") return;
+  if (!el || !visor.cursor || vista === "normal" || vista === "noche") return;
   const [x, y] = visor.cursor;
   const enTierra = visor.ciudadEn(x, y) || base.islas.some((i) => i.poly.some((p) => dentroPoly(x, y, p)));
   if (!enTierra) { el.textContent = ""; return; }
