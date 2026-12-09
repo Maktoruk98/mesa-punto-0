@@ -13,9 +13,10 @@ import { RECURSOS, valorRecurso, textoRecurso, registrar } from "./comun.js";
 import { iniciarVisor } from "./visor-tiradas.js";
 import { vigilarVersion } from "./version.js";
 import { iniciarCapas, abrirCapa } from "./mesa-capas.js";
+import { crearNarrador } from "./narrador.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
-  doc, collection, onSnapshot, setDoc, updateDoc, serverTimestamp
+  doc, collection, onSnapshot, setDoc, updateDoc, serverTimestamp, query, orderBy, limit
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const $ = (id) => document.getElementById(id);
@@ -33,6 +34,32 @@ const rastreador = crearRastreador();
 let latido = null;
 let ultimaCarta = "";
 let ultimoPropio = "";
+const narrador = crearNarrador({ volumen: () => volumen(), activo: () => (e.soyDJ ? !!e.mesa?.abierta : e.dentro) });
+
+// El narrador mira lo que cambia en la mesa (siempre, para no confundir cambios viejos con nuevos)
+// y solo habla si estás jugando.
+function narrar() {
+  const cartas = {};
+  for (const [id, pr] of Object.entries(e.presencias)) if (pr.enMesa && pr.carta) cartas[id] = pr.carta;
+  if (!e.soyDJ && e.personaje) cartas[e.uid] = cartaPropia();
+  narrador.observarCartas(cartas);
+  narrador.observarMiedo(e.mesa?.miedo);
+  narrador.observarEscena(Object.entries(e.escena).map(([id, a]) => ({ id, ...a })));
+}
+
+// «Crítico» cuando sale una tirada crítica en la mesa.
+function escucharCriticos() {
+  let primera = true;
+  const vistas = new Set();
+  onSnapshot(query(collection(db, "tiradas"), orderBy("cuando", "desc"), limit(10)), (s) => {
+    s.forEach((d) => {
+      if (vistas.has(d.id)) return;
+      vistas.add(d.id);
+      if (!primera && d.data().resultado === "critico") narrador.decir("critico");
+    });
+    primera = false;
+  }, () => {});
+}
 
 /* ---------- utilidades ---------- */
 
@@ -116,6 +143,7 @@ async function entrar() {
     e.dentro = true;
     recordar(true);
     empezarLatido();
+    narrador.decir("bienvenida", { forzar: true });
   } catch {
     e.aviso = "No se ha podido entrar en la mesa. Inténtalo de nuevo.";
   }
@@ -171,6 +199,7 @@ async function tocarCasilla(clave, i) {
 
 function pintar() {
   if (e.mesa === null || (!e.soyDJ && !e.uid)) return;
+  narrar();
   const abierta = !!e.mesa.abierta;
   const jugando = e.soyDJ ? abierta : (abierta && e.dentro);
   $("m-sala").classList.toggle("oculto", jugando);
@@ -425,6 +454,7 @@ function iniciarJugador(uid) {
   document.querySelectorAll(".solo-dj").forEach((el) => el.classList.add("oculto"));
   prepararSala();
   iniciarVisor({ activo: () => e.dentro, registro: "m-registro" });
+  escucharCriticos();
 
   let dejarFicha = null;
   onSnapshot(collection(db, "biblioteca"), (s) => {
@@ -574,6 +604,7 @@ function iniciarDJ(uid) {
 
   // Solo las tiradas públicas: las ocultas del DJ nunca salen en la Mesa.
   iniciarVisor({ esDJ: false, registro: "m-registro" });
+  escucharCriticos();
   setInterval(pintar, 10000);
 }
 
