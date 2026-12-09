@@ -8,11 +8,14 @@
 // }
 // Solo el DJ lo lee y lo escribe (lo cubre la regla general de firestore.rules).
 // mapaPublico/capas: la misma información sin nada oculto; es lo que ven los jugadores en la Mesa.
+//   Además guarda el viaje del grupo: viaje: { ruta: [x,y,…], inicio, duracion, desplazamiento, pausa, oculto }
+//   (ver rutas.js). Lo escribe el DJ desde la pestaña Viaje; cada pantalla calcula dónde va el grupo.
 import { db, escapar } from "./firebase.js";
 import { VERSION } from "./version.js";
 import { VisorMapa, ICONOS, dentroPoly } from "./mapa-dibujo.js";
 import { cargarTopo, calcularAire, nivelAireEn, alturaEn, VIENTOS, NIVELES_AIRE } from "./mapa-vistas.js";
-import { doc, onSnapshot, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { construirRed, rutaPorCalles, rutaPorLinea, aplanar, posicionViaje, aplicarViaje } from "./rutas.js";
+import { doc, onSnapshot, setDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const $ = (id) => document.getElementById(id);
 const REF = () => doc(db, "mapa", "capas");
@@ -27,7 +30,8 @@ async function publicar(datos) {
     lineas: (datos.lineas || []).filter((l) => !l.oculto),
     actualizado: serverTimestamp()
   };
-  try { await setDoc(REF_PUBLICO(), publico); } catch (e) {
+  // mergeFields: sustituye estos campos enteros y deja el viaje del grupo como esté.
+  try { await setDoc(REF_PUBLICO(), publico, { mergeFields: ["nombres", "puntos", "lineas", "actualizado"] }); } catch (e) {
     indicador(e.code === "permission-denied" ? "Guardado, pero los jugadores no lo ven: actualiza las reglas de Firebase" : "Guardado, pero no se ha podido publicar para los jugadores.", true);
   }
 }
@@ -74,7 +78,11 @@ let temporizador = null;
 let historial = [];
 let previo = null;          // copia al empezar a escribir en un campo
 let pestana = "lugares";
-let modo = null;            // { tipo: 'punto', cat } | { tipo: 'trazar' }
+let modo = null;            // { tipo: 'punto', cat } | { tipo: 'trazar' } | { tipo: 'ruta' }
+let viaje = null;           // viaje del grupo en curso (de mapaPublico/capas)
+let plan = { marcas: [], modos: [], min: 2, seg: 0, oculto: false };
+let red = null, rutaPlan = null, errorPlan = "";
+let animacion = null, limpiando = false;
 let seleccion = null;       // { tipo: 'punto'|'linea'|'distrito', id }
 let ciudadDistritos = "c1";
 let mensajeReparto = "";
@@ -107,6 +115,11 @@ export function iniciarMapa() {
     if (seleccion && !existe(seleccion)) seleccion = null;
     if (visor) { sincronizar(); if (!document.activeElement?.closest("#mapa-panel")) pintarPanel(); }
   }, (e) => console.warn("No se ha podido leer el mapa", e));
+  onSnapshot(REF_PUBLICO(), (snap) => {
+    viaje = snap.exists() ? (snap.data({ serverTimestamps: "estimate" }).viaje || null) : null;
+    if (visor) { sincronizar(); if (pestana === "viaje") pintarPanel(); }
+    animarViaje();
+  }, () => {});
   document.querySelector(".pestanas")?.addEventListener("click", (e) => {
     if (e.target.closest("button")?.dataset.seccion === "mapa") activar();
   });
@@ -215,9 +228,117 @@ function sincronizar() {
   visor.seleccion = seleccion;
   visor.resaltado = seleccion?.tipo === "distrito" ? seleccion.id : null;
   visor.trazo = null;
+  pintarViajeEnVisor();
   if (vista === "aire") visor.aire = calcularAire(base, estado.puntos, viento, topoDatos?.altura);
   visor.dibujar();
   pintarAviso();
+}
+
+// ---------- viaje del grupo ----------
+function viajeActivo() {
+  const pos = posicionViaje(viaje);
+  return pos && !pos.terminado ? pos : null;
+}
+function pintarViajeEnVisor() {
+  if (!visor) return;
+  visor.recorrido = null;
+  if (viajeActivo()) { aplicarViaje(visor, estado.puntos, viaje, { verRuta: true }); return; }
+  if (pestana === "viaje" && plan.marcas.length) visor.recorrido = { ruta: rutaPlan || [], f: 0, ver: !!rutaPlan, marcas: plan.marcas };
+}
+// Mientras el grupo va de camino, se redibuja unas diez veces por segundo.
+function animarViaje() {
+  if (animacion) return;
+  if (!viajeActivo() && !(viaje && !limpiando)) return;
+  animacion = setInterval(() => {
+    const pos = posicionViaje(viaje);
+    if (visor && !$("seccion-mapa")?.classList.contains("oculto")) {
+      pintarViajeEnVisor(); visor.dibujar();
+      actualizarProgreso(pos);
+    }
+    if (!pos || pos.terminado) {
+      clearInterval(animacion); animacion = null;
+      // Ha llegado: se quita el viaje (el punto del grupo ya está en el destino).
+      if (pos?.terminado && !limpiando) {
+        limpiando = true;
+        updateDoc(REF_PUBLICO(), { viaje: null }).catch(() => {}).finally(() => { limpiando = false; });
+      }
+      if (visor) { sincronizar(); if (pestana === "viaje") pintarPanel(); }
+    }
+  }, 100);
+}
+function actualizarProgreso(pos) {
+  const barra = $("mapa-viaje-barra"), texto = $("mapa-viaje-texto");
+  if (!pos || !barra || !texto) return;
+  barra.style.width = `${Math.round(pos.f * 100)}%`;
+  const s = Math.ceil(pos.restanteMs / 1000);
+  texto.textContent = `${pos.pausado ? "En pausa · " : ""}Quedan ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} · ${Math.round(pos.f * 100)} %`;
+}
+
+function recalcularPlan() {
+  errorPlan = ""; rutaPlan = null;
+  const m = plan.marcas;
+  plan.modos = plan.modos.slice(0, Math.max(0, m.length - 1));
+  while (plan.modos.length < m.length - 1) plan.modos.push("calles");
+  if (m.length < 2) { sincronizar(); return; }
+  red = red || construirRed(base);
+  const tramos = [];
+  for (let i = 0; i < m.length - 1; i++) {
+    const modoTramo = plan.modos[i];
+    let t = null;
+    if (modoTramo === "recta") t = [m[i], m[i + 1]];
+    else if (modoTramo.startsWith("linea:")) t = rutaPorLinea(estado.lineas.find((l) => l.id === modoTramo.slice(6)), m[i], m[i + 1]);
+    else t = rutaPorCalles(red, m[i], m[i + 1]);
+    if (!t) {
+      errorPlan = modoTramo === "calles"
+        ? `El tramo ${i + 1} no se puede hacer por calles (¿cruza de una isla a otra?). Ponlo en línea recta o por una línea de transporte.`
+        : `El tramo ${i + 1} no se puede hacer por esa línea.`;
+      sincronizar();
+      return;
+    }
+    tramos.push(t);
+  }
+  rutaPlan = aplanar(tramos);
+  sincronizar();
+}
+
+async function empezarViaje() {
+  const panel = $("mapa-panel");
+  const min = Math.max(0, Number(panel.querySelector('[data-viaje="min"]')?.value) || 0);
+  const seg = Math.max(0, Number(panel.querySelector('[data-viaje="seg"]')?.value) || 0);
+  plan.min = min; plan.seg = seg;
+  plan.oculto = !!panel.querySelector('[data-viaje="oculto"]')?.checked;
+  const duracion = (min * 60 + seg) * 1000;
+  if (!rutaPlan || duracion <= 0) { errorPlan = !rutaPlan ? "Marca al menos dos puntos." : "Pon cuánto tiene que tardar."; pintarPanel(); return; }
+  const destino = plan.marcas[plan.marcas.length - 1].map(Math.round);
+  // El punto del grupo se guarda ya en el destino; mientras dura el viaje se dibuja por el camino.
+  cambiar(() => {
+    let g = estado.puntos.find((p) => p.cat === "grupo");
+    if (!g) { g = { id: nuevoId("p"), cat: "grupo", nombre: "El grupo", nota: "", x: destino[0], y: destino[1], oculto: false }; estado.puntos.push(g); }
+    g.x = destino[0]; g.y = destino[1];
+  }, { panel: false });
+  try {
+    await setDoc(REF_PUBLICO(), { viaje: { ruta: rutaPlan, inicio: serverTimestamp(), duracion, desplazamiento: 0, pausa: null, oculto: plan.oculto } }, { merge: true });
+    plan = { marcas: [], modos: [], min, seg, oculto: plan.oculto };
+    rutaPlan = null; modo = null; errorPlan = "";
+  } catch (e) {
+    errorPlan = e.code === "permission-denied" ? "Firebase no deja guardar el viaje: actualiza las reglas." : "No se ha podido empezar el viaje. Revisa la conexión.";
+  }
+  sincronizar(); pintarPanel();
+}
+
+async function controlViaje(accion) {
+  const pos = posicionViaje(viaje);
+  if (!pos) return;
+  try {
+    if (accion === "pausar") await updateDoc(REF_PUBLICO(), { "viaje.pausa": Math.round(pos.f * Number(viaje.duracion)) });
+    else if (accion === "seguir") await updateDoc(REF_PUBLICO(), { "viaje.inicio": serverTimestamp(), "viaje.desplazamiento": Number(viaje.pausa) || 0, "viaje.pausa": null });
+    else if (accion === "llegar") await updateDoc(REF_PUBLICO(), { viaje: null });
+    else if (accion === "parar") {
+      // Se queda donde va ahora mismo.
+      cambiar(() => { const g = estado.puntos.find((p) => p.cat === "grupo"); if (g) { g.x = Math.round(pos.x); g.y = Math.round(pos.y); } }, { panel: false });
+      await updateDoc(REF_PUBLICO(), { viaje: null });
+    }
+  } catch { indicador("No se ha podido cambiar el viaje. Revisa la conexión.", true); }
 }
 
 // ---------- nombres ----------
@@ -398,6 +519,7 @@ function enlazarLienzo() {
 
 function clic(x, y, mayus) {
   const [wx, wy] = visor.aMundo(x, y).map(Math.round);
+  if (modo?.tipo === "ruta") { plan.marcas.push([wx, wy]); recalcularPlan(); pintarPanel(); return; }
   if (modo?.tipo === "punto") {
     const c = CATEGORIAS[modo.cat];
     const p = { id: nuevoId("p"), cat: modo.cat, nombre: nombreLibre(modo.cat, wx, wy), nota: "", x: wx, y: wy, oculto: !!c.oculto };
@@ -448,6 +570,7 @@ function pintarAviso() {
   if (modo?.tipo === "trazar") t = esRuta(estado.lineas.find((q) => q.id === seleccion?.id))
     ? "Haz clic para dibujar el camino. Con Mayús, un punto con nombre. Intro o doble clic para terminar."
     : "Haz clic para añadir paradas. Con Mayús, punto de paso sin parada. Intro o doble clic para terminar.";
+  if (modo?.tipo === "ruta") t = "Haz clic en el mapa para marcar los puntos del recorrido, en orden. Esc para terminar.";
   caja.classList.toggle("oculto", !t);
   $("mapa-aviso-texto").textContent = t;
   $("mapa-aviso-fin").textContent = modo?.tipo === "trazar" ? "Terminar" : "Salir";
@@ -573,6 +696,11 @@ function alEscribir(e) {
 
 function alCambiar(e) {
   const t = e.target;
+  if (t.dataset.tramo !== undefined) { plan.modos[Number(t.dataset.tramo)] = t.value; recalcularPlan(); pintarPanel(); return; }
+  if (t.dataset.viaje) {
+    if (t.dataset.viaje === "oculto") plan.oculto = t.checked; else plan[t.dataset.viaje] = Math.max(0, Number(t.value) || 0);
+    return;
+  }
   if (t.dataset.punto && t.type === "checkbox") {
     const p = estado.puntos.find((q) => q.id === t.dataset.punto);
     if (p) { p.oculto = t.checked; sincronizar(); guardar(); }
@@ -653,6 +781,16 @@ function alClicPanel(e) {
     return;
   }
   if (d.accion === "repartir") { repartir(); return; }
+  if (d.accion === "marcar-ruta") { modo = modo?.tipo === "ruta" ? null : { tipo: "ruta" }; seleccion = null; sincronizar(); pintarPanel(); return; }
+  if (d.accion === "desde-grupo") {
+    const g = estado.puntos.find((p) => p.cat === "grupo");
+    if (g && !(plan.marcas[0]?.[0] === g.x && plan.marcas[0]?.[1] === g.y)) { plan.marcas.unshift([g.x, g.y]); plan.modos.unshift("calles"); }
+    modo = { tipo: "ruta" }; recalcularPlan(); pintarPanel(); return;
+  }
+  if (d.quitarMarca !== undefined) { const i = Number(d.quitarMarca); plan.marcas.splice(i, 1); plan.modos.splice(Math.max(0, i - 1), 1); recalcularPlan(); pintarPanel(); return; }
+  if (d.accion === "borrar-ruta") { plan.marcas = []; plan.modos = []; recalcularPlan(); pintarPanel(); return; }
+  if (d.accion === "empezar-viaje") { empezarViaje(); return; }
+  if (d.viajeControl) { controlViaje(d.viajeControl); return; }
   if (d.accion === "marcar-ciudades") {
     $("mapa-panel").querySelectorAll('[data-reparto="ciudad"]').forEach((c) => { c.checked = d.valor === "todas"; });
     pintarPanel(); return;
@@ -759,11 +897,61 @@ function pintarPanel(soloLista) {
   if (soloLista && pestana === "lista") { $("mapa-resultados").innerHTML = htmlResultados(); return; }
   const foco = document.activeElement?.closest("#mapa-panel") ? document.activeElement : null;
   const clave = foco ? [foco.id, foco.dataset.nombre, foco.dataset.id, foco.dataset.punto, foco.dataset.campo, foco.dataset.vertice].join("|") : null;
-  panel.innerHTML = ({ lugares: htmlLugares, puntos: htmlPuntos, transporte: htmlTransporte, reparto: htmlReparto, lista: htmlLista })[pestana]();
+  panel.innerHTML = ({ lugares: htmlLugares, puntos: htmlPuntos, transporte: htmlTransporte, viaje: htmlViaje, reparto: htmlReparto, lista: htmlLista })[pestana]();
+  if (pestana === "viaje") actualizarProgreso(posicionViaje(viaje));
   if (clave) {
     const nuevo = [...panel.querySelectorAll("input, textarea, select")].find((el) => [el.id, el.dataset.nombre, el.dataset.id, el.dataset.punto, el.dataset.campo, el.dataset.vertice].join("|") === clave);
     if (nuevo) { nuevo.focus(); if (nuevo.setSelectionRange && nuevo.type === "text") { const n = nuevo.value.length; nuevo.setSelectionRange(n, n); } }
   }
+}
+
+function htmlViaje() {
+  const activo = viajeActivo();
+  if (activo) {
+    return `
+      <h3>El grupo está en camino</h3>
+      <div class="mapa-viaje-progreso"><span id="mapa-viaje-barra"></span></div>
+      <p id="mapa-viaje-texto" class="suave"></p>
+      <div class="mapa-viaje-botones">
+        ${activo.pausado ? '<button type="button" class="principal" data-viaje-control="seguir">Seguir</button>' : '<button type="button" data-viaje-control="pausar">Pausar</button>'}
+        <button type="button" data-viaje-control="llegar">Llegar ya</button>
+        <button type="button" data-viaje-control="parar">Parar aquí</button>
+      </div>
+      <p class="suave mapa-ayuda">${viaje.oculto ? "Los jugadores ven moverse al grupo, pero no la ruta ni el destino." : "Los jugadores ven la ruta y al grupo moviéndose."} «Parar aquí» deja al grupo donde va ahora mismo.</p>`;
+  }
+  const grupo = estado.puntos.find((p) => p.cat === "grupo");
+  const opcionesTramo = (i) => {
+    const v = plan.modos[i] || "calles";
+    const lineas = estado.lineas.filter((l) => (l.vertices || []).length > 1)
+      .map((l) => `<option value="linea:${l.id}" ${v === `linea:${l.id}` ? "selected" : ""}>Por ${escapar(l.nombre)}</option>`).join("");
+    return `<select data-tramo="${i}" aria-label="Cómo va el tramo ${i + 1}">
+      <option value="calles" ${v === "calles" ? "selected" : ""}>Por las calles</option>
+      <option value="recta" ${v === "recta" ? "selected" : ""}>En línea recta</option>${lineas}</select>`;
+  };
+  const marcas = plan.marcas.map((m, i) => `
+    ${i ? `<li class="mapa-tramo">${opcionesTramo(i - 1)}</li>` : ""}
+    <li class="mapa-marca"><span class="mapa-marca-num">${i + 1}</span><span>${escapar(lugarDe(m[0], m[1]))}</span>
+      <button type="button" class="pequeno fantasma" data-quitar-marca="${i}" aria-label="Quitar el punto ${i + 1}">×</button></li>`).join("");
+  return `
+    <h3>Mover al grupo</h3>
+    <p class="suave mapa-ayuda">Marca en el mapa los puntos del recorrido, en orden, y cuánto tiene que tardar en tiempo real. El grupo irá por las calles a la velocidad justa para llegar a tiempo.</p>
+    <div class="mapa-viaje-botones">
+      <button type="button" data-accion="marcar-ruta" aria-pressed="${modo?.tipo === "ruta"}">${modo?.tipo === "ruta" ? "Dejar de marcar" : "Marcar puntos en el mapa"}</button>
+      ${grupo ? '<button type="button" data-accion="desde-grupo">Salir desde donde está el grupo</button>' : ""}
+    </div>
+    ${marcas ? `<ol class="mapa-recorrido">${marcas}</ol>` : '<p class="suave">Todavía no hay puntos.</p>'}
+    <div class="mapa-viaje-duracion">
+      <span>Tarda</span>
+      <input type="number" min="0" max="180" data-viaje="min" value="${plan.min}" aria-label="Minutos"><span>min</span>
+      <input type="number" min="0" max="59" data-viaje="seg" value="${plan.seg}" aria-label="Segundos"><span>s</span>
+    </div>
+    <label class="mapa-check"><input type="checkbox" data-viaje="oculto" ${plan.oculto ? "checked" : ""}> Destino oculto: los jugadores ven moverse al grupo, pero no la ruta</label>
+    ${errorPlan ? `<p class="mapa-error">${escapar(errorPlan)}</p>` : ""}
+    <div class="mapa-viaje-botones">
+      <button type="button" class="principal" data-accion="empezar-viaje" ${rutaPlan ? "" : "disabled"}>Empezar el viaje</button>
+      ${plan.marcas.length ? '<button type="button" class="fantasma" data-accion="borrar-ruta">Borrar los puntos</button>' : ""}
+    </div>
+    ${grupo ? "" : '<p class="suave mapa-ayuda">Si todavía no hay punto «El grupo», se crea en el destino.</p>'}`;
 }
 
 function htmlLugares() {

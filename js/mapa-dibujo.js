@@ -149,6 +149,7 @@ export class VisorMapa {
     this.seleccion = null;          // { tipo: 'punto'|'linea'|'distrito'|'ciudad', id }
     this.resaltado = null;          // id de distrito resaltado
     this.trazo = null;              // línea que se está dibujando: { color, vertices }
+    this.recorrido = null;          // viaje del grupo: { ruta: [x,y,…], f: 0…1, ver: bool, marcas: [[x,y]…], pos: [x,y] }
     this.cursor = null;             // posición del ratón en el mundo
     this.modo = "normal";           // 'normal' | 'topo' | 'aire' | 'noche'
     this.topo = null;               // datos de mapa-vistas.js: cargarTopo()
@@ -339,6 +340,7 @@ export class VisorMapa {
     const ciudades = this.reservarCiudades(s);
     if (this.capas.transporte) this.dibujarLineas();
     if (this.trazo) this.dibujarTrazo();
+    if (this.recorrido) this.dibujarRecorrido();
     this.etiquetasFijas(s, corta);
     if (topo) this.etiquetasCurvas(s, corta);
     this.dibujarPuntos(s);
@@ -566,6 +568,55 @@ export class VisorMapa {
     ctx.setLineDash([2, 6]); ctx.lineCap = "round";
     ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke();
     ctx.setLineDash([]); ctx.globalAlpha = 1;
+  }
+
+  // Ruta del viaje: lo recorrido en tenue, lo que falta en guiones, y un halo donde va el grupo.
+  dibujarRecorrido() {
+    const { ctx } = this;
+    const r = this.recorrido;
+    const ruta = r.ruta || [];
+    const color = "#3cc9b0";
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    if (r.ver && ruta.length >= 4) {
+      const pts = [];
+      for (let i = 0; i < ruta.length; i += 2) pts.push(this.aPantalla(ruta[i], ruta[i + 1]));
+      // Punto de corte entre lo hecho y lo que falta.
+      let total = 0;
+      const tramos = [];
+      for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); tramos.push(d); total += d; }
+      let falta = total * (r.f || 0);
+      const hecho = [pts[0]], resto = [];
+      let i = 1;
+      for (; i < pts.length; i++) {
+        if (falta <= tramos[i - 1]) {
+          const t = tramos[i - 1] ? falta / tramos[i - 1] : 0;
+          const corte = [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * t, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * t];
+          hecho.push(corte); resto.push(corte);
+          break;
+        }
+        falta -= tramos[i - 1];
+        hecho.push(pts[i]);
+      }
+      for (; i < pts.length; i++) resto.push(pts[i]);
+      const trazar = (lista) => { ctx.beginPath(); lista.forEach(([x, y], k) => (k ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); };
+      ctx.strokeStyle = "rgba(6,17,15,0.55)"; ctx.lineWidth = 7; trazar(pts);
+      ctx.strokeStyle = color; ctx.globalAlpha = 0.35; ctx.lineWidth = 4; trazar(hecho);
+      ctx.globalAlpha = 0.95; ctx.setLineDash([8, 7]); trazar(resto); ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
+    }
+    (r.marcas || []).forEach(([x, y], k) => {
+      const [px, py] = this.aPantalla(x, y);
+      ctx.fillStyle = "#0b0e14"; ctx.strokeStyle = color; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(px, py, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = color; ctx.font = "700 11px Roboto, Inter, Arial, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(String(k + 1), px, py + 0.5);
+    });
+    if (r.pos) {
+      const [px, py] = this.aPantalla(r.pos[0], r.pos[1]);
+      const pulso = 0.5 + 0.5 * Math.sin(Date.now() / 260);
+      ctx.fillStyle = `rgba(60,201,176,${0.14 + 0.16 * pulso})`;
+      ctx.beginPath(); ctx.arc(px, py, 18 + 6 * pulso, 0, Math.PI * 2); ctx.fill();
+    }
   }
 
   // ---------- puntos ----------

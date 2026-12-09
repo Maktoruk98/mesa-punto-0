@@ -6,6 +6,7 @@ import { db, escapar, formatearTexto } from "./firebase.js";
 import { htmlEntrada, TIPOS, COSTES, RASGOS_PJ } from "./biblioteca.js";
 import { CLAVES_RASGOS, valorRecurso, rasgosHeredados, registrar } from "./comun.js";
 import { VisorMapa } from "./mapa-dibujo.js";
+import { aplicarViaje, posicionViaje } from "./rutas.js";
 import { CATEGORIAS } from "./mapa.js";
 import { VERSION } from "./version.js";
 import {
@@ -309,6 +310,7 @@ function pintarMapa() {
         <span class="mj-etq" style="color:var(--j-acento);font-size:11px">UBICACIÓN DEL GRUPO</span>
         <strong id="mj-mapa-lugar">—</strong>
         <span id="mj-mapa-zona" class="mj-suave"></span>
+        <span id="mj-mapa-camino" class="mj-suave" style="color:var(--j-acento)" aria-live="polite"></span>
         <button type="button" class="mj-boton-fino" data-accion="centrar-grupo">Centrar en el grupo</button>
         <div class="nota">Solo el DJ coloca y mueve al grupo en el mapa. Tú puedes moverte por él y acercarte con la rueda del ratón.</div>
         <p id="mj-mapa-aviso" class="mj-error-mini"></p>
@@ -347,13 +349,16 @@ async function montarMapa() {
     const aviso = document.getElementById("mj-mapa-aviso");
     if (!s.exists()) { if (aviso) aviso.textContent = "Tu DJ todavía no ha publicado el mapa: se publica la próxima vez que abra su mapa."; }
     else if (aviso) aviso.textContent = "";
-    const d = s.exists() ? s.data() : {};
+    const d = s.exists() ? s.data({ serverTimestamps: "estimate" }) : {};
     mapa.visor.nombres = { islas: {}, ciudades: {}, distritos: {}, ...(d.nombres || {}) };
-    mapa.visor.puntos = d.puntos || [];
+    mapa.puntos = d.puntos || [];
+    mapa.viaje = d.viaje || null;
     mapa.visor.lineas = d.lineas || [];
+    pintarViaje();
     mapa.visor.dibujar();
     pintarUbicacion(!mapa.centrado);
     mapa.centrado = true;
+    animarViajeJugador();
   }, () => {
     const aviso = document.getElementById("mj-mapa-aviso");
     if (aviso) aviso.textContent = "Todavía no podéis ver el mapa: tu DJ tiene que actualizar las reglas de Firebase.";
@@ -363,6 +368,26 @@ async function montarMapa() {
 
 function puntoGrupo() {
   return (mapa?.visor.puntos || []).find((p) => p.cat === "grupo");
+}
+
+// El viaje del grupo: la ruta solo se ve si el DJ no ha ocultado el destino.
+function pintarViaje() {
+  if (!mapa) return null;
+  const pos = aplicarViaje(mapa.visor, mapa.puntos || [], mapa.viaje, { verRuta: !mapa.viaje?.oculto });
+  const estado = document.getElementById("mj-mapa-camino");
+  if (estado) estado.textContent = pos ? (pos.pausado ? "El grupo se ha detenido." : "El grupo está en camino…") : "";
+  return pos;
+}
+function animarViajeJugador() {
+  if (mapa.animacion) return;
+  const pos = posicionViaje(mapa.viaje);
+  if (!pos || pos.terminado) return;
+  mapa.animacion = setInterval(() => {
+    const p = pintarViaje();
+    if (abierta === "mapa") mapa.visor.dibujar();
+    if (!p) { clearInterval(mapa.animacion); mapa.animacion = null; pintarUbicacion(false); }
+  }, 100);
+  limpiar.push(() => { clearInterval(mapa.animacion); mapa.animacion = null; });
 }
 
 function pintarUbicacion(centrar) {
