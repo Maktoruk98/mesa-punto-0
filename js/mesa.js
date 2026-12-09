@@ -14,6 +14,7 @@ import { iniciarVisor } from "./visor-tiradas.js";
 import { vigilarVersion } from "./version.js";
 import { iniciarCapas, abrirCapa } from "./mesa-capas.js";
 import { crearNarrador } from "./narrador.js";
+import { iniciarAmbienteMesa, refrescarAmbienteMesa } from "./mesa-ambiente.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   doc, collection, onSnapshot, setDoc, updateDoc, serverTimestamp, query, orderBy, limit
@@ -197,9 +198,12 @@ async function tocarCasilla(clave, i) {
 
 /* ---------- pintado ---------- */
 
+let jugandoAntes = null;
 function pintar() {
   if (e.mesa === null || (!e.soyDJ && !e.uid)) return;
   narrar();
+  const jugandoAhora = e.soyDJ ? !!e.mesa.abierta : (!!e.mesa.abierta && e.dentro);
+  if (jugandoAhora !== jugandoAntes) { jugandoAntes = jugandoAhora; refrescarAmbienteMesa(); }
   const abierta = !!e.mesa.abierta;
   const jugando = e.soyDJ ? abierta : (abierta && e.dentro);
   $("m-sala").classList.toggle("oculto", jugando);
@@ -405,6 +409,7 @@ function prepararSala() {
   rango.addEventListener("input", () => {
     try { localStorage.setItem(CLAVE_VOLUMEN, rango.value); } catch { /* nada */ }
     pintarVol();
+    refrescarAmbienteMesa();
   });
   $("m-probar").addEventListener("click", probarSonido);
   $("m-entrar").addEventListener("click", entrar);
@@ -623,6 +628,13 @@ onAuthStateChanged(auth, (u) => {
   if (iniciado) return;
   iniciado = true;
   if (u.uid === DJ_UID) iniciarDJ(u.uid); else iniciarJugador(u.uid);
+  // Sonidos, música, ambiente y multimedia que lanza el DJ (necesitan la sesión iniciada).
+  iniciarAmbienteMesa({
+    activo: () => (e.soyDJ ? !!e.mesa?.abierta : e.dentro),
+    volumen: () => volumen(),
+    esDJ: () => e.soyDJ,
+    quitarParaTodos: () => setDoc(doc(db, "mesa", "multimedia"), { url: null, en: serverTimestamp() }).catch(() => {})
+  });
 });
 
 vigilarVersion();

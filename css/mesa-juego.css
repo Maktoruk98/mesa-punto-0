@@ -273,6 +273,24 @@ body.grabando .mj-barra-dj > :not(#m-grabar) { display: none; }
 .mj-form input, .mj-form textarea { padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .12); background: #10131b; color: var(--j-texto); font: 500 14px/1.5 Manrope, sans-serif; }
 .mj-form textarea { min-height: 110px; resize: vertical; }
 
+/* ---------- ambiente (mesa/tema): hora, tensión y flashback ---------- */
+body.juego .mj { transition: filter var(--tema-transicion, 0s) ease; }
+body.juego.flashback .mj { filter: sepia(.6) saturate(.65) contrast(1.05) brightness(.95); }
+.mj-tinte { position: fixed; inset: 0; z-index: 3; pointer-events: none; mix-blend-mode: soft-light; background-color: transparent; transition: background-color var(--tema-transicion, 0s) ease; }
+body[data-hora="dia"] .mj-tinte { background-color: rgba(255, 236, 200, .18); }
+body[data-hora="atardecer"] .mj-tinte { background-color: rgba(255, 128, 60, .38); }
+body[data-hora="anochecer"] .mj-tinte { background-color: rgba(120, 90, 200, .40); }
+body[data-hora="noche"] .mj-tinte { background-color: rgba(10, 30, 80, .45); }
+.mj-tension { position: fixed; inset: 0; z-index: 3; pointer-events: none; opacity: 0; box-shadow: inset 0 0 180px 40px transparent; transition: opacity var(--tema-transicion, 0s) ease, box-shadow var(--tema-transicion, 0s) ease; }
+body[data-tension="alerta"] .mj-tension { opacity: 1; box-shadow: inset 0 0 180px 40px rgba(232, 163, 61, .28); }
+body[data-tension="peligro"] .mj-tension { opacity: 1; box-shadow: inset 0 0 200px 50px rgba(229, 72, 77, .38); animation: mj-latido 2.4s ease-in-out infinite; }
+@keyframes mj-latido { 50% { box-shadow: inset 0 0 240px 70px rgba(229, 72, 77, .5); } }
+
+/* ---------- vídeo o imagen a pantalla completa ---------- */
+.mj-medio { position: fixed; inset: 0; z-index: 40; background: #000; display: flex; align-items: center; justify-content: center; animation: mj-aparece .4s ease both; }
+.mj-medio video, .mj-medio img, .mj-medio iframe { width: 100%; height: 100%; object-fit: contain; border: 0; }
+.mj-medio .m-medio-cerrar { position: absolute; top: 16px; right: 16px; background: rgba(0, 0, 0, .55); }
+
 /* ---------- móvil y pantallas estrechas ---------- */
 @media (max-width: 1100px) {
   body.juego { overflow: auto; }
@@ -288,5 +306,6 @@ body.grabando .mj-barra-dj > :not(#m-grabar) { display: none; }
   .mj-pie { flex-wrap: wrap; padding: 8px; height: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .mj-tension { animation: none !important; }
   .mj-carta, .mj-resumen, .mj-carta-grande, .mj-capa, .mj-pj.entra, .mj-pj.golpe, .mj-pj.cura { animation: none !important; }
 }

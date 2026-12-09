@@ -209,3 +209,34 @@ body.pro::after {
   .pro .mesa-contenido .mesa-juego, .pro.es-dj .mesa-contenido .mesa-juego { grid-template-columns: 1fr; }
   .pro .barra-dj { position: static; transform: none; }
 }
+
+/* Sonidos, ambiente y multimedia (ambiente-dj.js) */
+.amb { display: flex; flex-direction: column; gap: 14px; }
+.amb-ventana { padding: 14px; min-height: 100vh; box-sizing: border-box; background: #0b0d12; }
+.amb-bloque { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 14px; background: linear-gradient(170deg, #1b2030, #141823); border: 1px solid rgba(255, 255, 255, .08); }
+.amb-bloque h3 { margin: 0; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #9aa3b2; }
+.amb-bloque p { margin: 0; }
+.amb-botones { display: flex; flex-wrap: wrap; gap: 8px; }
+.amb-botones button { min-height: 40px; padding: 0 12px; font-size: 13px; }
+.amb-botones button[aria-pressed="true"] { border-color: #3cc9b0; color: #3cc9b0; }
+.amb-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.amb-fila > span { width: 64px; font-size: 12px; color: #9aa3b2; }
+.amb-chip { display: inline-flex; }
+.amb-chip input { position: absolute; opacity: 0; pointer-events: none; }
+.amb-chip span { display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .14); font-size: 13px; cursor: pointer; }
+.amb-chip input:checked + span { background: rgba(60, 201, 176, .16); border-color: #3cc9b0; color: #3cc9b0; }
+.amb-chip input:focus-visible + span { outline: 2px solid #3cc9b0; outline-offset: 2px; }
+.amb-volumen { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.amb-volumen input { flex: 1; accent-color: #3cc9b0; }
+.amb-form { display: flex; flex-wrap: wrap; gap: 8px; }
+.amb-form input { flex: 1 1 180px; }
+.amb-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.amb-lista li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; border-top: 1px solid rgba(255, 255, 255, .06); }
+.amb-acciones { display: flex; gap: 6px; }
+.amb-aviso { margin: 0; padding: 10px 12px; border-radius: 10px; background: rgba(239, 122, 128, .12); color: #f3a7ab; font-size: 13px; }
+.amb-modos { display: flex; flex-wrap: wrap; gap: 8px; }
+.amb-sonando { font-size: 14px; }
+.amb-mini { position: fixed; right: 16px; bottom: 16px; z-index: 50; width: 380px; max-height: 70vh; display: flex; flex-direction: column; border-radius: 14px; background: #0f1219; border: 1px solid rgba(60, 201, 176, .35); box-shadow: 0 20px 60px rgba(0, 0, 0, .55); }
+.amb-mini-cabeza { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; cursor: move; border-bottom: 1px solid rgba(255, 255, 255, .08); user-select: none; }
+.amb-mini-cuerpo { overflow: auto; padding: 10px; }
+.amb-mini .amb-bloque { padding: 12px; }

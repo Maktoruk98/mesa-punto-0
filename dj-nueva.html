@@ -25,6 +25,7 @@
         <div id="buscador-resultados" class="buscador-resultados oculto" aria-live="polite"></div>
       </div>
       <a class="app-enlace app-enlace-mesa" href="mesa.html" target="punto0-mesa">Ver la Mesa ↗</a>
+      <button id="amb-mini-rapida" type="button" class="app-enlace" title="Botonera en miniatura, a mano en cualquier sección">Botonera</button>
       <a class="app-enlace" href="dj.html">Panel clásico</a>
       <span class="app-dj" aria-hidden="true">DJ</span>
       <button id="salir" class="fantasma pequeno">Cerrar sesión</button>
@@ -36,6 +37,8 @@
       <button role="tab" aria-selected="false" data-seccion="fichas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z M9 10a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M7.5 18c1.5-3 7.5-3 9 0"/></svg><span class="rail-texto">Fichas</span></button>
       <button role="tab" aria-selected="false" data-seccion="solicitudes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z M9 9h6 M9 13h6 M9 17h3"/></svg><span class="rail-texto">Solicitudes</span></button>
       <button role="tab" aria-selected="false" data-seccion="historial"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v4l3 2 M3.5 12a8.5 8.5 0 1 0 2.5-6 M3 3.5V8h4.5"/></svg><span class="rail-texto">Historial</span></button>
+      <button role="tab" aria-selected="false" data-seccion="sonidos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h4l5 4v-13l-5 4z M16.5 9a4 4 0 0 1 0 6 M19 6.5a8 8 0 0 1 0 11"/></svg><span class="rail-texto">Sonidos</span></button>
+      <button role="tab" aria-selected="false" data-seccion="multimedia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M10 8.5l5.5 3.5-5.5 3.5z"/></svg><span class="rail-texto">Multimedia</span></button>
       <span class="rail-grupo">Preparar</span>
       <button role="tab" aria-selected="false" data-seccion="biblioteca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h5v14H4z M10 5h5v14h-5z M16 6l3.5-1 3 13-3.5 1z"/></svg><span class="rail-texto">Biblioteca</span></button>
       <button role="tab" aria-selected="false" data-seccion="mundo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M3.6 9h16.8 M3.6 15h16.8 M12 3a14 14 0 0 1 0 18 M12 3a14 14 0 0 0 0 18"/></svg><span class="rail-texto">Mundo</span></button>
@@ -43,10 +46,8 @@
       <button role="tab" aria-selected="false" data-seccion="puente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17c3-6 15-6 18 0 M6 13v4 M12 11v6 M18 13v4 M2 17h20"/></svg><span class="rail-texto">Puente</span> <span id="puente-contador" class="contador-puente oculto">0</span></button>
       <button role="tab" aria-selected="false" data-seccion="usuarios"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8a3 3 0 1 0 0.01 0 M3 19c1-4 11-4 12 0 M16 6a2.5 2.5 0 1 1 0 5 M17 14c2 .3 3.5 1.8 4 4.5"/></svg><span class="rail-texto">Usuarios</span></button>
       <span class="rail-grupo">Pronto</span>
-      <button role="tab" disabled title="Próximamente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h4l5 4v-13l-5 4z M16.5 9a4 4 0 0 1 0 6 M19 6.5a8 8 0 0 1 0 11"/></svg><span class="rail-texto">Sonidos</span></button>
       <button role="tab" disabled title="Próximamente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z M8 9.5h8 M8 12.5h5"/></svg><span class="rail-texto">Chats</span></button>
       <button role="tab" disabled title="Próximamente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16v11H4z M4 9l2-5h12l2 5 M10 13h4"/></svg><span class="rail-texto">Objetos</span></button>
-      <button role="tab" disabled title="Próximamente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M10 8.5l5.5 3.5-5.5 3.5z"/></svg><span class="rail-texto">Multimedia</span></button>
       <button role="tab" disabled title="Próximamente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h5v5H4z M15 15h5v5h-5z M9 6.5h4a2 2 0 0 1 2 2v6.5"/></svg><span class="rail-texto">Progreso</span></button>
       <button role="tab" disabled title="Próximamente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5z M9 9h6 M9 13h6 M9 17h4"/></svg><span class="rail-texto">Notas</span></button>
     </nav>
@@ -86,6 +87,16 @@
         </form>
       </section>
     </div>
+
+    <section class="oculto" id="seccion-sonidos" aria-labelledby="titulo-sonidos" style="display:flex;flex-direction:column;gap:14px">
+      <div class="panel"><h2 id="titulo-sonidos">Sonidos y ambiente</h2><p class="suave">Lo que pulses aquí suena en la Mesa de todos. La botonera también se puede sacar en miniatura, en otra ventana o flotando encima de todo.</p></div>
+      <div class="amb" id="amb-seccion"></div>
+    </section>
+
+    <section class="oculto" id="seccion-multimedia" aria-labelledby="titulo-multimedia" style="display:flex;flex-direction:column;gap:14px">
+      <div class="panel"><h2 id="titulo-multimedia">Multimedia</h2><p class="suave">Vídeos e imágenes que se muestran a pantalla completa en la Mesa de todos.</p></div>
+      <div class="amb" id="mm-panel"></div>
+    </section>
 
     <section id="seccion-mesa" aria-label="Partida" style="display:flex;flex-direction:column;gap:14px">
       <div class="panel mesa-barra">
@@ -391,5 +402,6 @@
     </footer>
   </div>
   <script type="module" src="js/dj.js"></script>
+  <script type="module" src="js/ambiente-dj.js"></script>
 </body>
 </html>
