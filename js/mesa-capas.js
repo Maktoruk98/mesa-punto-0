@@ -285,7 +285,10 @@ function leerCarta(clave) {
   fondo.innerHTML = `<div class="mj-carta-grande" style="--color:${c.color}" role="dialog" aria-modal="true">
     <span class="tipo">${escapar(c.tipo)}</span>
     ${c.html}
-    <button type="button" class="mj-boton-fino" data-cerrar-dialogo style="margin-top:8px;min-height:46px">Volver a las cartas</button>
+    <div class="mj-fila dos" style="margin-top:8px">
+      <button type="button" class="mj-boton-fino si" data-accion="usar-carta" data-titulo="${escapar(c.titulo)}" style="min-height:46px">Usarla (avisar a la mesa)</button>
+      <button type="button" class="mj-boton-fino" data-cerrar-dialogo style="min-height:46px">Volver a las cartas</button>
+    </div>
   </div>`;
   raiz().append(fondo);
   fondo.querySelector("button")?.focus();
@@ -622,6 +625,12 @@ function alPulsar(ev) {
   else if (a === "atras") accionAtras();
   else if (a === "anunciar") anunciar();
   else if (a === "leer") leerCarta(b.dataset.clave);
+  else if (a === "usar-carta") {
+    const p = ctx.personaje;
+    addDoc(collection(db, "tiradas"), { tipo: "anuncio", autorUid: ctx.uid, autor: p?.nombre || ctx.usuario || "", titulo: `usa ${b.dataset.titulo}`, total: "", oculta: false, cuando: serverTimestamp() })
+      .then(cerrarCapa)
+      .catch(() => { b.textContent = "No se ha podido avisar"; });
+  }
   else if (a === "centrar-grupo") pintarUbicacion(true);
   else if (a === "quitar-cuenta") {
     updateDoc(doc(db, "mesa", "estado"), { cuentaAtras: null }).then(cerrarCapa).catch(() => {

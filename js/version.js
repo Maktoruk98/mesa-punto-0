@@ -1,7 +1,7 @@
 // Aviso de versión nueva. GitHub Pages guarda los archivos en caché unos minutos:
 // si la web se ha actualizado y este navegador aún tiene la versión anterior, se avisa
 // para recargar (Ctrl+F5), así nadie juega con un código viejo.
-export const VERSION = "2026-12-09.6";
+export const VERSION = "2026-12-09.7";
 
 let avisado = false;
 
