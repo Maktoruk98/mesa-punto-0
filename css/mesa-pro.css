@@ -288,3 +288,7 @@ body.pro::after {
 .progreso-obj.estado-descartado { opacity: .5; }
 .progreso-nueva { flex: 0 0 160px; min-height: 80px; border-style: dashed; }
 @media (max-width: 800px) { .notas { grid-template-columns: 1fr; } }
+
+.cabina-entrada { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: var(--texto); border: 1px solid rgba(60, 201, 176, .45) !important; background: linear-gradient(135deg, rgba(60, 201, 176, .14), rgba(155, 135, 245, .08)) !important; }
+.cabina-entrada strong { font: 800 20px Manrope, sans-serif; color: var(--acento-claro); }
+.cabina-entrada:hover { border-color: var(--acento) !important; }

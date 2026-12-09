@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Punto 0 · Cabina del DJ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilo.css">
+  <link rel="stylesheet" href="css/mesa-pro.css">
+  <link rel="stylesheet" href="css/cabina.css">
+</head>
+<body class="pro cabina">
+  <header class="cb-cabecera">
+    <a class="cb-boton" href="dj-nueva.html" aria-label="Volver a la Vista del DJ">← Vista del DJ</a>
+    <button id="cb-escena" type="button" class="cb-escena" title="Cambiar la escena que ven los jugadores">
+      <span class="cb-etq">Escena</span><strong id="cb-escena-titulo">Sin título</strong>
+    </button>
+    <button id="cb-mesa" type="button" class="cb-boton cb-mesa">Mesa cerrada</button>
+    <div class="cb-hueco"></div>
+    <button id="cb-mensajes" type="button" class="cb-boton">Mensajes <span id="cb-mensajes-n" class="cb-contador oculto">0</span></button>
+    <button id="amb-mini-rapida" type="button" class="cb-boton">Botonera</button>
+    <button id="cb-pantallas" type="button" class="cb-boton" title="Repartir la cabina en tus pantallas">Pantallas</button>
+    <div class="cb-tamano" role="group" aria-label="Tamaño">
+      <button id="cb-menos" type="button" class="cb-boton" aria-label="Más pequeño">A−</button>
+      <button id="cb-mas" type="button" class="cb-boton" aria-label="Más grande">A+</button>
+    </div>
+    <button id="cb-ayuda" type="button" class="cb-boton" aria-label="Atajos de teclado">?</button>
+  </header>
+
+  <p id="estado" class="cb-aviso oculto" role="alert"></p>
+
+  <main id="cb-rejilla" class="cb-rejilla">
+    <section class="cb-bloque cb-jugadores" data-bloque="jugadores" aria-labelledby="cb-t-jugadores">
+      <div class="cb-bloque-cabeza"><h2 id="cb-t-jugadores">Jugadores</h2><button type="button" class="cb-sacar" data-sacar="jugadores" title="Abrir en otra ventana" aria-label="Abrir Jugadores en otra ventana">↗</button></div>
+      <div id="cb-jugadores" class="cb-pjs"></div>
+    </section>
+
+    <section class="cb-bloque cb-enemigos" data-bloque="enemigos" aria-labelledby="cb-t-enemigos">
+      <div class="cb-bloque-cabeza">
+        <h2 id="cb-t-enemigos">Enemigos</h2>
+        <button id="cb-anadir" type="button" class="cb-boton cb-principal">+ Enemigo</button>
+        <button id="cb-derrotados" type="button" class="cb-boton oculto">Quitar derrotados</button>
+        <button type="button" class="cb-sacar" data-sacar="enemigos" title="Abrir en otra ventana" aria-label="Abrir Enemigos en otra ventana">↗</button>
+      </div>
+      <div id="cb-enemigos" class="cb-advs"></div>
+    </section>
+
+    <div class="cb-lado">
+      <section class="cb-bloque cb-miedo" data-bloque="miedo" aria-labelledby="cb-t-miedo">
+        <div class="cb-bloque-cabeza"><h2 id="cb-t-miedo">Miedo <span id="cb-miedo-n" class="cb-numero">0</span></h2><button type="button" class="cb-sacar" data-sacar="miedo" title="Abrir en otra ventana" aria-label="Abrir Miedo en otra ventana">↗</button></div>
+        <div id="cb-miedo" class="cb-rombos"></div>
+        <div class="cb-dos">
+          <button type="button" class="cb-boton cb-grande" data-miedo="-1">− Miedo <kbd>Q</kbd></button>
+          <button type="button" class="cb-boton cb-grande cb-morado" data-miedo="1">+ Miedo <kbd>W</kbd></button>
+        </div>
+      </section>
+
+      <section class="cb-bloque cb-cuenta" data-bloque="cuenta" aria-labelledby="cb-t-cuenta">
+        <div class="cb-bloque-cabeza"><h2 id="cb-t-cuenta">Cuenta atrás</h2><button type="button" class="cb-sacar" data-sacar="cuenta" title="Abrir en otra ventana" aria-label="Abrir Cuenta atrás en otra ventana">↗</button></div>
+        <div id="cb-cuenta"></div>
+      </section>
+
+      <section class="cb-bloque cb-guion" data-bloque="guion" aria-labelledby="cb-t-guion">
+        <div class="cb-bloque-cabeza"><h2 id="cb-t-guion">Guion de la escena</h2><button type="button" class="cb-sacar" data-sacar="guion" title="Abrir en otra ventana" aria-label="Abrir Guion en otra ventana">↗</button></div>
+        <ol id="cb-guion" class="cb-pasos"></ol>
+        <form id="cb-guion-nuevo" class="cb-form-linea">
+          <label class="sr-solo" for="cb-guion-texto">Nuevo paso</label>
+          <input id="cb-guion-texto" placeholder="Qué tiene que pasar…" autocomplete="off">
+          <button type="submit" class="cb-boton">Añadir</button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <div id="cb-modal" class="cb-modal-fondo oculto"></div>
+  <!-- Para la botonera en miniatura (ambiente-dj.js) -->
+  <div id="amb-seccion-oculta" hidden></div>
+
+  <script type="module" src="js/cabina.js"></script>
+  <script type="module" src="js/ambiente-dj.js"></script>
+</body>
+</html>

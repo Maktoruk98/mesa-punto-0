@@ -172,6 +172,8 @@ function htmlAdvDJ(e) {
 }
 
 function pintar() {
+  oyentes.forEach((f) => f());
+  if (!$("escena-lista")) return; // en la Cabina no hay esta lista: solo avisa a los oyentes
   const todas = lista();
   const vivos = todas.filter((x) => !(x.vidaMax && x.vida >= x.vidaMax)).length;
   $("escena-titulo").textContent = todas.length ? `Adversarios en escena (${todas.length})` : "Adversarios en escena";
@@ -187,7 +189,6 @@ function pintar() {
     medida: (e) => Number(e.inst.vida) || 0,
     estado: (e) => (e.inst.vidaMax && e.inst.vida >= e.inst.vidaMax ? "derrotado" : "activo")
   });
-  oyentes.forEach((f) => f());
 }
 
 function cambiar(id, clave, delta) {
@@ -241,6 +242,36 @@ export function datosInstancia(id) {
 }
 
 function aplicarDano(id, valor) { danarInstancia(id, valor); }
+
+// Para la Cabina: marcar Vida por nivel (Menor 1, Mayor 2, Severo 3), sumar o quitar, estados, ocultar y sacar.
+export function marcarNivel(id, marcas) {
+  const x = instancias[id];
+  if (!x) return null;
+  if (umbralEsbirro(x)) return danarInstancia(id, umbralEsbirro(x));
+  const despues = Math.min(Number(x.vidaMax) || 0, (Number(x.vida) || 0) + marcas);
+  guardar({ [id]: { vida: despues } });
+  return { derrotado: despues >= x.vidaMax };
+}
+export function cambiarInstancia(id, clave, delta) { cambiar(id, clave, delta); }
+export function alternarCondicionInstancia(id, cond) { alternarCondicion(id, cond); }
+export function alternarVisible(id) { if (instancias[id]) guardar({ [id]: { visible: instancias[id].visible === false } }); }
+export function sacarInstancia(id) { guardar({}, [id]); }
+export function sacarDerrotados() { guardar({}, lista().filter((x) => x.vidaMax && x.vida >= x.vidaMax).map((x) => x.id)); }
+export function avisoInstancia(id) { return avisos[id] || ""; }
+export function esbirro(x) { return umbralEsbirro(x); }
+
+// Solo los datos (sin la lista del panel): para la Cabina.
+let soloDatos = false;
+export function iniciarDatosEscena() {
+  if (soloDatos) return;
+  soloDatos = true;
+  onSnapshot(collection(db, "escenaDJ"), (s) => {
+    instancias = {};
+    s.forEach((d) => { instancias[d.id] = d.data(); });
+    cargada = true;
+    pintar();
+  }, () => {});
+}
 
 function alternarCondicion(id, cond) {
   const x = instancias[id];
