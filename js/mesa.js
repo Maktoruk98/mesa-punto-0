@@ -582,7 +582,7 @@ function iniciarDJ(uid) {
   $("m-abrir").addEventListener("click", async () => {
     $("m-abrir").disabled = true;
     try {
-      await setDoc(doc(db, "mesa", "estado"), { abierta: true, abiertaEn: serverTimestamp(), cerradaEn: null, djLatido: serverTimestamp() });
+      await setDoc(doc(db, "mesa", "estado"), { abierta: true, abiertaEn: serverTimestamp(), cerradaEn: null, djLatido: serverTimestamp() }, { merge: true });
     } catch { avisar("No se ha podido abrir la mesa."); }
     $("m-abrir").disabled = false;
   });

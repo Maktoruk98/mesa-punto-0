@@ -115,7 +115,8 @@ async function abrirOCerrar() {
   if (!mesa.abierta) {
     confirmarCierre = false;
     try {
-      await setDoc(doc(db, "mesa", "estado"), { abierta: true, abiertaEn: serverTimestamp(), cerradaEn: null, djLatido: serverTimestamp() });
+      // merge: conserva el Miedo (en Daggerheart pasa de una sesión a otra), la escena y la cuenta atrás.
+      await setDoc(doc(db, "mesa", "estado"), { abierta: true, abiertaEn: serverTimestamp(), cerradaEn: null, djLatido: serverTimestamp() }, { merge: true });
     } catch (e) {
       $("estado").textContent = "No se ha podido abrir la mesa.";
     }
@@ -129,7 +130,7 @@ async function abrirOCerrar() {
   }
   confirmarCierre = false;
   const lote = writeBatch(db);
-  lote.set(doc(db, "mesa", "estado"), { abierta: false, abiertaEn: mesa.abiertaEn || null, cerradaEn: serverTimestamp(), djLatido: null });
+  lote.set(doc(db, "mesa", "estado"), { abierta: false, abiertaEn: mesa.abiertaEn || null, cerradaEn: serverTimestamp(), djLatido: null }, { merge: true });
   for (const [uid, pr] of Object.entries(presencias)) if (pr.enMesa) lote.update(doc(db, "presencia", uid), { enMesa: false });
   try {
     await lote.commit();

@@ -729,3 +729,11 @@ mark.resaltado-busqueda.resaltado-actual { background: var(--esperanza); color: 
 .mapa-error { color: #FF9C90; font-size: 13px; margin: 6px 0; }
 .mapa-viaje-progreso { height: 10px; border-radius: 999px; background: rgba(255, 255, 255, .08); overflow: hidden; margin: 10px 0 6px; }
 .mapa-viaje-progreso span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #2a9d8a, #3cc9b0); transition: width .1s linear; }
+
+/* Mapa en vista Nocturna: controles oscuros, sin el contraste de los botones blancos */
+.mapa-lienzo.noche .mapa-ctrl button { background: rgba(20, 24, 33, .94); color: #c9d1dc; box-shadow: 0 1px 6px rgba(0, 0, 0, .6); }
+.mapa-lienzo.noche .mapa-ctrl button:hover:not(:disabled) { background: #1f2533; }
+.mapa-lienzo.noche .mapa-ctrl button[aria-pressed="true"] { background: rgba(60, 201, 176, .18); color: #3cc9b0; }
+.mapa-lienzo.noche .mapa-ctrl-zoom button + button { border-top-color: #2a3140; }
+.mapa-lienzo.noche .mapa-ctrl-vistas, .mapa-lienzo.noche .mapa-ctrl-zoom { box-shadow: 0 1px 6px rgba(0, 0, 0, .6); }
+.mapa-lienzo.noche .mapa-capas { background: rgba(20, 24, 33, .96); color: #c9d1dc; box-shadow: 0 2px 10px rgba(0, 0, 0, .6); }

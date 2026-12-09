@@ -595,6 +595,7 @@ async function ponerVista(v) {
   vista = v;
   try { localStorage.setItem("mapa-vista", v); } catch { /* nada */ }
   document.querySelectorAll("#mapa-vistas [data-vista]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.vista === v)));
+  $("mapa-lienzo")?.classList.toggle("noche", v === "noche");
   pintarLeyenda();
   if ((v === "topo" || v === "aire") && !topoDatos) {
     if (!cargandoTopo) cargandoTopo = cargarTopo(VERSION).then((d) => { topoDatos = d; visor.topo = d; }).catch((e) => { console.error(e); cargandoTopo = null; });
