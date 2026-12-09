@@ -77,6 +77,23 @@ service cloud.firestore {
       allow write: if esDJ();
     }
 
+    // Mensajes: del DJ a un jugador (para = uid), a todos (para = 'todos') o de un jugador al DJ (para = 'dj').
+    // También los avisos de objetos que reparte el DJ (tipo = 'objeto').
+    match /mensajes/{id} {
+      allow read: if esDJ() || (conSesion() && (
+        resource.data.para == request.auth.uid || resource.data.para == 'todos' || resource.data.de == request.auth.uid
+      ));
+      allow create: if esDJ() || (
+        conSesion() && request.resource.data.de == request.auth.uid && request.resource.data.para == 'dj'
+        && request.resource.data.keys().hasOnly(['de', 'para', 'texto', 'autor', 'tipo', 'en', 'leido'])
+      );
+      allow update: if esDJ() || (
+        conSesion() && resource.data.para == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['leido'])
+      );
+      allow delete: if esDJ();
+    }
+
     // Las contraseñas solo las ve el DJ.
     match /credenciales/{uid} {
       allow read, write: if esDJ();

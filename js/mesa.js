@@ -15,6 +15,7 @@ import { vigilarVersion } from "./version.js";
 import { iniciarCapas, abrirCapa } from "./mesa-capas.js";
 import { crearNarrador } from "./narrador.js";
 import { iniciarAmbienteMesa, refrescarAmbienteMesa } from "./mesa-ambiente.js";
+import { iniciarMensajes } from "./mesa-mensajes.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   doc, collection, onSnapshot, setDoc, updateDoc, serverTimestamp, query, orderBy, limit
@@ -460,6 +461,7 @@ function iniciarJugador(uid) {
   prepararSala();
   iniciarVisor({ activo: () => e.dentro, registro: "m-registro" });
   escucharCriticos();
+  iniciarMensajes({ uid, nombre: () => e.personaje?.nombre || e.usuario || "" });
 
   let dejarFicha = null;
   onSnapshot(collection(db, "biblioteca"), (s) => {
