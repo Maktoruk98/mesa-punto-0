@@ -42,14 +42,13 @@
       <button role="tab" aria-selected="false" data-seccion="chats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z M8 9.5h8 M8 12.5h5"/></svg><span class="rail-texto">Chats</span> <span id="chats-contador" class="contador-puente oculto">0</span></button>
       <button role="tab" aria-selected="false" data-seccion="objetos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16v11H4z M4 9l2-5h12l2 5 M10 13h4"/></svg><span class="rail-texto">Objetos</span></button>
       <span class="rail-grupo">Preparar</span>
+      <button role="tab" aria-selected="false" data-seccion="progreso"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h5v5H4z M15 15h5v5h-5z M9 6.5h4a2 2 0 0 1 2 2v6.5"/></svg><span class="rail-texto">Progreso</span></button>
+      <button role="tab" aria-selected="false" data-seccion="notas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5z M9 9h6 M9 13h6 M9 17h4"/></svg><span class="rail-texto">Notas</span></button>
       <button role="tab" aria-selected="false" data-seccion="biblioteca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h5v14H4z M10 5h5v14h-5z M16 6l3.5-1 3 13-3.5 1z"/></svg><span class="rail-texto">Biblioteca</span></button>
       <button role="tab" aria-selected="false" data-seccion="mundo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M3.6 9h16.8 M3.6 15h16.8 M12 3a14 14 0 0 1 0 18 M12 3a14 14 0 0 0 0 18"/></svg><span class="rail-texto">Mundo</span></button>
       <button role="tab" aria-selected="false" data-seccion="mapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 10a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/></svg><span class="rail-texto">Mapa</span></button>
       <button role="tab" aria-selected="false" data-seccion="puente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17c3-6 15-6 18 0 M6 13v4 M12 11v6 M18 13v4 M2 17h20"/></svg><span class="rail-texto">Puente</span> <span id="puente-contador" class="contador-puente oculto">0</span></button>
       <button role="tab" aria-selected="false" data-seccion="usuarios"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8a3 3 0 1 0 0.01 0 M3 19c1-4 11-4 12 0 M16 6a2.5 2.5 0 1 1 0 5 M17 14c2 .3 3.5 1.8 4 4.5"/></svg><span class="rail-texto">Usuarios</span></button>
-      <span class="rail-grupo">Pronto</span>
-      <button role="tab" disabled title="Próximamente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h5v5H4z M15 15h5v5h-5z M9 6.5h4a2 2 0 0 1 2 2v6.5"/></svg><span class="rail-texto">Progreso</span></button>
-      <button role="tab" disabled title="Próximamente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5z M9 9h6 M9 13h6 M9 17h4"/></svg><span class="rail-texto">Notas</span></button>
     </nav>
 
     <main class="app-contenido">
@@ -106,6 +105,16 @@
     <section class="oculto" id="seccion-objetos" aria-labelledby="titulo-objetos" style="display:flex;flex-direction:column;gap:14px">
       <div class="panel"><h2 id="titulo-objetos">Objetos</h2><p class="suave">Lo que repartes durante la partida: se apunta en la ficha del jugador y le llega un aviso.</p></div>
       <div class="amb" id="objetos-panel"></div>
+    </section>
+
+    <section class="oculto" id="seccion-progreso" aria-labelledby="titulo-progreso" style="display:flex;flex-direction:column;gap:14px">
+      <div class="panel"><h2 id="titulo-progreso">Progreso</h2><p class="suave">Los objetivos de la campaña por partes, para no perder el hilo. Pulsa el estado de un objetivo para cambiarlo. Solo lo ves tú.</p></div>
+      <div id="progreso-panel"></div>
+    </section>
+
+    <section class="oculto" id="seccion-notas" aria-labelledby="titulo-notas" style="display:flex;flex-direction:column;gap:14px">
+      <div class="panel"><h2 id="titulo-notas">Notas del DJ</h2><p class="suave">Tus notas, en carpetas. Solo las ves tú.</p></div>
+      <div id="notas-panel"></div>
     </section>
 
     <section id="seccion-mesa" aria-label="Partida" style="display:flex;flex-direction:column;gap:14px">
@@ -414,5 +423,6 @@
   <script type="module" src="js/dj.js"></script>
   <script type="module" src="js/ambiente-dj.js"></script>
   <script type="module" src="js/mensajes-dj.js"></script>
+  <script type="module" src="js/notas-dj.js"></script>
 </body>
 </html>

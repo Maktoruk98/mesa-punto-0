@@ -261,3 +261,30 @@ body.pro::after {
 .objetos-lista li { flex-wrap: wrap; }
 .objetos-publico { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #9aa3b2; }
 @media (max-width: 800px) { .chats { grid-template-columns: 1fr; } }
+
+/* Notas del DJ y Progreso (notas-dj.js) */
+.notas { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 14px; min-height: 480px; }
+.notas-lado, .notas-editor { padding: 14px; border-radius: 14px; background: linear-gradient(170deg, #1b2030, #141823); border: 1px solid rgba(255, 255, 255, .08); display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.notas-botones { display: flex; gap: 8px; }
+.notas-arbol, .notas-arbol ul { list-style: none; margin: 0; padding: 0; }
+.notas-item { width: 100%; text-align: left; min-height: 34px; border: 0; background: transparent; border-radius: 8px; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.notas-item:hover { background: rgba(255, 255, 255, .05); }
+.notas-item.elegida { background: rgba(60, 201, 176, .14); color: #3cc9b0; }
+.notas-pie { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; justify-content: space-between; }
+.progreso { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 8px; align-items: flex-start; }
+.progreso-parte { flex: 0 0 320px; display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 14px; background: linear-gradient(170deg, #1b2030, #141823); border: 1px solid rgba(255, 255, 255, .08); }
+.progreso-cabeza { display: flex; gap: 6px; }
+.progreso-nombre { flex: 1; font-weight: 800; font-size: 16px; background: transparent; border-color: transparent; }
+.progreso-barra { height: 8px; border-radius: 999px; background: rgba(255, 255, 255, .08); overflow: hidden; }
+.progreso-barra span { display: block; height: 100%; background: linear-gradient(90deg, #2a9d8a, #3cc9b0); transition: width .4s; }
+.progreso-objetivos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.progreso-obj { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; align-items: start; padding: 8px; border-radius: 10px; background: rgba(255, 255, 255, .03); border-left: 3px solid #4a5563; }
+.progreso-obj textarea { grid-column: 2 / 4; min-height: 0; font-size: 12px; resize: vertical; }
+.progreso-obj input { min-height: 32px; }
+.progreso-estado { min-height: 32px; padding: 0 8px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.progreso-obj.estado-en-curso { border-left-color: #e8a33d; } .progreso-obj.estado-en-curso .progreso-estado { color: #e8a33d; }
+.progreso-obj.estado-hecho { border-left-color: #3cc9b0; } .progreso-obj.estado-hecho .progreso-estado { color: #3cc9b0; }
+.progreso-obj.estado-hecho input { text-decoration: line-through; opacity: .7; }
+.progreso-obj.estado-descartado { opacity: .5; }
+.progreso-nueva { flex: 0 0 160px; min-height: 80px; border-style: dashed; }
+@media (max-width: 800px) { .notas { grid-template-columns: 1fr; } }

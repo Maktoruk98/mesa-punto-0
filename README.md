@@ -21,6 +21,7 @@ Mesa de juego online para la campaña de Daggerheart **Punto 0**: fichas vivas, 
 | `js/mesa-ambiente.js` | La Mesa reproduce lo anterior: efectos, música con fundido (baja durante los vídeos), tinte y viñeta según hora y tensión, flashback en sepia, y vídeos o imágenes a pantalla completa |
 | `js/mensajes-dj.js` | Vista del DJ: Chats (mensajes privados con cada jugador o para todos, en `mensajes`) y Objetos (catálogo en `dj/objetos`; al dar uno se apunta en el inventario de la ficha y el jugador recibe un aviso, opcionalmente visible para toda la mesa) |
 | `js/mesa-mensajes.js` | La Mesa del jugador: avisos al llegar un mensaje u objeto, y la conversación con el DJ (puede responderle en privado) |
+| `js/notas-dj.js` | Vista del DJ: Notas (carpetas anidadas y notas con formato e imágenes, en `notasDJ`) y Progreso (objetivos por partes con su estado, en `dj/progreso`). Solo para el DJ |
 | `js/rutas.js` | Rutas por las calles del mapa base (grafo de calles y A*), tramos en línea recta o por una línea de transporte, y el viaje del grupo: cada pantalla calcula dónde va a partir de la hora de salida y la duración |
 | `js/mesa-capas.js` | Capas a pantalla completa de la Mesa: Acciones en cartas (arma → golpe o carta → objetivo → resumen, y lo anuncia en `tiradas` como `tipo: "anuncio"`), Mis cartas, Mapa (lee `mapaPublico/capas`, vista Nocturna), Inventario y Notas (se guardan en la ficha) y los formularios del DJ |
 | `css/mesa-juego.css` | Estilo de la Mesa |
