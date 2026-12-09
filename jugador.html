@@ -15,7 +15,7 @@
         <span class="marca">PUNTO 0</span>
         <span id="saludo" class="suave">Mesa de juego</span>
       </div>
-      <a href="mesa.html" class="suave" style="font-size:13px">Ir a la Mesa nueva</a>
+      <a href="mesa.html" class="boton-mesa">Entrar en La Mesa</a>
       <button id="salir" class="fantasma">Cerrar sesión</button>
     </header>
 
@@ -26,7 +26,6 @@
 
       <nav id="j-pestanas" class="pestanas" role="tablist" aria-label="Secciones">
         <button role="tab" aria-selected="true" data-pestana="ficha">Ficha</button>
-        <button role="tab" aria-selected="false" data-pestana="mesa">Mesa <span id="jm-punto" class="punto-mesa oculto" title="La mesa está abierta"></span></button>
         <button role="tab" aria-selected="false" data-pestana="solicitudes">Solicitudes de cambio</button>
         <button role="tab" aria-selected="false" data-pestana="historial">Historial</button>
       </nav>
@@ -46,34 +45,6 @@
               <button id="c-guardar" class="principal" type="button">Guardar</button>
             </section>
           </div>
-        </div>
-      </div>
-
-      <div id="p-mesa" class="oculto" style="display:flex;flex-direction:column;gap:14px">
-        <section class="panel mesa-barra">
-          <div class="mesa-estado">
-            <span id="jm-luz" class="mesa-luz" aria-hidden="true"></span>
-            <div><strong id="jm-titulo">Comprobando la mesa…</strong><div id="jm-sub" class="suave" style="font-size:13px" role="status"></div></div>
-          </div>
-          <div id="jm-miedo" class="miedo-contador oculto" title="Miedo del DJ"></div>
-          <button id="jm-boton" class="principal oculto" type="button">Entrar en la mesa</button>
-        </section>
-        <p id="jm-vacia" class="suave mesa-vacia"></p>
-        <div id="jm-juego" class="mesa-juego oculto">
-          <div class="mesa-juego-principal">
-            <div id="jm-rejilla" class="rejilla-cartas-mesa" aria-live="polite"></div>
-            <section id="jm-escena" class="escena-jugador oculto" aria-labelledby="jm-escena-titulo">
-              <h2 id="jm-escena-titulo">Adversarios</h2>
-              <div id="jm-adv" class="rejilla-adv-mesa publica" aria-live="polite"></div>
-            </section>
-          </div>
-          <aside class="mesa-juego-lado">
-            <section id="jm-tirar" class="panel tirar" aria-label="Tirar dados"></section>
-            <section class="panel registro">
-              <h2>Últimas tiradas</h2>
-              <ul id="jm-registro" class="registro-tiradas"></ul>
-            </section>
-          </aside>
         </div>
       </div>
 

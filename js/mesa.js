@@ -550,7 +550,7 @@ function iniciarDJ(uid) {
   document.body.classList.add("es-dj");
   document.querySelectorAll(".solo-dj").forEach((el) => el.classList.remove("oculto"));
   const volver = $("m-volver");
-  volver.href = "dj-nueva.html";
+  volver.href = "dj.html";
   volver.textContent = "Vista del DJ";
   prepararSala();
 

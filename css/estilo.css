@@ -737,3 +737,7 @@ mark.resaltado-busqueda.resaltado-actual { background: var(--esperanza); color: 
 .mapa-lienzo.noche .mapa-ctrl-zoom button + button { border-top-color: #2a3140; }
 .mapa-lienzo.noche .mapa-ctrl-vistas, .mapa-lienzo.noche .mapa-ctrl-zoom { box-shadow: 0 1px 6px rgba(0, 0, 0, .6); }
 .mapa-lienzo.noche .mapa-capas { background: rgba(20, 24, 33, .96); color: #c9d1dc; box-shadow: 0 2px 10px rgba(0, 0, 0, .6); }
+
+/* Ficha del jugador: botón grande para ir a La Mesa */
+.boton-mesa { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 10px; font-weight: 700; text-decoration: none; color: #06110f; background: linear-gradient(135deg, #3cc9b0, #2a9d8a); margin-left: auto; }
+.boton-mesa:hover { filter: brightness(1.08); }

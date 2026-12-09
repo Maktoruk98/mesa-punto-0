@@ -353,7 +353,7 @@ async function modalEnemigos() {
 function modalMensajes() {
   modal(`<h2>Mensajes sin leer</h2>
     ${noLeidos.length ? `<ul class="cb-lista-advs">${noLeidos.map((m) => `<li><span><b>${escapar(m.autor || "Jugador")}:</b> ${escapar(m.texto)}</span></li>`).join("")}</ul>` : "<p>No tienes mensajes sin leer.</p>"}
-    <div class="cb-botones-fila"><button type="button" class="cb-boton" data-cerrar-modal>Cerrar</button><a class="cb-boton cb-principal" href="dj-nueva.html" target="punto0-dj">Responder en Chats ↗</a></div>`);
+    <div class="cb-botones-fila"><button type="button" class="cb-boton" data-cerrar-modal>Cerrar</button><a class="cb-boton cb-principal" href="dj.html" target="punto0-dj">Responder en Chats ↗</a></div>`);
 }
 
 function modalAyuda() {

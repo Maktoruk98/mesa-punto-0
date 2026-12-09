@@ -8,13 +8,21 @@ Mesa de juego online para la campaña de Daggerheart **Punto 0**: fichas vivas, 
 - Firebase (proyecto `mesa-punto-0`): Authentication con usuario y contraseña, y Firestore como base de datos.
 - Los usuarios los crea el DJ. Internamente se guardan como `usuario@punto0.example.com`; el jugador solo escribe su usuario.
 
+## Las pantallas
+
+- **La Mesa** (`mesa.html`): la partida compartida. Los jugadores entran aquí (sala de espera y juego); el DJ la abre en otra pantalla para verla como ellos y grabarla.
+- **Mi ficha** (`jugador.html`): la ficha completa del jugador fuera de la partida, solicitudes de cambio e historial.
+- **Vista del DJ** (`dj.html`): preparar y gestionar todo lo de la campaña.
+- **Cabina** (`cabina.html`): el DJ dirigiendo la partida, en grande.
+
 ## Archivos
 
 | Archivo | Qué hace |
 | --- | --- |
-| `index.html` | Pantalla de acceso |
-| `dj.html` | Panel del DJ |
-| `mesa.html` | La Mesa (en pruebas): sala de espera (quién está, prueba de sonido, entrar o abrir la mesa) y pantalla de juego: escena con narración, adversarios, el grupo, el panel propio del jugador (casillas a mano, Acciones, Mis cartas, foco, Mapa, Inventario, Notas), cuenta atrás y Miedo. El DJ ve lo mismo sin nada secreto y añade Miedo, Escena, Cuenta atrás y «Modo grabación» |
+| `index.html` | Pantalla de acceso. El DJ va a la Vista del DJ (`dj.html`); los jugadores, a La Mesa (`mesa.html`) |
+| `dj.html` | Vista del DJ: preparar y gestionar (Partida, Fichas, Solicitudes, Historial, Sonidos, Multimedia, Chats, Objetos, Biblioteca, Mundo, Mapa, Puente, Usuarios, Progreso, Notas). Desde aquí se abren la Cabina y La Mesa |
+| `dj-nueva.html` | Dirección antigua: redirige a `dj.html` |
+| `mesa.html` | La Mesa: sala de espera (quién está, prueba de sonido, entrar o abrir la mesa) y pantalla de juego: escena con narración, adversarios, el grupo, el panel propio del jugador (casillas a mano, Acciones, Mis cartas, foco, Mapa, Inventario, Notas), cuenta atrás y Miedo. El DJ ve lo mismo sin nada secreto y añade Miedo, Escena, Cuenta atrás y «Modo grabación» |
 | `js/mesa.js` | La Mesa: presencia (sala y mesa), foco (`presencia.foco`), pintado de la pantalla y controles del DJ (`mesa/estado.escena`, `ambiente`, `cuentaAtras`) |
 | `js/narrador.js`, `audio/narrador/` | El narrador: las frases grabadas por el DJ suenan solas en la Mesa (daño menor/mayor/severo según las casillas de Vida que se marcan de golpe, muerte, estrés al límite, armadura rota, el Miedo crece, condiciones nuevas, crítico, bienvenida). Los audios van con la web, sin Firebase Storage |
 | `js/ambiente-dj.js` | Vista del DJ: secciones Sonidos (narrador, efectos, música en bucle y ambiente de la Mesa: hora, tensión, flashback y duración del cambio) y Multimedia (vídeos de YouTube o archivo e imágenes a pantalla completa). La botonera se abre también en miniatura, en otra ventana o flotante encima de todo. Biblioteca en `ambiente/biblioteca`; lo que suena va por `mesa/sonido`, `mesa/musica`, `mesa/tema` y `mesa/multimedia` |
@@ -26,9 +34,8 @@ Mesa de juego online para la campaña de Daggerheart **Punto 0**: fichas vivas, 
 | `js/rutas.js` | Rutas por las calles del mapa base (grafo de calles y A*), tramos en línea recta o por una línea de transporte, y el viaje del grupo: cada pantalla calcula dónde va a partir de la hora de salida y la duración |
 | `js/mesa-capas.js` | Capas a pantalla completa de la Mesa: Acciones en cartas (arma → golpe o carta → objetivo → resumen, y lo anuncia en `tiradas` como `tipo: "anuncio"`), Mis cartas, Mapa (lee `mapaPublico/capas`, vista Nocturna), Inventario y Notas (se guardan en la ficha) y los formularios del DJ |
 | `css/mesa-juego.css` | Estilo de la Mesa |
-| `dj-nueva.html` | Vista del DJ nueva (en pruebas): barra lateral con Partida (control de la mesa), Fichas, Biblioteca, Mundo, Mapa, Puente…, y el botón «Ver la Mesa» que abre `mesa.html` en otra ventana. Usa los mismos módulos que `dj.html` |
-| `css/mesa-pro.css`, `img/grano.png`, `img/calles.png` | Estilo de la Vista del DJ nueva: degradados, grano y plano de calles (las imágenes también las usa la Mesa) |
-| `jugador.html` | Pantalla del jugador |
+| `css/mesa-pro.css`, `img/grano.png`, `img/calles.png` | Estilo de la Vista del DJ y la Cabina: degradados, grano y plano de calles (las imágenes también las usa la Mesa) |
+| `jugador.html` | Mi ficha (jugador): ficha completa, solicitudes de cambio e historial, con un botón para entrar en La Mesa |
 | `js/firebase.js` | Configuración común y utilidades |
 | `js/config.js` | Interruptores generales. `JUGADORES_A_MANO = true`: los jugadores marcan sus recursos a mano y tiran con sus dados; quedan apagados su panel de tiradas, el aviso de Armadura y el daño automático del DJ a personajes |
 | `js/fichas.js` | Creador de fichas del DJ |
@@ -41,7 +48,6 @@ Mesa de juego online para la campaña de Daggerheart **Punto 0**: fichas vivas, 
 | `js/dados3d.js` | Dados en 3D (d4, d6, d8, d10, d12, d20) con caída, botes y sonido sintetizado |
 | `js/tiradas.js` | Reglas de las tiradas: Dualidad, ventaja/desventaja, fórmulas, daño de arma, d20 y crítico |
 | `js/visor-tiradas.js` | Visor compartido: todos ven caer los dados a la vez, con cartel y registro de tiradas |
-| `js/tirar-jugador.js` | Panel de tiradas del jugador (acción, daño, libre) con efectos automáticos en Esperanza y Estrés |
 | `js/tirar-dj.js` | Tiradas del DJ (ataque contra Evasión, daño con umbrales y Armadura, d20, libre; públicas u ocultas) y Miedo |
 | `js/puente.js` | Puente entre el chat con Claude y la plataforma: bandeja, cambios con «Aplicar», sugerencias, recordatorios y bocadillos |
 | `js/buscador.js` | Buscador general del DJ (cabecera, atajo «/» o Ctrl+K): busca a la vez en Mundo, Fichas, Mapa, Cartas, Adversarios y lo pendiente del Puente, sin tildes ni mayúsculas, y abre el resultado en su sección |
@@ -52,8 +58,6 @@ Mesa de juego online para la campaña de Daggerheart **Punto 0**: fichas vivas, 
 | `js/mapa-dibujo.js` | Dibujo del mapa al estilo Google Maps sobre canvas: capas, zoom por niveles, etiquetas sin solaparse, arrastre y rueda |
 | `js/efectos.js` | Motor de habilidades automatizadas (campo `auto`): modificadores, ventajas, tras impacto, Desplazamiento, Escamas, usos por descanso |
 | `js/resolver-dj.js` | Resolución automática: éxito contra la Dificultad, daño a adversarios por umbrales y daño a personajes con elección de Armadura |
-| `js/armadura-jugador.js` | Aviso al jugador que recibe daño: gastar o no 1 de Armadura (20 s) |
-| `js/mesa-jugador.js` | Pestaña Mesa del jugador: entrar, salir, volver al recargar y ver a los demás |
 | `datos/oficial-nivel1.json` | Contenido oficial de nivel 1 traducido al español, listo para importar |
 | `datos/mapa-relieve.json`, `datos/mapa-topo.png` | Relieve para la vista topográfica: curvas de nivel, rejilla de alturas e imagen sombreada (salen del mismo generador) |
 | `datos/mapa-base.json` | Mapa base fijo: dos islas (tres ciudades en la mayor y dos en la menor), relieve, ríos, calles, edificios y distritos generados según la forma de cada ciudad |

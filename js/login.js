@@ -11,7 +11,7 @@ const error = document.getElementById("error");
 const boton = document.getElementById("entrar");
 
 function irSegunRol(usuario) {
-  window.location.replace(usuario.uid === DJ_UID ? "dj.html" : "jugador.html");
+  window.location.replace(usuario.uid === DJ_UID ? "dj.html" : "mesa.html");
 }
 
 // Si ya hay sesión abierta, entra directamente.
