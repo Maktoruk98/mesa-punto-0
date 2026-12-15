@@ -31,6 +31,13 @@ export const ARCANOS = {
   24: ["XXIV", "El Mundo", "Plenitud"]
 };
 
+// Desplegable «Guía del Tarot» con la lista completa.
+export function htmlGuiaTarot() {
+  const filas = Object.values(ARCANOS).map(([num, nombre, clave]) =>
+    `<li><strong>${num}.</strong> ${escapar(nombre)}: ${escapar(clave)}${nombre === "La Niebla" ? ' <span class="suave">(Inventada)</span>' : ""}</li>`).join("");
+  return `<details class="tarot-guia"><summary>Guía del Tarot</summary><ul>${filas}</ul></details>`;
+}
+
 export function esCartaTarot(nombre) {
   return String(nombre || "").normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase() === "no te tires las cartas";
 }

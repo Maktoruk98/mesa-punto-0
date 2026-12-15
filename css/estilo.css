@@ -752,3 +752,6 @@ mark.resaltado-busqueda.resaltado-actual { background: var(--esperanza); color: 
 .tarot-nombre { font-weight: 600; margin-top: 2px; }
 .tarot-clave { font-size: 12px; opacity: .8; text-transform: uppercase; letter-spacing: .06em; margin-top: 2px; }
 .tarot-dados { font-size: 11px; opacity: .6; margin-top: 6px; }
+.tarot-guia { margin-top: 10px; text-align: left; }
+.tarot-guia summary { cursor: pointer; font-weight: 600; }
+.tarot-guia ul { margin: 8px 0 0; padding-left: 18px; columns: 2; column-gap: 24px; font-size: 13px; line-height: 1.6; }

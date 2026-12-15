@@ -6,7 +6,7 @@ import {
 } from "./comun.js";
 import { crearEjemplo } from "./ejemplo-desplazamiento.js";
 import { crearEjemplo3D } from "./ejemplo-desplazamiento-3d.js";
-import { esCartaTarot, montarTarot, nombreArcano } from "./tarot.js";
+import { esCartaTarot, montarTarot, nombreArcano, htmlGuiaTarot } from "./tarot.js";
 import { iniciarEditores } from "./editor.js";
 import { vigilarVersion } from "./version.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -108,7 +108,7 @@ function pintarFicha() {
 
   const cuerpo = `
     <h2 style="margin:0;font-size:18px">Cartas</h2>
-    ${cartas.length ? cartas.map((c) => `<details class="carta"><summary>${escapar(c.nombre)}</summary><div class="vista-carta">${htmlEntrada(c)}${esCartaTarot(c.nombre) ? '<button type="button" class="pequeno" data-tarot-abrir>Echar las cartas</button><div class="oculto" data-tarot-zona></div>' : ""}</div></details>`).join("") : '<p class="suave" style="margin:0">Sin cartas.</p>'}
+    ${cartas.length ? cartas.map((c) => `<details class="carta"><summary>${escapar(c.nombre)}</summary><div class="vista-carta">${htmlEntrada(c)}${esCartaTarot(c.nombre) ? htmlGuiaTarot() + '<button type="button" class="pequeno" data-tarot-abrir>Echar las cartas</button><div class="oculto" data-tarot-zona></div>' : ""}</div></details>`).join("") : '<p class="suave" style="margin:0">Sin cartas.</p>'}
     <h2 style="margin:8px 0 0;font-size:18px">Rasgos</h2>
     ${propios.length ? propios.map((x) => `<details class="carta"><summary>${escapar(x.nombre)} <span class="suave" style="font-weight:400;font-size:12px">· ${escapar(x.origen)}</span></summary><div class="vista-carta">${formatearTexto(x.texto)}${esDesplazamiento(x.nombre) ? '<button type="button" class="pequeno" data-ejemplo>Ver ejemplo visual</button><div class="oculto" data-ejemplo-zona></div>' : ""}</div></details>`).join("") : '<p class="suave" style="margin:0">Sin rasgos.</p>'}
     ${p.trasfondo ? `<h2 style="margin:8px 0 0;font-size:18px">Trasfondo</h2><div class="vista-carta" style="background:none;padding:0">${formatearTexto(p.trasfondo)}</div>` : ""}`;
