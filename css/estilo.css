@@ -741,3 +741,14 @@ mark.resaltado-busqueda.resaltado-actual { background: var(--esperanza); color: 
 /* Ficha del jugador: botón grande para ir a La Mesa */
 .boton-mesa { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 10px; font-weight: 700; text-decoration: none; color: #06110f; background: linear-gradient(135deg, #3cc9b0, #2a9d8a); margin-left: auto; }
 .boton-mesa:hover { filter: brightness(1.08); }
+
+/* Tirada de tarot de Nyx («No te tires las cartas»): tres cartas en triángulo */
+.tarot { display: grid; gap: 10px; justify-items: center; margin-top: 10px; }
+.tarot-tablero:empty { display: none; }
+.tarot-triangulo { display: grid; gap: 10px; justify-items: center; }
+.tarot-fila { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.tarot-carta { width: 128px; padding: 12px 10px; border-radius: 10px; text-align: center; background: rgba(13, 16, 21, .7); border: 1px solid var(--color, var(--borde)); box-shadow: 0 0 0 1px rgba(0, 0, 0, .3) inset; animation: mesa-entra .35s ease-out; }
+.tarot-num { font-family: "Space Grotesk", "Manrope", sans-serif; font-weight: 700; font-size: 20px; color: var(--color); }
+.tarot-nombre { font-weight: 600; margin-top: 2px; }
+.tarot-clave { font-size: 12px; opacity: .8; text-transform: uppercase; letter-spacing: .06em; margin-top: 2px; }
+.tarot-dados { font-size: 11px; opacity: .6; margin-top: 6px; }

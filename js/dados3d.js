@@ -230,7 +230,9 @@ export async function crearTablero(contenedor, { ancho = 560, alto = 320 } = {})
   }
 
   function marca(dado, html, color) {
-    const p = new THREE.Vector3(dado.grupo.position.x, 0, dado.grupo.position.z + 1.05 * dado.grupo.scale.x).project(camara);
+    // marcaEn: [x, z] opcional, para poner la etiqueta en otro sitio (por ejemplo, entre dos dados).
+    const [mx, mz] = dado.datos.marcaEn || [dado.grupo.position.x, dado.grupo.position.z];
+    const p = new THREE.Vector3(mx, 0, mz + 1.05 * dado.grupo.scale.x).project(camara);
     const el = document.createElement("span");
     el.className = "dado-marca";
     el.innerHTML = html;
@@ -240,7 +242,8 @@ export async function crearTablero(contenedor, { ancho = 560, alto = 320 } = {})
     contenedor.append(el);
   }
 
-  // lista: [{ caras, valor, color, texto (color del número), marca, colorMarca }]
+  // lista: [{ caras, valor, color, texto (color del número), marca, colorMarca, pos, escala, marcaEn }]
+  // pos y escala son opcionales: si no van, los dados se colocan solos en filas.
   async function tirar(lista) {
     rapido = false;
     limpiar();
@@ -253,7 +256,7 @@ export async function crearTablero(contenedor, { ancho = 560, alto = 320 } = {})
       return dado;
     });
     await Promise.all(dados.map((dado, i) => {
-      const { pos, escala } = sitios[i];
+      const { pos, escala } = dado.datos.pos ? { pos: dado.datos.pos, escala: dado.datos.escala || 1 } : sitios[i];
       const destino = dado.orientacion(dado.datos.valor);
       const eje = new THREE.Vector3(Math.random() - 0.5, Math.random() * 0.4, Math.random() - 0.5).normalize();
       const vueltas = Math.PI * 2 * (2 + Math.random() * 1.5);

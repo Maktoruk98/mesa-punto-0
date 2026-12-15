@@ -9,6 +9,7 @@ import { VisorMapa } from "./mapa-dibujo.js";
 import { aplicarViaje, posicionViaje } from "./rutas.js";
 import { CATEGORIAS } from "./mapa.js";
 import { VERSION } from "./version.js";
+import { esCartaTarot, montarTarot, nombreArcano } from "./tarot.js";
 import {
   doc, collection, addDoc, updateDoc, onSnapshot, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -285,12 +286,22 @@ function leerCarta(clave) {
   fondo.innerHTML = `<div class="mj-carta-grande" style="--color:${c.color}" role="dialog" aria-modal="true">
     <span class="tipo">${escapar(c.tipo)}</span>
     ${c.html}
+    ${esCartaTarot(c.titulo) ? '<div data-tarot-zona style="margin-top:10px"></div>' : ""}
     <div class="mj-fila dos" style="margin-top:8px">
       <button type="button" class="mj-boton-fino si" data-accion="usar-carta" data-titulo="${escapar(c.titulo)}" style="min-height:46px">Usarla (avisar a la mesa)</button>
       <button type="button" class="mj-boton-fino" data-cerrar-dialogo style="min-height:46px">Volver a las cartas</button>
     </div>
   </div>`;
   raiz().append(fondo);
+  const zonaTarot = fondo.querySelector("[data-tarot-zona]");
+  if (zonaTarot) {
+    const p = ctx.personaje;
+    montarTarot(zonaTarot, { alEchar: ({ cartas }) => addDoc(collection(db, "tiradas"), {
+      tipo: "anuncio", autorUid: ctx.uid, autor: p?.nombre || ctx.usuario || "",
+      titulo: `se echa las cartas: ${cartas.map((x) => nombreArcano(x.suma)).join(" · ")}`,
+      total: "", oculta: false, cuando: serverTimestamp()
+    }) });
+  }
   fondo.querySelector("button")?.focus();
 }
 

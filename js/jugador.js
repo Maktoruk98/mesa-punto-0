@@ -6,6 +6,7 @@ import {
 } from "./comun.js";
 import { crearEjemplo } from "./ejemplo-desplazamiento.js";
 import { crearEjemplo3D } from "./ejemplo-desplazamiento-3d.js";
+import { esCartaTarot, montarTarot, nombreArcano } from "./tarot.js";
 import { iniciarEditores } from "./editor.js";
 import { vigilarVersion } from "./version.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -107,7 +108,7 @@ function pintarFicha() {
 
   const cuerpo = `
     <h2 style="margin:0;font-size:18px">Cartas</h2>
-    ${cartas.length ? cartas.map((c) => `<details class="carta"><summary>${escapar(c.nombre)}</summary><div class="vista-carta">${htmlEntrada(c)}</div></details>`).join("") : '<p class="suave" style="margin:0">Sin cartas.</p>'}
+    ${cartas.length ? cartas.map((c) => `<details class="carta"><summary>${escapar(c.nombre)}</summary><div class="vista-carta">${htmlEntrada(c)}${esCartaTarot(c.nombre) ? '<button type="button" class="pequeno" data-tarot-abrir>Echar las cartas</button><div class="oculto" data-tarot-zona></div>' : ""}</div></details>`).join("") : '<p class="suave" style="margin:0">Sin cartas.</p>'}
     <h2 style="margin:8px 0 0;font-size:18px">Rasgos</h2>
     ${propios.length ? propios.map((x) => `<details class="carta"><summary>${escapar(x.nombre)} <span class="suave" style="font-weight:400;font-size:12px">· ${escapar(x.origen)}</span></summary><div class="vista-carta">${formatearTexto(x.texto)}${esDesplazamiento(x.nombre) ? '<button type="button" class="pequeno" data-ejemplo>Ver ejemplo visual</button><div class="oculto" data-ejemplo-zona></div>' : ""}</div></details>`).join("") : '<p class="suave" style="margin:0">Sin rasgos.</p>'}
     ${p.trasfondo ? `<h2 style="margin:8px 0 0;font-size:18px">Trasfondo</h2><div class="vista-carta" style="background:none;padding:0">${formatearTexto(p.trasfondo)}</div>` : ""}`;
@@ -400,6 +401,22 @@ function prepararEventos() {
     if (b) tocarCasilla(b.dataset.recurso, Number(b.dataset.i));
   });
   $("f-cuerpo").addEventListener("click", (e) => {
+    const tarot = e.target.closest("[data-tarot-abrir]");
+    if (tarot) {
+      const zona = tarot.nextElementSibling;
+      const abrir = zona.classList.contains("oculto");
+      if (abrir && !zona.dataset.creado) {
+        zona.dataset.creado = "1";
+        montarTarot(zona, { alEchar: ({ cartas }) => addDoc(collection(db, "tiradas"), {
+          tipo: "anuncio", autorUid: uid, autor: personaje?.nombre || usuario || "",
+          titulo: `se echa las cartas: ${cartas.map((c) => nombreArcano(c.suma)).join(" · ")}`,
+          total: "", oculta: false, cuando: serverTimestamp()
+        }) });
+      }
+      zona.classList.toggle("oculto", !abrir);
+      tarot.textContent = abrir ? "Ocultar la tirada" : "Echar las cartas";
+      return;
+    }
     const boton = e.target.closest("[data-ejemplo]");
     if (!boton) return;
     const zona = boton.nextElementSibling;
