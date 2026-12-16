@@ -4,20 +4,23 @@ const PI2 = Math.PI * 2;
 const punto = (r, a) => `${(50 + r * Math.sin(a)).toFixed(2)} ${(50 - r * Math.cos(a)).toFixed(2)}`;
 const arco = (r, de, a) => `M${punto(r, de)}A${r} ${r} 0 ${a - de > Math.PI ? 1 : 0} 1 ${punto(r, a)}`;
 
+// Un tramo encendido lleva encima un filamento más claro, como un tubo de luz.
+const luz = (d, encendido) => (encendido ? `<path class="lleno" d="${d}"/><path class="nucleo" d="${d}"/>` : `<path d="${d}"/>`);
+
 // Aro de Vida. Con `max`, un tramo por casilla (lo que queda, encendido).
 // Sin `max`, un arco continuo con la parte que queda de 0 a 1, para no dar números.
 export function aroVida(valor, max) {
-  const r = 47;
+  const r = 44.5; // el centro del canal del aro de metal
   const parte = max ? valor / max : valor;
   const nivel = parte <= 0 ? "nada" : parte <= 1 / 3 ? "baja" : parte <= 2 / 3 ? "media" : "alta";
   let trazos = "";
   if (max) {
     const paso = PI2 / max, hueco = Math.min(0.14, paso * 0.22);
-    for (let i = 0; i < max; i++) trazos += `<path class="${i < valor ? "lleno" : ""}" d="${arco(r, i * paso + hueco / 2, (i + 1) * paso - hueco / 2)}"/>`;
+    for (let i = 0; i < max; i++) trazos += luz(arco(r, i * paso + hueco / 2, (i + 1) * paso - hueco / 2), i < valor);
   } else {
     trazos = `<circle cx="50" cy="50" r="${r}"/>`;
-    if (parte >= 0.999) trazos += `<circle class="lleno" cx="50" cy="50" r="${r}"/>`;
-    else if (parte > 0) trazos += `<path class="lleno" d="${arco(r, 0, PI2 * parte)}"/>`;
+    if (parte >= 0.999) trazos += `<circle class="lleno" cx="50" cy="50" r="${r}"/><circle class="nucleo" cx="50" cy="50" r="${r}"/>`;
+    else if (parte > 0) trazos += luz(arco(r, 0, PI2 * parte), true);
   }
   return `<svg class="mj-aro ${nivel}" viewBox="0 0 100 100" aria-hidden="true">${trazos}</svg>`;
 }
@@ -49,8 +52,10 @@ export function dibujarMarco(hud) {
   const borde = `M0 ${yIzq + 18}L${xIzq} ${yIzq}A${R} ${R} 0 0 1 ${xCirc} ${yAlto}H${xFin}C${xFin + caida * 0.55} ${yAlto} ${xFin + caida * 0.45} ${yBajo} ${xFin + caida} ${yBajo}H${W}`;
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   svg.querySelector(".relleno").setAttribute("d", `${borde}V${H}H0Z`);
-  svg.querySelector(".linea").setAttribute("d", borde);
+  svg.querySelectorAll(".linea, .sombra, .canto, .filo, .halo").forEach((x) => x.setAttribute("d", borde));
+  const cristal = hud.querySelector(".mj-hud-cristal");
+  if (cristal) cristal.style.clipPath = `path("${borde}V${H}H0Z")`;
   svg.querySelector(".paradas").innerHTML = [[xCirc, yAlto], [xFin, yAlto], [xFin + caida, yBajo]]
-    .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4"/>`).join("");
+    .map(([x, y]) => `<image href="img/mesa/remache.webp" x="${x - 11}" y="${y - 11}" width="22" height="22"/>`).join("");
   hud.style.setProperty("--borde-barra", `${H - yBajo}px`);
 }

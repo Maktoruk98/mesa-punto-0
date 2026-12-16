@@ -92,6 +92,8 @@ function volumen() {
 
 const inicial = (n) => escapar((n || "?").trim().charAt(0).toUpperCase());
 const retratoHtml = (url, nombre) => (url ? `<img src="${escapar(url)}" alt="">` : inicial(nombre));
+// En los medallones, quien no tiene retrato sale como una silueta a contraluz.
+const caraHtml = (url, quien = "persona") => `<img src="${escapar(url || `img/mesa/${quien}.webp`)}" alt="">`;
 
 function cartaPropia() {
   return e.personaje ? cartaDesdePersonaje(e.personaje, e.bib) : null;
@@ -350,7 +352,7 @@ function htmlCompanero(x) {
   const vida = Math.max(0, max - (Number(c.recursos?.vida) || 0));
   const foco = x.foco === "tomado" ? "Tiene el foco" : x.foco === "pedido" ? "Pide el foco" : "";
   return `
-    <div class="mj-medalla">${aroVida(vida, max)}<div class="mj-cara">${retratoHtml(c.retrato, c.nombre)}</div></div>
+    <div class="mj-medalla">${aroVida(vida, max)}<div class="mj-cara">${caraHtml(c.retrato)}</div></div>
     <div class="mj-placa"><strong>${escapar(c.nombre || "?")}</strong></div>
     <div class="mj-cifras">
       <span title="Vida que le queda">${icono("vida")}${vida}/${max}</span>
@@ -366,7 +368,7 @@ function htmlAdversario(x) {
   const pct = Math.max(0, Math.min(1, Number(a.restante ?? 1)));
   const estado = a.derrotado ? "Derrotado" : pct >= 0.999 ? "Ileso" : pct > 2 / 3 ? "Tocado" : pct > 1 / 3 ? "Herido" : "Malherido";
   return `
-    <div class="mj-medalla" role="img" aria-label="${escapar(x.nombre)}: ${estado}">${aroVida(pct, 0)}<div class="mj-cara">${retratoHtml(a.retrato, x.nombre)}</div></div>
+    <div class="mj-medalla" role="img" aria-label="${escapar(x.nombre)}: ${estado}">${aroVida(pct, 0)}<div class="mj-cara">${caraHtml(a.retrato, "agente")}</div></div>
     <div class="mj-placa"><strong>${escapar(x.nombre)}</strong></div>
     ${a.derrotado || (a.condiciones || []).length ? `<div class="mj-estados">${(a.derrotado ? ["Derrotado"] : a.condiciones).map((c) => `<span>${escapar(c)}</span>`).join("")}</div>` : ""}`;
 }
@@ -390,7 +392,7 @@ function pintarPropio() {
   }).join("");
   const html = `
     <div class="mj-yo">
-      <div class="mj-medalla">${aroVida(Math.max(0, vidaMax - valorRecurso(p, "vida")), vidaMax)}<div class="mj-cara">${retratoHtml(c.retrato, c.nombre)}</div></div>
+      <div class="mj-medalla">${aroVida(Math.max(0, vidaMax - valorRecurso(p, "vida")), vidaMax)}<div class="mj-cara">${caraHtml(c.retrato)}</div></div>
       <div class="mj-placa"><strong>${escapar(c.nombre)}</strong></div>
     </div>
     <div class="mj-recursos">

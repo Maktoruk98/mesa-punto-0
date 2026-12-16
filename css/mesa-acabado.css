@@ -1,0 +1,158 @@
+/* La Mesa · acabado: volumen, luz y materiales sobre la misma distribución de mesa-juego.css.
+   Las piezas de metal, los iconos y la ciudad están renderizados en 3D (herramientas/render). Lo que cambia con
+   la partida (Vida, casillas, marco) sigue siendo código. Quitando este archivo se vuelve al aspecto plano. */
+
+:root {
+  --j-fondo: #070b12;
+  --j-panel: #101826;
+  --j-panel-2: #172234;
+  --j-hueco: #05080d;
+  --j-linea: #233248;
+  --j-linea-2: #3a5068;
+  --j-texto: #eef4fb;
+  --j-texto-2: #c2cfde;
+  --j-suave: #94a7bb;
+  --j-acento: #45c4f0;
+  --j-acento-vivo: #a3e6ff;
+  --j-acento-tinta: #03202d;
+  --j-acento-fondo: #0c2a3b;
+  --j-esperanza: #f2aa45;
+  --j-estres: #62b0ff;
+  --j-vida: #ff7079;
+  --j-velo: #070b12e6;
+  --j-velo-2: #070b12b8;
+  --j-nada: #070b1200;
+  --j-brillo: #ffffff2e; --j-filo: #8fd0ff2b; --j-hondo: #000000a6;
+  --j-cristal: linear-gradient(165deg, #22344ad9, #111b2be0 42%, #0a111ce6);
+  --j-metal: linear-gradient(180deg, #33465c, #1b293b 46%, #121c2a 54%, #1a2839);
+  --j-bisel: inset 0 1px 0 var(--j-brillo), inset 0 0 0 1px var(--j-filo), inset 0 -18px 30px #00000040;
+  --j-vuelo: 0 14px 34px var(--j-hondo), 0 2px 5px #00000080;
+  --j-mini: 0 4px 12px #00000080;
+}
+
+/* ---------- la ventana al mundo ---------- */
+.mj-escena { overflow: hidden; }
+.mj-escena::before { inset: -2%; background: url(../img/mesa/ciudad.webp) 50% 58% / cover; opacity: 1; animation: mj-respira 48s ease-in-out infinite alternate; }
+@keyframes mj-respira { from { transform: scale(1); } to { transform: scale(1.045) translateY(-.6%); } }
+.mj-escena::after { background:
+  radial-gradient(120% 85% at 50% 42%, transparent 52%, #03060bb3 100%),
+  linear-gradient(180deg, #050910e0, #05091000 120px),
+  linear-gradient(0deg, #050910f2, #05091000 270px); }
+
+/* ---------- cabecera ---------- */
+.mj-cabecera { background: linear-gradient(180deg, #16243666, transparent); }
+.mj-cabecera::after { content: ""; position: absolute; inset: auto 0 0; height: 1px; background: linear-gradient(90deg, transparent, #7fcfff59 18%, #7fcfff14 50%, #7fcfff59 82%, transparent); }
+.mj-miedo .puntos span { border: 0; width: 12px; height: 12px; background: linear-gradient(135deg, #1c2436, #070a11); box-shadow: inset 1px 1px 0 #ffffff1f, inset 0 0 0 1px #a996ff66, 0 1px 3px #000; }
+.mj-miedo .puntos span.lleno { background: linear-gradient(135deg, #efe9ff, #a78fff 42%, #5a3fd0); box-shadow: inset 1px 1px 0 #ffffffb3, 0 0 9px #9a82ffb3; }
+.mj-cuenta-casillas i { height: 5px; background: #0a1019; box-shadow: inset 0 1px 2px #000, 0 1px 0 #ffffff14; }
+.mj-cuenta-casillas i.llena { background: linear-gradient(180deg, #fff, #a9d6f2); box-shadow: 0 0 7px #a9d6f280; }
+
+/* ---------- medallones: aro de metal, canal con la luz de la Vida y cristal sobre el retrato ---------- */
+.mj-medalla { filter: drop-shadow(0 8px 12px #000000a6); }
+.mj-medalla::after { content: ""; position: absolute; inset: -3%; background: url(../img/mesa/aro.webp) center / 100% 100%; pointer-events: none; }
+.mj-yo .mj-medalla::after { background-image: url(../img/mesa/aro-grande.webp); }
+.mj-cara { inset: 9.5%; background: #0a111c; }
+.mj-cara img { filter: brightness(1.12) contrast(1.04); }
+.mj-cara::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background:
+  radial-gradient(70% 46% at 34% 12%, #ffffff42, #ffffff0a 60%, transparent 62%),
+  radial-gradient(60% 34% at 70% 98%, #62c8ff40, transparent 70%);
+  box-shadow: inset 0 0 14px 3px #000000b3, inset 0 -10px 18px #00000073; }
+.mj-aro { z-index: 2; }
+.mj-aro path, .mj-aro circle { stroke: #0a1523; stroke-width: 4.2; stroke-linecap: butt; }
+.mj-yo .mj-aro path { stroke-width: 4; }
+.mj-aro .lleno { stroke: currentColor; filter: drop-shadow(0 0 2.2px currentColor); }
+.mj-aro .nucleo { stroke: #ffffffd9; stroke-width: 1; }
+.mj-yo .mj-aro .nucleo { stroke-width: .8; }
+.mj-aro path:not(.lleno, .nucleo) { stroke: #13263a; }
+.mj-placa { background: var(--j-metal); border: 0; box-shadow: inset 0 1px 0 #ffffff38, inset 0 0 0 1px #7fb9e033, 0 4px 10px #000000b3; text-shadow: 0 1px 2px #000; }
+.mj-medallon.foco .mj-placa { background: linear-gradient(180deg, #b8ecff, #45c4f0 55%, #1f93c4); text-shadow: none; box-shadow: inset 0 1px 0 #ffffffb3, 0 0 18px #45c4f080; }
+.mj-medallon.pide .mj-placa { box-shadow: inset 0 1px 0 #ffffff38, inset 0 0 0 1px var(--j-esperanza), 0 0 16px #f2aa4559; }
+.mj-cifras, .mj-estados span, .mj-aviso-foco { background: #070b12c7; box-shadow: inset 0 1px 0 #ffffff14; }
+.mj-medallon[data-estado="derrotado"] .mj-medalla { filter: grayscale(1) brightness(.55); }
+
+/* iconos de los recursos, en volumen */
+.mj-icono { fill: none; background: center / contain no-repeat; width: 15px; height: 15px; }
+.mj-icono path { display: none; }
+.mj-icono.vida { background-image: url(../img/mesa/r-vida.webp); } .mj-icono.estres { background-image: url(../img/mesa/r-estres.webp); }
+.mj-icono.esperanza { background-image: url(../img/mesa/r-esperanza.webp); } .mj-icono.armadura { background-image: url(../img/mesa/r-armadura.webp); }
+.mj-recurso .mj-icono { width: 22px; height: 22px; margin: 0 -3px; filter: drop-shadow(0 2px 2px #000000b3); }
+
+/* ---------- el marco ---------- */
+.mj-hud-cristal { position: absolute; inset: 0; pointer-events: none; backdrop-filter: blur(14px) saturate(1.3); background:
+  url(../img/mesa/cepillado.webp), linear-gradient(180deg, #1a2a3dd1 0%, #0d1623e0 38%, #060a11f2 100%); }
+.mj-marco .relleno { fill: none; }
+.mj-marco .sombra { fill: none; stroke: #000000a6; stroke-width: 12; filter: blur(5px); }
+.mj-marco .canto { fill: none; stroke: url(#m-acero); stroke-width: 11; }
+.mj-marco .filo { fill: none; stroke: #eef8ff8c; stroke-width: 1.2; }
+.mj-marco .linea { stroke: #8fdcff; stroke-width: 1.3; }
+.mj-marco .halo { fill: none; stroke: var(--j-acento); stroke-width: 4; filter: blur(3.5px); opacity: .5; }
+.mj-hud.foco .mj-marco .halo { stroke-width: 10; opacity: 1; }
+.mj-hud.pide .mj-marco .halo { stroke: var(--j-esperanza); }
+.mj-hud.pide .mj-marco .linea { stroke: #ffdca8; }
+
+/* casillas: piezas de cristal iluminadas en su canal */
+.mj-casillas button { padding: 7px 2px; }
+.mj-casillas button::before { border: 0; border-radius: 2px; transform: skewX(-16deg); background: linear-gradient(180deg, #04070c, #0d1622); box-shadow: inset 0 1px 3px #000, inset 0 0 0 1px color-mix(in srgb, var(--c) 72%, transparent), 0 1px 0 #ffffff17; transition: background .15s, box-shadow .15s, filter .15s; }
+.mj-casillas button.llena::before { background: linear-gradient(180deg, color-mix(in srgb, var(--c) 45%, white), var(--c) 38%, color-mix(in srgb, var(--c) 62%, black)); box-shadow: inset 0 1px 0 #ffffff99, inset 0 -1px 1px #00000059, 0 0 10px color-mix(in srgb, var(--c) 55%, transparent); }
+.mj-casillas button:hover::before { transform: skewX(-16deg) scaleY(1.18); filter: brightness(1.25); }
+.mj-recurso .nombre, .mj-recurso b, .mj-datos { text-shadow: 0 1px 3px #000; }
+
+/* ---------- herramientas ---------- */
+.mj-herramienta { gap: 2px; text-shadow: 0 1px 3px #000; }
+.mj-herramienta-aro, .mj-herramienta.clave .mj-herramienta-aro, .mj-herramienta.aviso .mj-herramienta-aro, .mj-herramienta[aria-pressed="true"] .mj-herramienta-aro {
+  position: relative; width: 66px; height: 66px; margin-top: -8px; border: 0; background: none; filter: drop-shadow(0 6px 8px #000000b3); transition: transform .18s cubic-bezier(.2, .8, .2, 1), filter .18s; }
+.mj-herramienta svg { display: none; }
+.mj-herramienta-aro::before, .mj-herramienta-aro::after { content: ""; position: absolute; inset: 0; background: center / contain no-repeat; transition: opacity .2s; }
+.mj-herramienta-aro::after { opacity: 0; }
+.mj-herramienta[data-capa="acciones"] .mj-herramienta-aro::before { background-image: url(../img/mesa/acciones-off.webp); } .mj-herramienta[data-capa="acciones"] .mj-herramienta-aro::after { background-image: url(../img/mesa/acciones-on.webp); }
+.mj-herramienta[data-capa="ficha"] .mj-herramienta-aro::before { background-image: url(../img/mesa/ficha-off.webp); } .mj-herramienta[data-capa="ficha"] .mj-herramienta-aro::after { background-image: url(../img/mesa/ficha-on.webp); }
+.mj-herramienta[data-capa="inventario"] .mj-herramienta-aro::before { background-image: url(../img/mesa/inventario-off.webp); } .mj-herramienta[data-capa="inventario"] .mj-herramienta-aro::after { background-image: url(../img/mesa/inventario-on.webp); }
+.mj-herramienta[data-capa="mapa"] .mj-herramienta-aro::before { background-image: url(../img/mesa/mapa-off.webp); } .mj-herramienta[data-capa="mapa"] .mj-herramienta-aro::after { background-image: url(../img/mesa/mapa-on.webp); }
+.mj-herramienta[data-capa="notas"] .mj-herramienta-aro::before { background-image: url(../img/mesa/notas-off.webp); } .mj-herramienta[data-capa="notas"] .mj-herramienta-aro::after { background-image: url(../img/mesa/notas-on.webp); }
+.mj-herramienta[data-capa="botin"] .mj-herramienta-aro::before { background-image: url(../img/mesa/botin-off.webp); } .mj-herramienta[data-capa="botin"] .mj-herramienta-aro::after { background-image: url(../img/mesa/botin-on.webp); }
+.mj-herramienta:hover .mj-herramienta-aro { background: none; transform: translateY(-3px); filter: drop-shadow(0 9px 10px #000000b3) brightness(1.16); }
+.mj-herramienta:active .mj-herramienta-aro { transform: translateY(1px) scale(.97); }
+.mj-herramienta[aria-pressed="true"] .mj-herramienta-aro { filter: drop-shadow(0 0 12px #45c4f099); }
+.mj-herramienta[aria-pressed="true"] .mj-herramienta-aro::after { opacity: 1; }
+.mj-herramienta.aviso .mj-herramienta-aro { filter: drop-shadow(0 0 12px #f2aa4580); }
+.mj-herramienta:focus-visible .mj-herramienta-aro { border-radius: 50%; }
+
+/* ---------- botones ---------- */
+.mj-boton-fino { border: 0; background: var(--j-metal); box-shadow: inset 0 1px 0 #ffffff38, inset 0 0 0 1px #86bfe833, var(--j-mini); text-shadow: 0 1px 2px #000000b3; transition: filter .14s, box-shadow .14s; }
+.mj-boton-fino:hover { background: var(--j-metal); filter: brightness(1.22); box-shadow: inset 0 1px 0 #ffffff52, inset 0 0 0 1px #8fd8ff80, 0 0 14px #45c4f033; }
+.mj-menu .mj-boton-fino { background: none; box-shadow: none; }
+.mj-menu .mj-boton-fino:hover, .mj-menu .mj-boton-fino[aria-expanded="true"] { background: var(--j-metal); box-shadow: inset 0 1px 0 #ffffff38, inset 0 0 0 1px #86bfe833; }
+.mj-boton-fino:disabled { background: #0a101a; box-shadow: inset 0 1px 3px #000, inset 0 0 0 1px #ffffff0f; filter: none; }
+.mj-principal, .mj-boton-fino.si, .mj-boton-fino[aria-pressed="true"] { border: 0; color: var(--j-acento-tinta); text-shadow: 0 1px 0 #ffffff59; background: linear-gradient(180deg, #c4f0ff, #5fd0f7 34%, #2aa5d8 72%, #1c86b6); box-shadow: inset 0 1px 0 #ffffffd9, inset 0 -2px 4px #00344d80, 0 6px 16px #0009, 0 0 20px #45c4f04d; }
+:is(.mj-principal, .mj-boton-fino.si):hover:not(:disabled) { filter: brightness(1.1); background: linear-gradient(180deg, #c4f0ff, #5fd0f7 34%, #2aa5d8 72%, #1c86b6); }
+:is(.mj-principal, .mj-boton-fino.si):disabled { background: #0a101a; color: var(--j-suave); text-shadow: none; box-shadow: inset 0 1px 3px #000, inset 0 0 0 1px #ffffff0f; }
+.mj-boton-foco { border: 0; background: var(--j-metal); color: var(--j-acento-vivo); text-shadow: 0 0 10px #45c4f080, 0 1px 2px #000; box-shadow: inset 0 1px 0 #ffffff47, inset 0 0 0 2px #0a1420, inset 0 0 0 3px #45c4f0a6, inset 0 0 18px #45c4f040, 0 8px 18px #000000a6; }
+.mj-boton-foco:hover { background: var(--j-metal); color: #fff; filter: brightness(1.2); }
+.mj-hud.pide .mj-boton-foco { background: var(--j-metal); box-shadow: inset 0 1px 0 #ffffff47, inset 0 0 0 2px #14100a, inset 0 0 0 3px #f2aa45b3, inset 0 0 18px #f2aa4540, 0 8px 18px #000000a6; text-shadow: 0 1px 2px #000; }
+
+/* ---------- paneles: cristal ahumado con canto ---------- */
+.mj-capa:not([data-tipo="mapa"]) { background: linear-gradient(180deg, #070b12cc, #0a1220b3 45%, #070b12b8); box-shadow: 0 var(--alto-hud) 0 #070b12b8; }
+/* Con una herramienta abierta, la escena se desenfoca entera, como al cambiar el foco de una cámara. */
+.mj-escena::before, .mj-escena img { transition: filter .35s; }
+body:has(.mj-capa:not(.oculto, [data-tipo="mapa"])) .mj-escena::before, body:has(.mj-capa:not(.oculto, [data-tipo="mapa"])) .mj-escena img { filter: blur(14px) saturate(1.2); }
+:is(.mj-ficha-hoja, .mj-botin-lado, .mj-dialogo, .mj-resumen, .mj-bloque, .mj-carta, .mj-sala-caja, .mj-historial, .mj-mapa-lado, .mj-ultimo, .mj-carta-grande) { border: 0; background: var(--j-cristal); box-shadow: var(--j-bisel), var(--j-vuelo); }
+:is(.mj-sala-caja, .mj-ultimo, .mj-mapa-lado) { backdrop-filter: blur(16px); }
+.mj-carta:hover:not(:disabled) { box-shadow: var(--j-bisel), inset 0 0 0 1px var(--j-acento), 0 22px 44px #000000bf, 0 0 26px #45c4f033; }
+:is(.mj-botin-cosa, .mj-hueco:not(.vacio), .mj-fila-hab:not(.quieta, :disabled)) { border-color: transparent; background: linear-gradient(170deg, #24374dd9, #121d2ce6 55%, #0d1622e6); box-shadow: inset 0 1px 0 #ffffff2b, inset 0 0 0 1px #86bfe821, var(--j-mini); }
+.mj-fila-hab:hover:not(:disabled, .quieta), .mj-botin-cosa:hover { background: linear-gradient(170deg, #2c435dd9, #172538e6 55%, #101b2ae6); }
+.mj-botin-cosa[aria-pressed="true"] { background: linear-gradient(170deg, #2c435dd9, #172538e6 55%, #101b2ae6); box-shadow: inset 0 1px 0 #ffffff40, 0 0 0 1px #a3e6ff59, 0 0 24px #45c4f059, var(--j-mini); border-color: var(--j-acento); }
+:is(.mj-botin-cosa.mia, .mj-huecos-grupo.manos .mj-hueco:not(.vacio)) { background: linear-gradient(170deg, #17506dd9, #0d2c3fe6 55%, #0a1f2de6); box-shadow: inset 0 1px 0 #b9edff59, inset 0 0 0 1px #45c4f04d, inset 0 0 30px #45c4f01f, var(--j-mini); }
+.mj-hueco.vacio { border: 0; background: #05090fb3; box-shadow: inset 0 2px 8px #000, inset 0 0 0 1px #ffffff12, 0 1px 0 #ffffff12; }
+.mj-indice button[aria-current="true"] { background: linear-gradient(90deg, #17506dd9, #0d2c3f66); box-shadow: inset 2px 0 0 var(--j-acento), inset 0 1px 0 #ffffff1f; }
+.mj-narra p { background: linear-gradient(90deg, transparent, #060a12d1 14%, #060a12d1 86%, transparent); padding: 14px 64px; border-radius: 0; text-shadow: 0 2px 8px #000; }
+.mj-barra-dj { background: url(../img/mesa/cepillado.webp), linear-gradient(180deg, #1a2a3de6, #070b12f2); box-shadow: inset 0 1px 0 #a3e6ff4d, 0 -10px 30px #00000080; }
+:is(.mj-encima, .mj-bloque, .mj-form, .mj-campo, .mj-chat-escribir) :is(input, textarea) { border: 0; background: #04070cd9; box-shadow: inset 0 2px 7px #000, inset 0 0 0 1px #86bfe826, 0 1px 0 #ffffff12; }
+
+@media (max-width: 1120px) {
+  .mj-hud-cristal { display: none; }
+  .mj-hud { background: url(../img/mesa/cepillado.webp), linear-gradient(180deg, #1a2a3d, #070b12); }
+  .mj-capa:not([data-tipo="mapa"]) { background: linear-gradient(180deg, #0d1724, #070b12); backdrop-filter: none; }
+}
+@media (prefers-reduced-motion: reduce) { .mj-escena::before { animation: none; } }
+/* Sin desenfoque (equipos modestos o preferencia del sistema), el cristal pasa a ser opaco. */
+@media (prefers-reduced-transparency: reduce) { .mj-hud-cristal, .mj-capa, .mj-sala-caja { backdrop-filter: none !important; background-color: var(--j-fondo) !important; } }

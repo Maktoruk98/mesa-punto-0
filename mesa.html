@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Roboto:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/estilo.css">
   <link rel="stylesheet" href="css/mesa-juego.css">
+  <link rel="stylesheet" href="css/mesa-acabado.css">
 </head>
 <body class="juego">
   <!-- Al fondo, la escena a toda pantalla: lo que el DJ enseña (imagen, plano de calles o narración) -->
@@ -79,7 +80,8 @@
     </main>
 
     <section id="m-hud" class="mj-hud oculto" aria-label="Tu personaje">
-      <svg id="m-marco" class="mj-marco" aria-hidden="true"><path class="relleno"/><path class="linea"/><g class="paradas"></g></svg>
+      <div id="m-hud-cristal" class="mj-hud-cristal" aria-hidden="true"></div>
+      <svg id="m-marco" class="mj-marco" aria-hidden="true"><defs><linearGradient id="m-acero" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="204"><stop offset="0" stop-color="#8fa6bd"/><stop offset=".18" stop-color="#3c5066"/><stop offset=".5" stop-color="#1c2a3b"/><stop offset=".7" stop-color="#4d647c"/><stop offset="1" stop-color="#131d29"/></linearGradient></defs><path class="relleno"/><path class="sombra"/><path class="canto"/><path class="filo" transform="translate(0 -4.6)"/><path class="halo"/><path class="linea"/><g class="paradas"></g></svg>
       <div id="m-propio" class="mj-propio"></div>
       <nav class="mj-herramientas" aria-label="Herramientas">
         <button type="button" class="mj-herramienta clave" data-capa="acciones" aria-pressed="false"><span class="mj-herramienta-aro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8.2 4.7v9.6L12 21.5l-8.2-4.7V7.2z M12 7.5l4.4 3.2-1.7 5.1H9.3l-1.7-5.1z"/></svg></span><span>Acciones</span></button>
