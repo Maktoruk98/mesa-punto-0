@@ -54,7 +54,7 @@ function htmlLista() {
     <div class="ev-cab">
       <div><h2 style="margin:0;font-size:18px">Cajones</h2>
       <p class="suave" style="margin:2px 0 0;font-size:13px">Cada cajón es un combate preparado. En La mesa los tienes en el botón «Adversarios».</p></div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap">${yaCargado() || cargando ? "" : '<button type="button" class="pequeno" data-ev="cargar-oneshot">Cargar combates del one-shot</button>'}
+      <div style="display:flex;gap:6px;flex-wrap:wrap">${yaCargado() || cargando ? "" : '<button type="button" class="pequeno" data-ev="cargar-oneshot">${sinFoto() ? "Poner fotos a los enemigos del one-shot" : "Cargar combates del one-shot"}</button>'}
       <button type="button" class="principal pequeno" data-ev="nuevo">Nuevo cajón</button></div>
     </div>
     <div class="ev-rejilla">${lista.length ? lista.map(([id, e]) => `
@@ -238,7 +238,10 @@ async function todoAMesa(eventoId, estadoId) {
 // Mete los adversarios del one-shot (datos/combates-oneshot.json) en la Biblioteca y en el cajón
 // «OneShot - Encuentro de los furgones» (si ya existe, se añaden a lo que tenga). No pisa nada.
 const simple = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, "");
-const yaCargado = () => Object.values(eventos).some((e) => (e.adversarios || []).some((a) => a.uid === "p0f1a"));
+const FOTOS = { "adv-p0-agente-patrulla": "agente-patrulla", "adv-p0-antidisturbios": "antidisturbios", "adv-p0-tirador": "tirador", "adv-p0-sargento": "sargento" };
+const sinFoto = () => Object.keys(FOTOS).some((id) => adversarios[id] && !adversarios[id].retrato)
+  || Object.values(eventos).some((e) => (e.adversarios || []).some((a) => FOTOS[a.advId] && !a.datos?.retrato));
+const yaCargado = () => Object.values(eventos).some((e) => (e.adversarios || []).some((a) => a.uid === "p0f1a")) && !sinFoto();
 let cargando = false;
 async function cargarOneshot() {
   if (cargando) return;
@@ -247,8 +250,16 @@ async function cargarOneshot() {
     const p = await (await fetch("datos/combates-oneshot.json", { cache: "no-store" })).json();
     const porId = {};
     for (const { id, ...d } of p.adversarios) {
-      porId[id] = adversarios[id] || d;
+      porId[id] = adversarios[id] ? { ...adversarios[id], retrato: adversarios[id].retrato || d.retrato } : d;
       if (!adversarios[id]) await setDoc(doc(db, "adversarios", id), { ...d, origen: "propio", editado: false, actualizado: serverTimestamp() });
+      else if (!adversarios[id].retrato && d.retrato) await setDoc(doc(db, "adversarios", id), { retrato: d.retrato }, { merge: true });
+    }
+    // Les pone la foto a las copias que ya estaban en cualquier cajón.
+    for (const [eid, e] of Object.entries(eventos)) {
+      if (!(e.adversarios || []).some((a) => FOTOS[a.advId] && !a.datos?.retrato)) continue;
+      const lista = e.adversarios.map((a) => FOTOS[a.advId] && !a.datos?.retrato ? { ...a, datos: { ...a.datos, retrato: `img/enemigos/${FOTOS[a.advId]}.webp` } } : a);
+      eventos[eid] = { ...e, adversarios: lista };
+      await guardarEvento(eid, eventos[eid]);
     }
     for (const c of p.cajones) {
       const [id, previo] = Object.entries(eventos).find(([, e]) => simple(e.nombre) === simple(c.nombre)) || [nuevoId(), null];

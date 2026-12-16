@@ -37,7 +37,8 @@
     }
    ],
    "tipo": "adversario",
-   "sugerenciaUrbana": true
+   "sugerenciaUrbana": true,
+   "retrato": "img/enemigos/agente-patrulla.webp"
   },
   {
    "id": "adv-p0-antidisturbios",
@@ -76,7 +77,8 @@
     }
    ],
    "tipo": "adversario",
-   "sugerenciaUrbana": true
+   "sugerenciaUrbana": true,
+   "retrato": "img/enemigos/antidisturbios.webp"
   },
   {
    "id": "adv-p0-tirador",
@@ -115,7 +117,8 @@
     }
    ],
    "tipo": "adversario",
-   "sugerenciaUrbana": true
+   "sugerenciaUrbana": true,
+   "retrato": "img/enemigos/tirador.webp"
   },
   {
    "id": "adv-p0-sargento",
@@ -154,7 +157,8 @@
     }
    ],
    "tipo": "adversario",
-   "sugerenciaUrbana": true
+   "sugerenciaUrbana": true,
+   "retrato": "img/enemigos/sargento.webp"
   }
  ],
  "cajones": [
