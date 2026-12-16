@@ -54,7 +54,8 @@ function htmlLista() {
     <div class="ev-cab">
       <div><h2 style="margin:0;font-size:18px">Cajones</h2>
       <p class="suave" style="margin:2px 0 0;font-size:13px">Cada cajón es un combate preparado. En La mesa los tienes en el botón «Adversarios».</p></div>
-      <button type="button" class="principal pequeno" data-ev="nuevo">Nuevo cajón</button>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">${yaCargado() ? "" : '<button type="button" class="pequeno" data-ev="cargar-oneshot">Cargar combates del one-shot</button>'}
+      <button type="button" class="principal pequeno" data-ev="nuevo">Nuevo cajón</button></div>
     </div>
     <div class="ev-rejilla">${lista.length ? lista.map(([id, e]) => `
       <button type="button" class="ev-carpeta" data-ev="abrir" data-id="${escapar(id)}" style="--c:${escapar(e.color || COLORES[5])}">
@@ -234,12 +235,35 @@ async function todoAMesa(eventoId, estadoId) {
   if (estado) estado.textContent = nombres.length ? `A la mesa: ${nombres.join(", ")}.` : "";
 }
 
+// Mete los adversarios del one-shot (datos/combates-oneshot.json) en la Biblioteca y en el cajón
+// «OneShot - Encuentro de los furgones» (si ya existe, se añaden a lo que tenga). No pisa nada.
+const simple = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, "");
+const yaCargado = () => Object.values(eventos).some((e) => (e.adversarios || []).some((a) => a.uid === "p0f1a"));
+async function cargarOneshot() {
+  try {
+    const p = await (await fetch("datos/combates-oneshot.json", { cache: "no-store" })).json();
+    const porId = {};
+    for (const { id, ...d } of p.adversarios) {
+      porId[id] = adversarios[id] || d;
+      if (!adversarios[id]) await setDoc(doc(db, "adversarios", id), { ...d, origen: "propio", editado: false, actualizado: serverTimestamp() });
+    }
+    for (const c of p.cajones) {
+      const [id, previo] = Object.entries(eventos).find(([, e]) => simple(e.nombre) === simple(c.nombre)) || [nuevoId(), null];
+      const tiene = new Set((previo?.adversarios || []).map((a) => a.uid));
+      const nuevos = c.adversarios.filter((a) => !tiene.has(a.uid)).map(({ uid, advId }) => { const { actualizado, ...datos } = porId[advId]; return { uid, advId, datos }; });
+      const base = previo ? { ...previo, descripcion: previo.descripcion || c.descripcion } : { ...c, adversarios: [] };
+      await guardarEvento(id, { ...base, adversarios: [...(base.adversarios || []), ...nuevos] });
+    }
+  } catch { alert("No se han podido cargar los combates. Revisa la conexión."); }
+}
+
 async function alPulsar(e) {
   const b = e.target.closest("[data-ev]");
   if (!b) return;
   const accion = b.dataset.ev;
   const ev = eventos[actual];
   if (accion !== "quitar-adv" && accion !== "borrar-evento") confirmar = null;
+  if (accion === "cargar-oneshot") { b.disabled = true; await cargarOneshot(); return; }
   if (accion === "nuevo") { actual = ""; vista = "editar-evento"; }
   else if (accion === "abrir") { actual = b.dataset.id; vista = "evento"; }
   else if (accion === "lista") { actual = null; vista = "lista"; }

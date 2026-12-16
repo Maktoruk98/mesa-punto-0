@@ -1,0 +1,198 @@
+{
+ "adversarios": [
+  {
+   "id": "adv-p0-agente-patrulla",
+   "nombre": "Agente de patrulla",
+   "clase": "Estándar",
+   "tier": 1,
+   "descripcion": "Policía de calle, mal pagado y con ganas de acabar el turno. Porra, táser y radio.",
+   "motivos": "Dar el alto, reducir, pedir refuerzos, no jugarse el pellejo",
+   "dificultad": 11,
+   "vida": 3,
+   "estres": 2,
+   "umbralMayor": 5,
+   "umbralSevero": 9,
+   "ataque": {
+    "modificador": "+0",
+    "nombre": "Porra",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d6+1 físico"
+   },
+   "experiencias": "Conocimiento local +2",
+   "rasgos": [
+    {
+     "nombre": "Táser",
+     "tipo": "Acción",
+     "texto": "**Marca 1 de Estrés** para hacer un ataque contra un objetivo a distancia Muy cercana. Si aciertas, queda _Inmovilizado_ hasta que supere una tirada de Fuerza (12) o hasta que alguien le quite los electrodos."
+    },
+    {
+     "nombre": "¡Refuerzos!",
+     "tipo": "Reacción",
+     "texto": "Cuando caen dos agentes de su grupo, el último que queda en pie se retira hasta distancia Lejana y pide refuerzos por radio. **Ganas 1 de Miedo.** En la siguiente escena el segundo furgón llega antes."
+    },
+    {
+     "nombre": "Sin ganas de morir",
+     "tipo": "Pasivo",
+     "texto": "Si marca 2 o más de Vida de un solo golpe, en su siguiente foco intenta huir en lugar de atacar."
+    }
+   ],
+   "tipo": "adversario",
+   "sugerenciaUrbana": true
+  },
+  {
+   "id": "adv-p0-antidisturbios",
+   "nombre": "Antidisturbios SL-9",
+   "clase": "Bruto",
+   "tier": 1,
+   "descripcion": "Agente de choque con casco, armadura y escudo. Orden SL-9: no se rinde.",
+   "motivos": "Avanzar en formación, empujar, acorralar, cubrir al sargento",
+   "dificultad": 13,
+   "vida": 6,
+   "estres": 3,
+   "umbralMayor": 8,
+   "umbralSevero": 14,
+   "ataque": {
+    "modificador": "+1",
+    "nombre": "Defensa extensible",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d10+3 físico"
+   },
+   "experiencias": "Control de masas +2",
+   "rasgos": [
+    {
+     "nombre": "Escudo antidisturbios",
+     "tipo": "Pasivo",
+     "texto": "Los ataques a distancia que vienen de delante tienen desventaja contra él y contra un aliado justo detrás (Cuerpo a cuerpo)."
+    },
+    {
+     "nombre": "Embestida de escudo",
+     "tipo": "Acción",
+     "texto": "**Marca 1 de Estrés** para hacer un ataque contra un objetivo Cuerpo a cuerpo. Si aciertas, causa 1d6+2 físico, lo empuja hasta distancia Muy cercana y queda _Vulnerable_ hasta su siguiente acción."
+    },
+    {
+     "nombre": "Orden SL-9",
+     "tipo": "Pasivo",
+     "texto": "No se rinde ni huye. Las tiradas para intimidarlo o convencerlo tienen desventaja."
+    }
+   ],
+   "tipo": "adversario",
+   "sugerenciaUrbana": true
+  },
+  {
+   "id": "adv-p0-tirador",
+   "nombre": "Tirador SL-9",
+   "clase": "A distancia",
+   "tier": 1,
+   "descripcion": "Agente con fusil y mira, que busca cobertura detrás del furgón.",
+   "motivos": "Cubrirse, fijar al más peligroso, mantener la distancia",
+   "dificultad": 12,
+   "vida": 3,
+   "estres": 2,
+   "umbralMayor": 5,
+   "umbralSevero": 9,
+   "ataque": {
+    "modificador": "+2",
+    "nombre": "Fusil",
+    "alcance": "Lejana",
+    "dano": "1d10+2 físico"
+   },
+   "experiencias": "Puntería +2",
+   "rasgos": [
+    {
+     "nombre": "A cubierto",
+     "tipo": "Pasivo",
+     "texto": "Mientras esté detrás del furgón u otra cobertura, los ataques contra él tienen desventaja."
+    },
+    {
+     "nombre": "Fuego de supresión",
+     "tipo": "Acción",
+     "texto": "**Marca 1 de Estrés**: elige una zona a distancia Lejana. Hasta su siguiente foco, quien se mueva por ella o salga de cobertura hace una tirada de Agilidad (12); si falla, recibe 1d8 físico."
+    },
+    {
+     "nombre": "Orden SL-9",
+     "tipo": "Pasivo",
+     "texto": "No se rinde ni huye."
+    }
+   ],
+   "tipo": "adversario",
+   "sugerenciaUrbana": true
+  },
+  {
+   "id": "adv-p0-sargento",
+   "nombre": "Sargento SL-9",
+   "clase": "Líder",
+   "tier": 1,
+   "descripcion": "Veterano al mando del segundo furgón. Grita órdenes por el auricular y no pierde la calma.",
+   "motivos": "Dar órdenes, cumplir la SL-9, proteger a los suyos, no dejar testigos",
+   "dificultad": 14,
+   "vida": 6,
+   "estres": 4,
+   "umbralMayor": 7,
+   "umbralSevero": 13,
+   "ataque": {
+    "modificador": "+3",
+    "nombre": "Pistola reglamentaria",
+    "alcance": "Cercana",
+    "dano": "1d8+3 físico"
+   },
+   "experiencias": "Comandante +2, Tácticas +2",
+   "rasgos": [
+    {
+     "nombre": "Mientras siga en pie",
+     "tipo": "Pasivo",
+     "texto": "Mientras el Sargento no esté derrotado, sus aliados a distancia Lejana tienen ventaja en sus ataques. Si cae, pierden la ventaja y **ganas 1 de Miedo** (rabia, no huida)."
+    },
+    {
+     "nombre": "¡A mi orden!",
+     "tipo": "Acción",
+     "texto": "**Gasta 1 de Miedo** para dar el foco al Sargento y a hasta dos aliados a distancia Lejana; actúan uno detrás de otro."
+    },
+    {
+     "nombre": "Orden SL-9",
+     "tipo": "Pasivo",
+     "texto": "No se rinde ni huye."
+    }
+   ],
+   "tipo": "adversario",
+   "sugerenciaUrbana": true
+  }
+ ],
+ "cajones": [
+  {
+   "nombre": "OneShot - Encuentro de los furgones",
+   "color": "#e53935",
+   "orden": 1,
+   "descripcion": "Fase 1: tres agentes de patrulla flojos; si caen dos, el tercero pide refuerzos y huye. Fase 2: dos antidisturbios con escudo, un tirador y el sargento (orden SL-9, no se rinden).",
+   "adversarios": [
+    {
+     "uid": "p0f1a",
+     "advId": "adv-p0-agente-patrulla"
+    },
+    {
+     "uid": "p0f1b",
+     "advId": "adv-p0-agente-patrulla"
+    },
+    {
+     "uid": "p0f1c",
+     "advId": "adv-p0-agente-patrulla"
+    },
+    {
+     "uid": "p0f2a",
+     "advId": "adv-p0-antidisturbios"
+    },
+    {
+     "uid": "p0f2b",
+     "advId": "adv-p0-antidisturbios"
+    },
+    {
+     "uid": "p0f2c",
+     "advId": "adv-p0-tirador"
+    },
+    {
+     "uid": "p0f2d",
+     "advId": "adv-p0-sargento"
+    }
+   ]
+  }
+ ]
+}
