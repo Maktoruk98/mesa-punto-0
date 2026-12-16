@@ -1,0 +1,2007 @@
+{
+ "version": 1,
+ "fuente": "Daggerheart SRD 1.0 (DPCGL), traducido al castellano para Punto 0",
+ "entradas": [
+  {
+   "id": "adv-acid-burrower",
+   "tipo": "adversario",
+   "nombre": "Excavador ácido",
+   "nombreOriginal": "Acid Burrower",
+   "tier": 1,
+   "clase": "Solitario",
+   "descripcion": "Un insecto del tamaño de un caballo, con garras para cavar y sangre ácida.",
+   "motivos": "Excavar, arrastrar lejos, alimentarse, recolocarse",
+   "dificultad": 14,
+   "vida": 8,
+   "estres": 3,
+   "umbralMayor": 8,
+   "umbralSevero": 15,
+   "ataque": {
+    "modificador": "+3",
+    "nombre": "Garras",
+    "alcance": "Muy cercana",
+    "dano": "1d12+2 físico"
+   },
+   "experiencias": "Sentido sísmico +2",
+   "rasgos": [
+    {
+     "nombre": "Implacable (3)",
+     "tipo": "Pasivo",
+     "texto": "El Excavador puede tener el foco hasta tres veces por turno del DJ. Gasta Miedo como de costumbre para darle el foco."
+    },
+    {
+     "nombre": "Erupción",
+     "tipo": "Acción",
+     "texto": "**Marca 1 de Estrés** para que el Excavador salga de golpe del suelo. Todas las criaturas a distancia Muy cercana deben superar una tirada de reacción de Agilidad o caen derribadas y quedan _Vulnerables_ hasta que vuelvan a actuar."
+    },
+    {
+     "nombre": "Escupir ácido",
+     "tipo": "Acción",
+     "texto": "Haz un ataque contra todos los objetivos que estén delante del Excavador a distancia Cercana. Los objetivos contra los que acierte reciben **2d6** de daño físico y deben marcar una casilla de armadura sin recibir su beneficio (aun así pueden usar la armadura para reducir el daño). Si no pueden marcar una casilla de armadura, deben marcar 1 punto de Vida adicional y tú ganas 1 de Miedo."
+    },
+    {
+     "nombre": "Baño de ácido",
+     "tipo": "Reacción",
+     "texto": "Cuando el Excavador recibe daño Severo, todas las criaturas a distancia Cercana quedan bañadas en su sangre ácida y reciben **1d10** de daño físico. La salpicadura cubre de sangre el suelo a distancia Muy cercana, y cualquier criatura que no sea el Excavador y lo atraviese recibe **1d6** de daño físico."
+    }
+   ],
+   "sugerenciaUrbana": false
+  },
+  {
+   "id": "adv-bear",
+   "tipo": "adversario",
+   "nombre": "Oso",
+   "nombreOriginal": "Bear",
+   "tier": 1,
+   "clase": "Bruto",
+   "descripcion": "Un oso enorme, de pelaje espeso y garras poderosas.",
+   "motivos": "Trepar, defender su territorio, aporrear, rastrear",
+   "dificultad": 14,
+   "vida": 7,
+   "estres": 2,
+   "umbralMayor": 9,
+   "umbralSevero": 17,
+   "ataque": {
+    "modificador": "+1",
+    "nombre": "Garras",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d8+3 físico"
+   },
+   "experiencias": "Emboscador +3, Sentidos agudos +2",
+   "rasgos": [
+    {
+     "nombre": "Fuerza arrolladora",
+     "tipo": "Pasivo",
+     "texto": "Los objetivos que marcan Vida por el ataque estándar del Oso salen despedidos hasta distancia Muy cercana."
+    },
+    {
+     "nombre": "Mordisco",
+     "tipo": "Acción",
+     "texto": "**Marca 1 de Estrés** para hacer un ataque contra un objetivo a distancia Cuerpo a cuerpo. Si aciertas, causa **3d4+10** de daño físico y el objetivo queda _Inmovilizado_ hasta que se libere superando una tirada de Fuerza."
+    },
+    {
+     "nombre": "Impulso",
+     "tipo": "Reacción",
+     "texto": "Cuando el Oso acierta un ataque contra un PJ, ganas 1 de Miedo."
+    }
+   ],
+   "sugerenciaUrbana": false
+  },
+  {
+   "id": "adv-cave-ogre",
+   "tipo": "adversario",
+   "nombre": "Ogro de las cavernas",
+   "nombreOriginal": "Cave Ogre",
+   "tier": 1,
+   "clase": "Solitario",
+   "descripcion": "Un humanoide descomunal que ve toda vida inteligente como comida.",
+   "motivos": "Arrancar cabezas, darse un festín, desmembrar, pisotear, lanzar enemigos",
+   "dificultad": 13,
+   "vida": 8,
+   "estres": 3,
+   "umbralMayor": 8,
+   "umbralSevero": 15,
+   "ataque": {
+    "modificador": "+1",
+    "nombre": "Garrote",
+    "alcance": "Muy cercana",
+    "dano": "1d10+2 físico"
+   },
+   "experiencias": "Lanzar +2",
+   "rasgos": [
+    {
+     "nombre": "Arrollador",
+     "tipo": "Pasivo",
+     "texto": "Debes **gastar 1 de Miedo** para dar el foco al Ogro. Mientras tiene el foco, puede hacer su ataque estándar contra todos los objetivos a su alcance."
+    },
+    {
+     "nombre": "Rompehuesos",
+     "tipo": "Pasivo",
+     "texto": "Los ataques del Ogro causan daño directo."
+    },
+    {
+     "nombre": "Lluvia de rocas",
+     "tipo": "Acción",
+     "texto": "**Marca 1 de Estrés** para coger objetos pesados y lanzarlos contra todos los objetivos que estén delante del Ogro a distancia Lejana. Haz un ataque contra ellos. Los objetivos contra los que acierte reciben **1d10+2** de daño físico. Si acierta contra más de uno, ganas 1 de Miedo."
+    },
+    {
+     "nombre": "Furia desatada",
+     "tipo": "Reacción",
+     "texto": "Cuando el Ogro marca 2 o más puntos de Vida, puede desatarse. Muévelo a un punto a distancia Cercana y causa **2d6+3** de daño físico directo a todos los objetivos que haya en su camino."
+    }
+   ],
+   "sugerenciaUrbana": false
+  },
+  {
+   "id": "adv-construct",
+   "tipo": "adversario",
+   "nombre": "Constructo",
+   "nombreOriginal": "Construct",
+   "tier": 1,
+   "clase": "Solitario",
+   "descripcion": "Un ser vagamente humanoide de piedra y acero, ensamblado y animado mediante magia.",
+   "motivos": "Destruir el entorno, servir a su creador, aplastar al objetivo, arrollar grupos",
+   "dificultad": 13,
+   "vida": 9,
+   "estres": 4,
+   "umbralMayor": 7,
+   "umbralSevero": 15,
+   "ataque": {
+    "modificador": "+4",
+    "nombre": "Puñetazo",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d20 físico"
+   },
+   "experiencias": null,
+   "rasgos": [
+    {
+     "nombre": "Implacable (2)",
+     "tipo": "Pasivo",
+     "texto": "El Constructo puede tener el foco hasta dos veces por turno del DJ. Gasta Miedo como de costumbre para darle el foco."
+    },
+    {
+     "nombre": "Estructura débil",
+     "tipo": "Pasivo",
+     "texto": "Cuando el Constructo marca Vida por daño físico, debe marcar 1 punto de Vida adicional."
+    },
+    {
+     "nombre": "Arrollar",
+     "tipo": "Acción",
+     "texto": "**Marca 1 de Estrés** para hacer un ataque contra todos los objetivos que haya en el camino del Constructo cuando se mueve. Los objetivos contra los que acierte reciben **1d8** de daño físico."
+    },
+    {
+     "nombre": "Sobrecarga",
+     "tipo": "Reacción",
+     "texto": "Antes de tirar el daño de un ataque del Constructo, puedes **marcar 1 de Estrés** para obtener un +10 a la tirada de daño. Después, el Constructo puede volver a tener el foco."
+    },
+    {
+     "nombre": "Temblor final",
+     "tipo": "Reacción",
+     "texto": "Cuando el Constructo marca su último punto de Vida, la magia que lo mueve estalla en una explosión de fuerza. Haz un ataque con ventaja contra todos los objetivos a distancia Muy cercana. Los objetivos contra los que acierte reciben **1d12+2** de daño mágico."
+    }
+   ],
+   "sugerenciaUrbana": false
+  },
+  {
+   "id": "adv-courtier",
+   "tipo": "adversario",
+   "nombre": "Cortesano",
+   "nombreOriginal": "Courtier",
+   "tier": 1,
+   "clase": "Social",
+   "descripcion": "Un personaje de la alta sociedad, ambicioso y vestido con ostentación.",
+   "motivos": "Desacreditar, ganarse favores, maniobrar, conspirar",
+   "dificultad": 12,
+   "vida": 3,
+   "estres": 4,
+   "umbralMayor": 4,
+   "umbralSevero": 8,
+   "ataque": {
+    "modificador": "−4",
+    "nombre": "Dagas",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d4+2 físico"
+   },
+   "experiencias": "Sociable +3",
+   "rasgos": [
+    {
+     "nombre": "Burla",
+     "tipo": "Acción",
+     "texto": "**Marca 1 de Estrés** para decir algo burlón y obligar a un objetivo a distancia Cercana a hacer una tirada de reacción de Presencia (14) para ver si salva la cara. Si falla, el objetivo debe marcar 2 de Estrés y queda _Vulnerable_ hasta el final de la escena."
+    },
+    {
+     "nombre": "Chivo expiatorio",
+     "tipo": "Acción",
+     "texto": "**Gasta 1 de Miedo** y elige a un PJ. El Cortesano convence a una multitud o a alguien influyente de que el objetivo es la causa de su conflicto o desgracia actual."
+    }
+   ],
+   "sugerenciaUrbana": true
+  },
+  {
+   "id": "adv-deeproot-defender",
+   "tipo": "adversario",
+   "nombre": "Defensor de raíz profunda",
+   "nombreOriginal": "Deeproot Defender",
+   "tier": 1,
+   "clase": "Bruto",
+   "descripcion": "Una corpulenta persona vegetal con lianas que lo agarran todo.",
+   "motivos": "Emboscar, agarrar, proteger, aporrear",
+   "dificultad": 10,
+   "vida": 7,
+   "estres": 3,
+   "umbralMayor": 8,
+   "umbralSevero": 14,
+   "ataque": {
+    "modificador": "+2",
+    "nombre": "Lianas",
+    "alcance": "Cercana",
+    "dano": "1d8+3 físico"
+   },
+   "experiencias": "Enorme +3",
+   "rasgos": [
+    {
+     "nombre": "Golpe al suelo",
+     "tipo": "Acción",
+     "texto": "Golpea el suelo y lanza a todos los objetivos a distancia Muy cercana hasta distancia Lejana. Cada objetivo lanzado así debe marcar 1 de Estrés."
+    },
+    {
+     "nombre": "Agarrar y arrastrar",
+     "tipo": "Acción",
+     "texto": "Haz un ataque contra un objetivo a distancia Cercana. Si aciertas, **gasta 1 de Miedo** para atraerlo a distancia Cuerpo a cuerpo, causarle **1d6+2** de daño físico e _Inmovilizarlo_ hasta que el Defensor reciba daño Severo."
+    }
+   ],
+   "sugerenciaUrbana": false
+  },
+  {
+   "id": "adv-dire-wolf",
+   "tipo": "adversario",
+   "nombre": "Lobo terrible",
+   "nombreOriginal": "Dire Wolf",
+   "tier": 1,
+   "clase": "Acechador",
+   "descripcion": "Un lobo enorme de dientes amenazadores; rara vez se le encuentra solo.",
+   "motivos": "Defender su territorio, hostigar, proteger a la manada, rodear, seguir el rastro",
+   "dificultad": 12,
+   "vida": 4,
+   "estres": 3,
+   "umbralMayor": 5,
+   "umbralSevero": 9,
+   "ataque": {
+    "modificador": "+2",
+    "nombre": "Garras",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d6+2 físico"
+   },
+   "experiencias": "Sentidos agudos +3",
+   "rasgos": [
+    {
+     "nombre": "Táctica de manada",
+     "tipo": "Pasivo",
+     "texto": "Si el Lobo acierta un ataque estándar y otro Lobo terrible está a distancia Cuerpo a cuerpo del objetivo, causa **1d6+5** de daño físico en lugar de su daño estándar y ganas 1 de Miedo."
+    },
+    {
+     "nombre": "Golpe tullidor",
+     "tipo": "Acción",
+     "texto": "**Marca 1 de Estrés** para hacer un ataque contra un objetivo a distancia Cuerpo a cuerpo. Si aciertas, causa **3d4+10** de daño físico directo y lo deja _Vulnerable_ hasta que recupere al menos 1 punto de Vida."
+    }
+   ],
+   "sugerenciaUrbana": false
+  },
+  {
+   "id": "adv-giant-mosquitoes",
+   "tipo": "adversario",
+   "nombre": "Mosquitos gigantes",
+   "nombreOriginal": "Giant Mosquitoes",
+   "tier": 1,
+   "clase": "Horda (5/Vida)",
+   "descripcion": "Docenas de mosquitos del tamaño de un puño que vuelan juntos para protegerse.",
+   "motivos": "Salir volando, acosar, robar sangre",
+   "dificultad": 10,
+   "vida": 6,
+   "estres": 3,
+   "umbralMayor": 5,
+   "umbralSevero": 9,
+   "ataque": {
+    "modificador": "−2",
+    "nombre": "Probóscide",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d8+3 físico"
+   },
+   "experiencias": "Camuflaje +2",
+   "rasgos": [
+    {
+     "nombre": "Horda (1d4+1)",
+     "tipo": "Pasivo",
+     "texto": "Cuando los Mosquitos han marcado la mitad o más de su Vida, su ataque estándar pasa a causar **1d4+1** de daño físico."
+    },
+    {
+     "nombre": "Voladores",
+     "tipo": "Pasivo",
+     "texto": "Mientras vuelan, los Mosquitos tienen un +2 a su Dificultad."
+    },
+    {
+     "nombre": "Chupasangre",
+     "tipo": "Reacción",
+     "texto": "Cuando el ataque de los Mosquitos hace que un objetivo marque Vida, puedes **marcar 1 de Estrés** para obligarle a marcar 1 punto de Vida adicional."
+    }
+   ],
+   "sugerenciaUrbana": false
+  },
+  {
+   "id": "adv-giant-rat",
+   "tipo": "adversario",
+   "nombre": "Rata gigante",
+   "nombreOriginal": "Giant Rat",
+   "tier": 1,
+   "clase": "Esbirro",
+   "descripcion": "Un roedor del tamaño de un gato, experto en rebuscar y sobrevivir.",
+   "motivos": "Excavar, pasar hambre, rebuscar, desgastar",
+   "dificultad": 10,
+   "vida": 1,
+   "estres": 1,
+   "umbralMayor": null,
+   "umbralSevero": null,
+   "ataque": {
+    "modificador": "−4",
+    "nombre": "Garras",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1 físico"
+   },
+   "experiencias": "Sentidos agudos +3",
+   "rasgos": [
+    {
+     "nombre": "Esbirro (3)",
+     "tipo": "Pasivo",
+     "texto": "La Rata queda derrotado en cuanto recibe cualquier daño. Por cada 3 de daño que un PJ le cause, derrota a otro Esbirro al alcance al que el ataque también hubiera acertado."
+    },
+    {
+     "nombre": "Ataque en grupo",
+     "tipo": "Acción",
+     "texto": "**Gasta 1 de Miedo** para elegir un objetivo y dar el foco a todos los Ratas gigantes a distancia Cercana de él. Esos Esbirros se ponen a distancia Cuerpo a cuerpo del objetivo y hacen una única tirada de ataque compartida. Si aciertan, cada uno causa 1 de daño físico. Suma todo ese daño."
+    }
+   ],
+   "sugerenciaUrbana": false
+  },
+  {
+   "id": "adv-giant-scorpion",
+   "tipo": "adversario",
+   "nombre": "Escorpión gigante",
+   "nombreOriginal": "Giant Scorpion",
+   "tier": 1,
+   "clase": "Bruto",
+   "descripcion": "Un arácnido del tamaño de una persona, con pinzas desgarradoras y una cola con aguijón.",
+   "motivos": "Emboscar, alimentarse, apresar, envenenar",
+   "dificultad": 13,
+   "vida": 6,
+   "estres": 3,
+   "umbralMayor": 7,
+   "umbralSevero": 13,
+   "ataque": {
+    "modificador": "+1",
+    "nombre": "Pinzas",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d12+2 físico"
+   },
+   "experiencias": "Camuflaje +2",
+   "rasgos": [
+    {
+     "nombre": "Doble golpe",
+     "tipo": "Acción",
+     "texto": "**Marca 1 de Estrés** para hacer un ataque estándar contra dos objetivos a distancia Cuerpo a cuerpo."
+    },
+    {
+     "nombre": "Aguijón venenoso",
+     "tipo": "Acción",
+     "texto": "Haz un ataque contra un objetivo a distancia Muy cercana. Si aciertas, **gasta 1 de Miedo** para causarle **1d4+4** de daño físico y dejarlo _Envenenado_ hasta su próximo descanso o hasta que supere una tirada de Conocimiento (16). Mientras está _Envenenado_, el objetivo debe tirar **1d6** antes de cada tirada de acción: con un 4 o menos, marca 1 de Estrés."
+    },
+    {
+     "nombre": "Impulso",
+     "tipo": "Reacción",
+     "texto": "Cuando el Escorpión acierta un ataque contra un PJ, ganas 1 de Miedo."
+    }
+   ],
+   "sugerenciaUrbana": false
+  },
+  {
+   "id": "adv-glass-snake",
+   "tipo": "adversario",
+   "nombre": "Serpiente de cristal",
+   "nombreOriginal": "Glass Snake",
+   "tier": 1,
+   "clase": "Estándar",
+   "descripcion": "Una serpiente transparente de cabeza enorme que deja un rastro de esquirlas de cristal allá donde va.",
+   "motivos": "Trepar, alimentarse, mantener la distancia, asustar",
+   "dificultad": 14,
+   "vida": 5,
+   "estres": 3,
+   "umbralMayor": 6,
+   "umbralSevero": 10,
+   "ataque": {
+    "modificador": "+2",
+    "nombre": "Colmillos de cristal",
+    "alcance": "Muy cercana",
+    "dano": "1d8+2 físico"
+   },
+   "experiencias": null,
+   "rasgos": [
+    {
+     "nombre": "Esquirlas que destrozan armaduras",
+     "tipo": "Pasivo",
+     "texto": "Tras acertar un ataque contra la Serpiente a distancia Cuerpo a cuerpo, el atacante debe marcar una casilla de armadura. Si no puede, debe marcar 1 punto de Vida."
+    },
+    {
+     "nombre": "Serpiente giratoria",
+     "tipo": "Acción",
+     "texto": "**Marca 1 de Estrés** para hacer un ataque contra todos los objetivos a distancia Muy cercana. Los objetivos contra los que acierte reciben **1d6+1** de daño físico."
+    },
+    {
+     "nombre": "Escupidora",
+     "tipo": "Acción",
+     "texto": "**Gasta 1 de Miedo** para introducir un **d6** de Escupitajo. Cuando la Serpiente tenga el foco, tira ese dado: con un 5 o más, todos los objetivos que estén delante de ella a distancia Lejana deben superar una tirada de reacción de Agilidad o reciben **1d4** de daño físico. La Serpiente puede tener el foco una segunda vez en este turno del DJ."
+    }
+   ],
+   "sugerenciaUrbana": false
+  },
+  {
+   "id": "adv-harrier",
+   "tipo": "adversario",
+   "nombre": "Hostigador",
+   "nombreOriginal": "Harrier",
+   "tier": 1,
+   "clase": "Estándar",
+   "descripcion": "Un luchador ágil armado con jabalinas.",
+   "motivos": "Flanquear, hostigar, mantener la distancia, sacar tajada",
+   "dificultad": 12,
+   "vida": 3,
+   "estres": 3,
+   "umbralMayor": 5,
+   "umbralSevero": 9,
+   "ataque": {
+    "modificador": "+1",
+    "nombre": "Jabalina",
+    "alcance": "Cercana",
+    "dano": "1d6+2 físico"
+   },
+   "experiencias": "Camuflaje +2",
+   "rasgos": [
+    {
+     "nombre": "Mantener la distancia",
+     "tipo": "Pasivo",
+     "texto": "Después de hacer un ataque estándar, el Hostigador puede moverse a cualquier punto a distancia Lejana."
+    },
+    {
+     "nombre": "Replegarse",
+     "tipo": "Reacción",
+     "texto": "Cuando una criatura se pone a distancia Cuerpo a cuerpo para atacar, puedes **marcar 1 de Estrés** antes de la tirada de ataque para mover al Hostigador a cualquier punto a distancia Cercana y hacer un ataque contra esa criatura. Si acierta, causa **1d10+2** de daño físico."
+    }
+   ],
+   "sugerenciaUrbana": true
+  },
+  {
+   "id": "adv-archer-guard",
+   "tipo": "adversario",
+   "nombre": "Guardia arquero",
+   "nombreOriginal": "Archer Guard",
+   "tier": 1,
+   "clase": "A distancia",
+   "descripcion": "Un guardia alto con arco largo y un carcaj de flechas con los colores del lugar.",
+   "motivos": "Arrestar, cerrar las puertas, terminar el turno, inmovilizar",
+   "dificultad": 10,
+   "vida": 3,
+   "estres": 2,
+   "umbralMayor": 4,
+   "umbralSevero": 8,
+   "ataque": {
+    "modificador": "+1",
+    "nombre": "Arco largo",
+    "alcance": "Lejana",
+    "dano": "1d8+3 físico"
+   },
+   "experiencias": "Conocimiento local +3",
+   "rasgos": [
+    {
+     "nombre": "Disparo tullidor",
+     "tipo": "Acción",
+     "texto": "Haz un ataque contra un objetivo a distancia Lejana. Si aciertas, **marca 1 de Estrés** para causarle **1d12+3** de daño físico. Si el objetivo marca Vida por este ataque, tiene desventaja en las tiradas de Agilidad hasta que recupere al menos 1 punto de Vida."
+    }
+   ],
+   "sugerenciaUrbana": true
+  },
+  {
+   "id": "adv-bladed-guard",
+   "tipo": "adversario",
+   "nombre": "Guardia de espada",
+   "nombreOriginal": "Bladed Guard",
+   "tier": 1,
+   "clase": "Estándar",
+   "descripcion": "Un guardia con armadura, espada y escudo pintado con los colores del lugar.",
+   "motivos": "Arrestar, cerrar las puertas, terminar el turno, inmovilizar",
+   "dificultad": 12,
+   "vida": 5,
+   "estres": 2,
+   "umbralMayor": 5,
+   "umbralSevero": 9,
+   "ataque": {
+    "modificador": "+1",
+    "nombre": "Espada larga",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d6+1 físico"
+   },
+   "experiencias": "Conocimiento local +3",
+   "rasgos": [
+    {
+     "nombre": "Muro de escudos",
+     "tipo": "Pasivo",
+     "texto": "Una criatura que intente acercarse a distancia Muy cercana del Guardia debe superar una tirada de Agilidad. Si hay más Guardias de espada en fila junto al primero, cada uno a distancia Cuerpo a cuerpo de otro de la fila, la Dificultad aumenta en el número total de guardias de esa fila."
+    },
+    {
+     "nombre": "Detener",
+     "tipo": "Acción",
+     "texto": "Haz un ataque contra un objetivo a distancia Muy cercana. Si aciertas, **marca 1 de Estrés** para _Inmovilizarlo_ hasta que se libere con un ataque acertado, una tirada de Destreza o una tirada de Fuerza."
+    }
+   ],
+   "sugerenciaUrbana": true
+  },
+  {
+   "id": "adv-head-guard",
+   "tipo": "adversario",
+   "nombre": "Jefe de la guardia",
+   "nombreOriginal": "Head Guard",
+   "tier": 1,
+   "clase": "Líder",
+   "descripcion": "Un guardia veterano con maza, silbato y una voz atronadora.",
+   "motivos": "Arrestar, cerrar las puertas, inmovilizar, buscar la gloria",
+   "dificultad": 15,
+   "vida": 7,
+   "estres": 3,
+   "umbralMayor": 7,
+   "umbralSevero": 13,
+   "ataque": {
+    "modificador": "+4",
+    "nombre": "Maza",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d10+4 físico"
+   },
+   "experiencias": "Comandante +2, Conocimiento local +2",
+   "rasgos": [
+    {
+     "nombre": "Reunir a la guardia",
+     "tipo": "Acción",
+     "texto": "**Gasta 2 de Miedo** para dar el foco al Jefe de la guardia y a hasta **2d4** aliados a distancia Lejana."
+    },
+    {
+     "nombre": "A mi señal",
+     "tipo": "Reacción",
+     "texto": "Cuenta atrás (5). La primera vez que el Jefe de la guardia tiene el foco, activa la cuenta atrás. Baja cada vez que un PJ hace una tirada de ataque. Cuando llega a cero, todos los Guardias arqueros a distancia Lejana hacen un ataque estándar con ventaja contra el objetivo más cercano a su alcance. Si varios aciertan al mismo objetivo, suma su daño."
+    },
+    {
+     "nombre": "Impulso",
+     "tipo": "Reacción",
+     "texto": "Cuando el Jefe de la guardia acierta un ataque contra un PJ, ganas 1 de Miedo."
+    }
+   ],
+   "sugerenciaUrbana": true
+  },
+  {
+   "id": "adv-jagged-knife-bandit",
+   "tipo": "adversario",
+   "nombre": "Bandido del Cuchillo Mellado",
+   "nombreOriginal": "Jagged Knife Bandit",
+   "tier": 1,
+   "clase": "Estándar",
+   "descripcion": "Un criminal astuto, con capa y uno de los cuchillos que identifican a la banda.",
+   "motivos": "Escapar, sacar tajada, robar, lanzar humo",
+   "dificultad": 12,
+   "vida": 5,
+   "estres": 3,
+   "umbralMayor": 8,
+   "umbralSevero": 14,
+   "ataque": {
+    "modificador": "+1",
+    "nombre": "Dagas",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d8+1 físico"
+   },
+   "experiencias": "Ladrón +2",
+   "rasgos": [
+    {
+     "nombre": "Trepador",
+     "tipo": "Pasivo",
+     "texto": "El Bandido trepa con la misma facilidad con la que corre."
+    },
+    {
+     "nombre": "Desde arriba",
+     "tipo": "Pasivo",
+     "texto": "Cuando el Bandido acierta un ataque estándar desde una posición más alta que su objetivo, causa **1d10+1** de daño físico en lugar de su daño estándar."
+    }
+   ],
+   "sugerenciaUrbana": true
+  },
+  {
+   "id": "adv-jagged-knife-hexer",
+   "tipo": "adversario",
+   "nombre": "Hechicero del Cuchillo Mellado",
+   "nombreOriginal": "Jagged Knife Hexer",
+   "tier": 1,
+   "clase": "Apoyo",
+   "descripcion": "Un bandido con bastón y una capa llena de parafernalia mágica, que usa maldiciones para atormentar a sus enemigos.",
+   "motivos": "Dar órdenes, maldecir, sacar tajada",
+   "dificultad": 13,
+   "vida": 4,
+   "estres": 4,
+   "umbralMayor": 5,
+   "umbralSevero": 9,
+   "ataque": {
+    "modificador": "+2",
+    "nombre": "Bastón",
+    "alcance": "Lejana",
+    "dano": "1d6+2 mágico"
+   },
+   "experiencias": "Conocimiento mágico +2",
+   "rasgos": [
+    {
+     "nombre": "Maldición",
+     "tipo": "Acción",
+     "texto": "Elige un objetivo a distancia Lejana y déjalo _Maldito_ de forma temporal. Mientras está _Maldito_, cuando saque una tirada con Esperanza puedes **marcar 1 de Estrés** para que pase a ser con Miedo."
+    },
+    {
+     "nombre": "Flujo caótico",
+     "tipo": "Acción",
+     "texto": "Haz un ataque contra hasta tres objetivos a distancia Muy cercana. **Marca 1 de Estrés** para causar **2d6+3** de daño mágico a los objetivos contra los que acierte."
+    }
+   ],
+   "sugerenciaUrbana": true
+  },
+  {
+   "id": "adv-jagged-knife-kneebreaker",
+   "tipo": "adversario",
+   "nombre": "Rompehuesos del Cuchillo Mellado",
+   "nombreOriginal": "Jagged Knife Kneebreaker",
+   "tier": 1,
+   "clase": "Bruto",
+   "descripcion": "Un matón imponente que carga con un garrote enorme.",
+   "motivos": "Apresar, intimidar, sacar tajada, robar",
+   "dificultad": 12,
+   "vida": 7,
+   "estres": 4,
+   "umbralMayor": 7,
+   "umbralSevero": 14,
+   "ataque": {
+    "modificador": "−3",
+    "nombre": "Garrote",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d4+6 físico"
+   },
+   "experiencias": "Ladrón +2, Amenazas veladas +3",
+   "rasgos": [
+    {
+     "nombre": "Lo tengo",
+     "tipo": "Pasivo",
+     "texto": "Las criaturas _Inmovilizadas_ por el Rompehuesos reciben el doble de daño de los ataques de otros adversarios."
+    },
+    {
+     "nombre": "Sujetarlo",
+     "tipo": "Acción",
+     "texto": "Haz un ataque contra un objetivo a distancia Cuerpo a cuerpo. Si aciertas, el objetivo no recibe daño, pero queda _Inmovilizado_ y _Vulnerable_. Puede liberarse de ambos estados superando una tirada de Fuerza, y queda libre automáticamente si el Rompehuesos recibe daño Mayor o superior."
+    }
+   ],
+   "sugerenciaUrbana": true
+  },
+  {
+   "id": "adv-jagged-knife-lackey",
+   "tipo": "adversario",
+   "nombre": "Secuaz del Cuchillo Mellado",
+   "nombreOriginal": "Jagged Knife Lackey",
+   "tier": 1,
+   "clase": "Esbirro",
+   "descripcion": "Un ladronzuelo de ropa sencilla y dagas pequeñas, con ganas de demostrar lo que vale.",
+   "motivos": "Escapar, sacar tajada, lanzar humo",
+   "dificultad": 9,
+   "vida": 1,
+   "estres": 1,
+   "umbralMayor": null,
+   "umbralSevero": null,
+   "ataque": {
+    "modificador": "−2",
+    "nombre": "Dagas",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "2 físico"
+   },
+   "experiencias": "Ladrón +2",
+   "rasgos": [
+    {
+     "nombre": "Esbirro (3)",
+     "tipo": "Pasivo",
+     "texto": "El Secuaz queda derrotado en cuanto recibe cualquier daño. Por cada 3 de daño que un PJ le cause, derrota a otro Esbirro al alcance al que el ataque también hubiera acertado."
+    },
+    {
+     "nombre": "Ataque en grupo",
+     "tipo": "Acción",
+     "texto": "**Gasta 1 de Miedo** para elegir un objetivo y dar el foco a todos los Secuaces del Cuchillo Mellado a distancia Cercana de él. Esos Esbirros se ponen a distancia Cuerpo a cuerpo del objetivo y hacen una única tirada de ataque compartida. Si aciertan, cada uno causa 2 de daño físico. Suma todo ese daño."
+    }
+   ],
+   "sugerenciaUrbana": true
+  },
+  {
+   "id": "adv-jagged-knife-lieutenant",
+   "tipo": "adversario",
+   "nombre": "Lugarteniente del Cuchillo Mellado",
+   "nombreOriginal": "Jagged Knife Lieutenant",
+   "tier": 1,
+   "clase": "Líder",
+   "descripcion": "Un bandido veterano con cuero de calidad, voz firme y mirada astuta.",
+   "motivos": "Abusar, dar órdenes, sacar tajada, reforzar",
+   "dificultad": 13,
+   "vida": 6,
+   "estres": 3,
+   "umbralMayor": 7,
+   "umbralSevero": 14,
+   "ataque": {
+    "modificador": "+2",
+    "nombre": "Jabalina",
+    "alcance": "Cercana",
+    "dano": "1d8+3 físico"
+   },
+   "experiencias": "Conocimiento local +2",
+   "rasgos": [
+    {
+     "nombre": "Estratega",
+     "tipo": "Acción",
+     "texto": "Cuando das el foco al Lugarteniente, **marca 1 de Estrés** para dárselo también a dos aliados a distancia Cercana."
+    },
+    {
+     "nombre": "Hay más de donde salieron",
+     "tipo": "Acción",
+     "texto": "Invoca a tres Secuaces del Cuchillo Mellado, que aparecen a distancia Lejana."
+    },
+    {
+     "nombre": "Golpe de gracia",
+     "tipo": "Acción",
+     "texto": "**Gasta 1 de Miedo** para hacer un ataque contra un objetivo _Vulnerable_ a distancia Cercana. Si aciertas, causa **2d6+12** de daño físico y el objetivo debe marcar 1 de Estrés."
+    },
+    {
+     "nombre": "Impulso",
+     "tipo": "Reacción",
+     "texto": "Cuando el Lugarteniente acierta un ataque contra un PJ, ganas 1 de Miedo."
+    }
+   ],
+   "sugerenciaUrbana": true
+  },
+  {
+   "id": "adv-jagged-knife-shadow",
+   "tipo": "adversario",
+   "nombre": "Sombra del Cuchillo Mellado",
+   "nombreOriginal": "Jagged Knife Shadow",
+   "tier": 1,
+   "clase": "Acechador",
+   "descripcion": "Un canalla ágil, con un cuchillo perverso y magia de sombras para aislar a sus objetivos.",
+   "motivos": "Emboscar, ocultar, dividir, sacar tajada",
+   "dificultad": 12,
+   "vida": 3,
+   "estres": 3,
+   "umbralMayor": 4,
+   "umbralSevero": 8,
+   "ataque": {
+    "modificador": "+1",
+    "nombre": "Dagas",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d4+4 físico"
+   },
+   "experiencias": "Intrusión +3",
+   "rasgos": [
+    {
+     "nombre": "Puñalada trapera",
+     "tipo": "Pasivo",
+     "texto": "Cuando la Sombra acierta un ataque estándar con ventaja, causa **1d6+6** de daño físico en lugar de su daño estándar."
+    },
+    {
+     "nombre": "Embozado",
+     "tipo": "Acción",
+     "texto": "Queda _Oculta_ hasta después de su próximo ataque. Los ataques que haga mientras está _Oculta_ gracias a este rasgo tienen ventaja."
+    }
+   ],
+   "sugerenciaUrbana": true
+  },
+  {
+   "id": "adv-jagged-knife-sniper",
+   "tipo": "adversario",
+   "nombre": "Francotirador del Cuchillo Mellado",
+   "nombreOriginal": "Jagged Knife Sniper",
+   "tier": 1,
+   "clase": "A distancia",
+   "descripcion": "Un bandido larguirucho que ataca a cubierto con un arco corto.",
+   "motivos": "Emboscar, esconderse, sacar tajada, recolocarse",
+   "dificultad": 13,
+   "vida": 3,
+   "estres": 2,
+   "umbralMayor": 4,
+   "umbralSevero": 7,
+   "ataque": {
+    "modificador": "−1",
+    "nombre": "Arco corto",
+    "alcance": "Lejana",
+    "dano": "1d10+2 físico"
+   },
+   "experiencias": "Sigilo +2",
+   "rasgos": [
+    {
+     "nombre": "Golpe invisible",
+     "tipo": "Pasivo",
+     "texto": "Si el Francotirador está _Oculto_ cuando acierta un ataque estándar, causa **1d10+4** de daño físico en lugar de su daño estándar."
+    }
+   ],
+   "sugerenciaUrbana": true
+  },
+  {
+   "id": "adv-merchant",
+   "tipo": "adversario",
+   "nombre": "Mercader",
+   "nombreOriginal": "Merchant",
+   "tier": 1,
+   "clase": "Social",
+   "descripcion": "Un comerciante bien vestido con buen ojo para el negocio.",
+   "motivos": "Comprar barato y vender caro, crear demanda, inflar precios, buscar beneficio",
+   "dificultad": 12,
+   "vida": 3,
+   "estres": 3,
+   "umbralMayor": 4,
+   "umbralSevero": 8,
+   "ataque": {
+    "modificador": "−4",
+    "nombre": "Garrote",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d4+1 físico"
+   },
+   "experiencias": "Negociador astuto +3",
+   "rasgos": [
+    {
+     "nombre": "Trato preferente",
+     "tipo": "Pasivo",
+     "texto": "Un PJ que supera una tirada de Presencia contra el Mercader consigue un descuento en sus compras. Un PJ que la falla debe pagar más y tiene desventaja en sus siguientes tiradas de Presencia contra el Mercader."
+    },
+    {
+     "nombre": "Marear la perdiz",
+     "tipo": "Pasivo",
+     "texto": "Cuando un PJ saca un 14 o menos en una tirada de Presencia contra el Mercader, debe marcar 1 de Estrés."
+    }
+   ],
+   "sugerenciaUrbana": true
+  },
+  {
+   "id": "adv-minor-chaos-elemental",
+   "tipo": "adversario",
+   "nombre": "Elemental menor del caos",
+   "nombreOriginal": "Minor Chaos Elemental",
+   "tier": 1,
+   "clase": "Solitario",
+   "descripcion": "Una masa centelleante de magia incontrolable.",
+   "motivos": "Confundir, desestabilizar, transmutar",
+   "dificultad": 14,
+   "vida": 7,
+   "estres": 3,
+   "umbralMayor": 7,
+   "umbralSevero": 14,
+   "ataque": {
+    "modificador": "+3",
+    "nombre": "Estallido deformante",
+    "alcance": "Cercana",
+    "dano": "1d12+6 mágico"
+   },
+   "experiencias": null,
+   "rasgos": [
+    {
+     "nombre": "Forma arcana",
+     "tipo": "Pasivo",
+     "texto": "El Elemental tiene resistencia al daño mágico."
+    },
+    {
+     "nombre": "Flujo nauseabundo",
+     "tipo": "Acción",
+     "texto": "**Marca 1 punto de Vida** para obligar a todos los objetivos a distancia Cercana a marcar 1 de Estrés y quedar _Vulnerables_ hasta su próximo descanso o hasta que recuperen 1 punto de Vida."
+    },
+    {
+     "nombre": "Rehacer la realidad",
+     "tipo": "Acción",
+     "texto": "**Gasta 1 de Miedo** para transformar la zona a distancia Muy cercana en otro paisaje. Todos los objetivos en esa zona reciben **2d6+3** de daño mágico directo."
+    },
+    {
+     "nombre": "Reflejo mágico",
+     "tipo": "Reacción",
+     "texto": "Cuando el Elemental recibe daño de un ataque a distancia Cercana, causa al atacante tanto daño como la mitad del que le ha hecho."
+    },
+    {
+     "nombre": "Impulso",
+     "tipo": "Reacción",
+     "texto": "Cuando el Elemental acierta un ataque contra un PJ, ganas 1 de Miedo."
+    }
+   ],
+   "sugerenciaUrbana": false
+  },
+  {
+   "id": "adv-minor-fire-elemental",
+   "tipo": "adversario",
+   "nombre": "Elemental menor de fuego",
+   "nombreOriginal": "Minor Fire Elemental",
+   "tier": 1,
+   "clase": "Solitario",
+   "descripcion": "Una llama viva del tamaño de una gran hoguera.",
+   "motivos": "Rodear a los enemigos, crecer, intimidar, provocar incendios",
+   "dificultad": 13,
+   "vida": 9,
+   "estres": 3,
+   "umbralMayor": 7,
+   "umbralSevero": 15,
+   "ataque": {
+    "modificador": "+3",
+    "nombre": "Estallido elemental",
+    "alcance": "Lejana",
+    "dano": "1d10+4 mágico"
+   },
+   "experiencias": null,
+   "rasgos": [
+    {
+     "nombre": "Implacable (2)",
+     "tipo": "Pasivo",
+     "texto": "El Elemental puede tener el foco hasta dos veces por turno del DJ. Gasta Miedo como de costumbre para darle el foco."
+    },
+    {
+     "nombre": "Tierra calcinada",
+     "tipo": "Acción",
+     "texto": "**Marca 1 de Estrés** para elegir un punto a distancia Lejana. El suelo a distancia Muy cercana de ese punto estalla en llamas. Todas las criaturas en esa zona deben hacer una tirada de reacción de Agilidad. Quienes fallen reciben **2d8** de daño mágico; quienes la superen, la mitad."
+    },
+    {
+     "nombre": "Explosión",
+     "tipo": "Acción",
+     "texto": "**Gasta 1 de Miedo** para estallar en una explosión de fuego. Haz un ataque contra todos los objetivos a distancia Cercana. Los objetivos contra los que acierte reciben **1d8** de daño mágico y salen despedidos hasta distancia Lejana."
+    },
+    {
+     "nombre": "Consumir combustible",
+     "tipo": "Reacción",
+     "texto": "Tres veces por escena, cuando el Elemental pasa por encima de objetos muy inflamables, puede consumirlos para recuperar 1 punto de Vida o 1 de Estrés."
+    },
+    {
+     "nombre": "Impulso",
+     "tipo": "Reacción",
+     "texto": "Cuando el Elemental acierta un ataque contra un PJ, ganas 1 de Miedo."
+    }
+   ],
+   "sugerenciaUrbana": false
+  },
+  {
+   "id": "adv-minor-demon",
+   "tipo": "adversario",
+   "nombre": "Demonio menor",
+   "nombreOriginal": "Minor Demon",
+   "tier": 1,
+   "clase": "Solitario",
+   "descripcion": "Una criatura de tono carmesí venida de los Círculos Inferiores, consumida por la rabia contra todos los mortales.",
+   "motivos": "Actuar de forma errática, acorralar, disfrutar del dolor, atormentar",
+   "dificultad": 14,
+   "vida": 8,
+   "estres": 4,
+   "umbralMayor": 8,
+   "umbralSevero": 15,
+   "ataque": {
+    "modificador": "+3",
+    "nombre": "Garras",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d8+6 físico"
+   },
+   "experiencias": null,
+   "rasgos": [
+    {
+     "nombre": "Implacable (2)",
+     "tipo": "Pasivo",
+     "texto": "El Demonio puede tener el foco hasta dos veces por turno del DJ. Gasta Miedo como de costumbre para darle el foco."
+    },
+    {
+     "nombre": "Todos deben caer",
+     "tipo": "Pasivo",
+     "texto": "Cuando un PJ saca un fallo con Miedo a distancia Cercana del Demonio, pierde 1 de Esperanza."
+    },
+    {
+     "nombre": "Fuego infernal",
+     "tipo": "Acción",
+     "texto": "**Gasta 1 de Miedo** para hacer llover fuego infernal a distancia Lejana. Todos los objetivos de la zona deben hacer una tirada de reacción de Agilidad. Quienes fallen reciben **1d20+3** de daño mágico; quienes la superen, la mitad."
+    },
+    {
+     "nombre": "Segador",
+     "tipo": "Reacción",
+     "texto": "Antes de tirar el daño de un ataque del Demonio, puedes **marcar 1 de Estrés** para sumar a la tirada de daño tantos puntos como Vida tenga marcada el Demonio en ese momento."
+    },
+    {
+     "nombre": "Impulso",
+     "tipo": "Reacción",
+     "texto": "Cuando el Demonio acierta un ataque contra un PJ, ganas 1 de Miedo."
+    }
+   ],
+   "sugerenciaUrbana": false
+  },
+  {
+   "id": "adv-minor-treant",
+   "tipo": "adversario",
+   "nombre": "Treant menor",
+   "nombreOriginal": "Minor Treant",
+   "tier": 1,
+   "clase": "Esbirro",
+   "descripcion": "Un arbolillo que camina y se alza para defender su bosque.",
+   "motivos": "Aplastar, abrumar, proteger",
+   "dificultad": 10,
+   "vida": 1,
+   "estres": 1,
+   "umbralMayor": null,
+   "umbralSevero": null,
+   "ataque": {
+    "modificador": "−2",
+    "nombre": "Rama con garras",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "4 físico"
+   },
+   "experiencias": null,
+   "rasgos": [
+    {
+     "nombre": "Esbirro (5)",
+     "tipo": "Pasivo",
+     "texto": "El Treant queda derrotado en cuanto recibe cualquier daño. Por cada 5 de daño que un PJ le cause, derrota a otro Esbirro al alcance al que el ataque también hubiera acertado."
+    },
+    {
+     "nombre": "Ataque en grupo",
+     "tipo": "Acción",
+     "texto": "**Gasta 1 de Miedo** para elegir un objetivo y dar el foco a todos los Treants menores a distancia Cercana de él. Esos Esbirros se ponen a distancia Cuerpo a cuerpo del objetivo y hacen una única tirada de ataque compartida. Si aciertan, cada uno causa 4 de daño físico. Suma todo ese daño."
+    }
+   ],
+   "sugerenciaUrbana": false
+  },
+  {
+   "id": "adv-green-ooze",
+   "tipo": "adversario",
+   "nombre": "Limo verde",
+   "nombreOriginal": "Green Ooze",
+   "tier": 1,
+   "clase": "Acechador",
+   "descripcion": "Un montículo de limo verde translúcido que se mueve.",
+   "motivos": "Camuflarse, consumir y multiplicarse, acercarse sigilosamente, envolver",
+   "dificultad": 8,
+   "vida": 5,
+   "estres": 2,
+   "umbralMayor": 5,
+   "umbralSevero": 10,
+   "ataque": {
+    "modificador": "+1",
+    "nombre": "Apéndice de limo",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d6+1 mágico"
+   },
+   "experiencias": "Camuflaje +3",
+   "rasgos": [
+    {
+     "nombre": "Lento",
+     "tipo": "Pasivo",
+     "texto": "Cuando das el foco a el Limo y no tiene ninguna ficha sobre su perfil, todavía no puede actuar: pon una ficha en su perfil y describe qué se prepara para hacer. Cuando le das el foco y sí tiene una ficha, retírala y puede actuar."
+    },
+    {
+     "nombre": "Forma ácida",
+     "tipo": "Pasivo",
+     "texto": "Cuando el Limo acierta un ataque, el objetivo debe marcar una casilla de armadura sin recibir su beneficio (aun así puede usar la armadura para reducir el daño). Si no puede marcar una casilla de armadura, debe marcar 1 punto de Vida adicional."
+    },
+    {
+     "nombre": "Envolver",
+     "tipo": "Acción",
+     "texto": "Haz un ataque estándar contra un objetivo a distancia Cuerpo a cuerpo. Si aciertas, el Limo lo envuelve y el objetivo debe marcar 2 de Estrés. Además, debe marcar 1 de Estrés adicional cada vez que haga una tirada de acción. Si el Limo recibe daño Severo, el objetivo queda libre."
+    },
+    {
+     "nombre": "Dividirse",
+     "tipo": "Reacción",
+     "texto": "Cuando el Limo tiene 3 o más puntos de Vida marcados, puedes **gastar 1 de Miedo** para dividirlo en dos Limos verdes diminutos (sin Vida ni Estrés marcados). Dales el foco a ambos de inmediato."
+    }
+   ],
+   "sugerenciaUrbana": false
+  },
+  {
+   "id": "adv-tiny-green-ooze",
+   "tipo": "adversario",
+   "nombre": "Limo verde diminuto",
+   "nombreOriginal": "Tiny Green Ooze",
+   "tier": 1,
+   "clase": "Acechador",
+   "descripcion": "Un pequeño montículo de limo verde translúcido que se mueve.",
+   "motivos": "Camuflarse, acercarse sigilosamente",
+   "dificultad": 14,
+   "vida": 2,
+   "estres": 1,
+   "umbralMayor": 4,
+   "umbralSevero": null,
+   "ataque": {
+    "modificador": "−1",
+    "nombre": "Apéndice de limo",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d4+1 mágico"
+   },
+   "experiencias": null,
+   "rasgos": [
+    {
+     "nombre": "Forma ácida",
+     "tipo": "Pasivo",
+     "texto": "Cuando el Limo acierta un ataque, el objetivo debe marcar una casilla de armadura sin recibir su beneficio (aun así puede usar la armadura para reducir el daño). Si no puede marcar una casilla de armadura, debe marcar 1 punto de Vida adicional."
+    }
+   ],
+   "sugerenciaUrbana": false
+  },
+  {
+   "id": "adv-red-ooze",
+   "tipo": "adversario",
+   "nombre": "Limo rojo",
+   "nombreOriginal": "Red Ooze",
+   "tier": 1,
+   "clase": "Acechador",
+   "descripcion": "Un montículo de limo rojo translúcido y en llamas que se mueve.",
+   "motivos": "Camuflarse, consumir y multiplicarse, prender, provocar incendios",
+   "dificultad": 10,
+   "vida": 5,
+   "estres": 3,
+   "umbralMayor": 6,
+   "umbralSevero": 11,
+   "ataque": {
+    "modificador": "+1",
+    "nombre": "Apéndice de limo",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d8+3 mágico"
+   },
+   "experiencias": "Camuflaje +3",
+   "rasgos": [
+    {
+     "nombre": "Fuego rastrero",
+     "tipo": "Pasivo",
+     "texto": "El Limo solo puede moverse hasta distancia Muy cercana con su movimiento normal. Prende fuego a cualquier objeto inflamable que toque."
+    },
+    {
+     "nombre": "Prender",
+     "tipo": "Acción",
+     "texto": "Haz un ataque contra un objetivo a distancia Muy cercana. Si aciertas, recibe **1d8** de daño mágico y queda _Ardiendo_ hasta que se apague superando una tirada de Destreza (14). Mientras está _Ardiendo_, recibe **1d4** de daño mágico cada vez que hace una tirada de acción."
+    },
+    {
+     "nombre": "Dividirse",
+     "tipo": "Reacción",
+     "texto": "Cuando el Limo tiene 3 o más puntos de Vida marcados, puedes **gastar 1 de Miedo** para dividirlo en dos Limos rojos diminutos (sin Vida ni Estrés marcados). Dales el foco a ambos de inmediato."
+    }
+   ],
+   "sugerenciaUrbana": false
+  },
+  {
+   "id": "adv-tiny-red-ooze",
+   "tipo": "adversario",
+   "nombre": "Limo rojo diminuto",
+   "nombreOriginal": "Tiny Red Ooze",
+   "tier": 1,
+   "clase": "Acechador",
+   "descripcion": "Un pequeño montículo de limo rojo translúcido y en llamas que se mueve.",
+   "motivos": "Arder, camuflarse",
+   "dificultad": 11,
+   "vida": 2,
+   "estres": 1,
+   "umbralMayor": 5,
+   "umbralSevero": null,
+   "ataque": {
+    "modificador": "−1",
+    "nombre": "Apéndice de limo",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d4+2 mágico"
+   },
+   "experiencias": null,
+   "rasgos": [
+    {
+     "nombre": "Ardiente",
+     "tipo": "Reacción",
+     "texto": "Cuando una criatura a distancia Cuerpo a cuerpo causa daño al Limo, recibe **1d6** de daño mágico directo."
+    }
+   ],
+   "sugerenciaUrbana": false
+  },
+  {
+   "id": "adv-petty-noble",
+   "tipo": "adversario",
+   "nombre": "Noble de poca monta",
+   "nombreOriginal": "Petty Noble",
+   "tier": 1,
+   "clase": "Social",
+   "descripcion": "Un aristócrata ricamente vestido y enjoyado, rebosante de soberbia.",
+   "motivos": "Abusar de su poder, acumular recursos, movilizar a sus esbirros",
+   "dificultad": 14,
+   "vida": 3,
+   "estres": 5,
+   "umbralMayor": 6,
+   "umbralSevero": 10,
+   "ataque": {
+    "modificador": "−3",
+    "nombre": "Estoque",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d6+1 físico"
+   },
+   "experiencias": "Aristócrata +3",
+   "rasgos": [
+    {
+     "nombre": "Mi tierra, mis normas",
+     "tipo": "Pasivo",
+     "texto": "Todas las acciones sociales contra el Noble en su territorio tienen desventaja."
+    },
+    {
+     "nombre": "¡Guardias, prendedlos!",
+     "tipo": "Acción",
+     "texto": "Una vez por escena, **marca 1 de Estrés** para convocar a **1d4** Guardias de espada, que aparecen a distancia Lejana para imponer la voluntad del Noble."
+    },
+    {
+     "nombre": "Destierro",
+     "tipo": "Acción",
+     "texto": "**Gasta 1 de Miedo** y elige a un PJ. El Noble proclama que el objetivo y sus aliados quedan desterrados de su territorio. Mientras estén desterrados, tienen desventaja en las situaciones sociales dentro de sus dominios."
+    }
+   ],
+   "sugerenciaUrbana": true
+  },
+  {
+   "id": "adv-pirate-captain",
+   "tipo": "adversario",
+   "nombre": "Capitán pirata",
+   "nombreOriginal": "Pirate Captain",
+   "tier": 1,
+   "clase": "Líder",
+   "descripcion": "Un lobo de mar carismático con un sombrero impresionante, siempre con ganas de asaltar y saquear.",
+   "motivos": "Dar órdenes, hacerles caminar por la plancha, saquear, asaltar",
+   "dificultad": 14,
+   "vida": 7,
+   "estres": 5,
+   "umbralMayor": 7,
+   "umbralSevero": 14,
+   "ataque": {
+    "modificador": "+4",
+    "nombre": "Alfanje",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d12+2 físico"
+   },
+   "experiencias": "Comandante +2, Marinero +3",
+   "rasgos": [
+    {
+     "nombre": "Espadachín",
+     "tipo": "Pasivo",
+     "texto": "Cuando el Capitán marca 2 puntos de Vida o menos por un ataque a distancia Cuerpo a cuerpo, el atacante debe marcar 1 de Estrés."
+    },
+    {
+     "nombre": "Refuerzos",
+     "tipo": "Acción",
+     "texto": "Una vez por escena, **marca 1 de Estrés** para convocar una Horda de Asaltantes piratas, que aparece a distancia Lejana."
+    },
+    {
+     "nombre": "Sin cuartel",
+     "tipo": "Acción",
+     "texto": "**Gasta 1 de Miedo** para elegir un objetivo que tenga a tres o más piratas a distancia Cuerpo a cuerpo. El Capitán encabeza a los piratas lanzando amenazas y promesas de una tumba bajo el agua. El objetivo debe hacer una tirada de reacción de Presencia. Si falla, marca **1d4+1** de Estrés; si la supera, marca 1 de Estrés."
+    },
+    {
+     "nombre": "Impulso",
+     "tipo": "Reacción",
+     "texto": "Cuando el Capitán acierta un ataque contra un PJ, ganas 1 de Miedo."
+    }
+   ],
+   "sugerenciaUrbana": false
+  },
+  {
+   "id": "adv-pirate-raiders",
+   "tipo": "adversario",
+   "nombre": "Asaltantes piratas",
+   "nombreOriginal": "Pirate Raiders",
+   "tier": 1,
+   "clase": "Horda (3/Vida)",
+   "descripcion": "Canallas del mar que se mueven en una manada arrasadora.",
+   "motivos": "Atacar en grupo, saquear, asaltar",
+   "dificultad": 12,
+   "vida": 4,
+   "estres": 3,
+   "umbralMayor": 5,
+   "umbralSevero": 11,
+   "ataque": {
+    "modificador": "+1",
+    "nombre": "Alfanje",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d8+2 físico"
+   },
+   "experiencias": "Marinero +3",
+   "rasgos": [
+    {
+     "nombre": "Horda (1d4+1)",
+     "tipo": "Pasivo",
+     "texto": "Cuando los Asaltantes han marcado la mitad o más de su Vida, su ataque estándar pasa a causar **1d4+1** de daño físico."
+    },
+    {
+     "nombre": "Espadachín",
+     "tipo": "Pasivo",
+     "texto": "Cuando los Asaltantes marca 2 puntos de Vida o menos por un ataque a distancia Cuerpo a cuerpo, el atacante debe marcar 1 de Estrés."
+    }
+   ],
+   "sugerenciaUrbana": false
+  },
+  {
+   "id": "adv-pirate-tough",
+   "tipo": "adversario",
+   "nombre": "Matón pirata",
+   "nombreOriginal": "Pirate Tough",
+   "tier": 1,
+   "clase": "Bruto",
+   "descripcion": "Un pirata musculoso y tatuado con puños como melones.",
+   "motivos": "Saquear, asaltar, destrozar, aterrorizar",
+   "dificultad": 13,
+   "vida": 5,
+   "estres": 3,
+   "umbralMayor": 8,
+   "umbralSevero": 15,
+   "ataque": {
+    "modificador": "+1",
+    "nombre": "Puños enormes",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "2d6 físico"
+   },
+   "experiencias": "Marinero +2",
+   "rasgos": [
+    {
+     "nombre": "Espadachín",
+     "tipo": "Pasivo",
+     "texto": "Cuando el Matón marca 2 puntos de Vida o menos por un ataque a distancia Cuerpo a cuerpo, el atacante debe marcar 1 de Estrés."
+    },
+    {
+     "nombre": "Despejar la cubierta",
+     "tipo": "Acción",
+     "texto": "Haz un ataque contra un objetivo a distancia Muy cercana. Si aciertas, **marca 1 de Estrés** para ponerte a distancia Cuerpo a cuerpo del objetivo, causarle **3d4** de daño físico y lanzarlo hasta distancia Cercana."
+    }
+   ],
+   "sugerenciaUrbana": false
+  },
+  {
+   "id": "adv-sellsword",
+   "tipo": "adversario",
+   "nombre": "Mercenario",
+   "nombreOriginal": "Sellsword",
+   "tier": 1,
+   "clase": "Esbirro",
+   "descripcion": "Un mercenario armado que prueba suerte.",
+   "motivos": "Cargar, lacerar, abrumar, sacar tajada",
+   "dificultad": 10,
+   "vida": 1,
+   "estres": 1,
+   "umbralMayor": null,
+   "umbralSevero": null,
+   "ataque": {
+    "modificador": "+3",
+    "nombre": "Espada larga",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "3 físico"
+   },
+   "experiencias": null,
+   "rasgos": [
+    {
+     "nombre": "Esbirro (4)",
+     "tipo": "Pasivo",
+     "texto": "El Mercenario queda derrotado en cuanto recibe cualquier daño. Por cada 4 de daño que un PJ le cause, derrota a otro Esbirro al alcance al que el ataque también hubiera acertado."
+    },
+    {
+     "nombre": "Ataque en grupo",
+     "tipo": "Acción",
+     "texto": "**Gasta 1 de Miedo** para elegir un objetivo y dar el foco a todos los Mercenarios a distancia Cercana de él. Esos Esbirros se ponen a distancia Cuerpo a cuerpo del objetivo y hacen una única tirada de ataque compartida. Si aciertan, cada uno causa 3 de daño físico. Suma todo ese daño."
+    }
+   ],
+   "sugerenciaUrbana": true
+  },
+  {
+   "id": "adv-skeleton-archer",
+   "tipo": "adversario",
+   "nombre": "Esqueleto arquero",
+   "nombreOriginal": "Skeleton Archer",
+   "tier": 1,
+   "clase": "A distancia",
+   "descripcion": "Un esqueleto frágil con arco corto y flechas.",
+   "motivos": "Acribillar a los despistados, hacerse el muerto, robar piel",
+   "dificultad": 9,
+   "vida": 3,
+   "estres": 2,
+   "umbralMayor": 4,
+   "umbralSevero": 7,
+   "ataque": {
+    "modificador": "+2",
+    "nombre": "Arco corto",
+    "alcance": "Lejana",
+    "dano": "1d8+1 físico"
+   },
+   "experiencias": null,
+   "rasgos": [
+    {
+     "nombre": "Oportunista",
+     "tipo": "Pasivo",
+     "texto": "Cuando dos o más adversarios están a distancia Muy cercana de una criatura, todo el daño que el Arquero le cause se duplica."
+    },
+    {
+     "nombre": "Disparo mortal",
+     "tipo": "Acción",
+     "texto": "Haz un ataque contra un objetivo _Vulnerable_ a distancia Lejana. Si aciertas, **marca 1 de Estrés** para causarle **3d4+8** de daño físico."
+    }
+   ],
+   "sugerenciaUrbana": false
+  },
+  {
+   "id": "adv-skeleton-dredge",
+   "tipo": "adversario",
+   "nombre": "Esqueleto rastrero",
+   "nombreOriginal": "Skeleton Dredge",
+   "tier": 1,
+   "clase": "Esbirro",
+   "descripcion": "Un montón de huesos que traquetea.",
+   "motivos": "Desmoronarse, abrumar, hacerse el muerto, robar piel",
+   "dificultad": 8,
+   "vida": 1,
+   "estres": 1,
+   "umbralMayor": null,
+   "umbralSevero": null,
+   "ataque": {
+    "modificador": "−1",
+    "nombre": "Garras de hueso",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1 físico"
+   },
+   "experiencias": null,
+   "rasgos": [
+    {
+     "nombre": "Esbirro (4)",
+     "tipo": "Pasivo",
+     "texto": "El Esqueleto queda derrotado en cuanto recibe cualquier daño. Por cada 4 de daño que un PJ le cause, derrota a otro Esbirro al alcance al que el ataque también hubiera acertado."
+    },
+    {
+     "nombre": "Ataque en grupo",
+     "tipo": "Acción",
+     "texto": "**Gasta 1 de Miedo** para elegir un objetivo y dar el foco a todos los Esqueletos rastreros a distancia Cercana de él. Esos Esbirros se ponen a distancia Cuerpo a cuerpo del objetivo y hacen una única tirada de ataque compartida. Si aciertan, cada uno causa 1 de daño físico. Suma todo ese daño."
+    }
+   ],
+   "sugerenciaUrbana": false
+  },
+  {
+   "id": "adv-skeleton-knight",
+   "tipo": "adversario",
+   "nombre": "Caballero esqueleto",
+   "nombreOriginal": "Skeleton Knight",
+   "tier": 1,
+   "clase": "Bruto",
+   "descripcion": "Un esqueleto grande con armadura y una hoja enorme.",
+   "motivos": "Abatir a los vivos, robar piel, sembrar el caos",
+   "dificultad": 13,
+   "vida": 5,
+   "estres": 2,
+   "umbralMayor": 7,
+   "umbralSevero": 13,
+   "ataque": {
+    "modificador": "+2",
+    "nombre": "Mandoble oxidado",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d10+2 físico"
+   },
+   "experiencias": null,
+   "rasgos": [
+    {
+     "nombre": "Aterrador",
+     "tipo": "Pasivo",
+     "texto": "Cuando el Caballero acierta un ataque, todos los PJ a distancia Cercana pierden 1 de Esperanza y tú ganas 1 de Miedo."
+    },
+    {
+     "nombre": "Hasta el hueso",
+     "tipo": "Acción",
+     "texto": "**Marca 1 de Estrés** para hacer un ataque contra todos los objetivos a distancia Muy cercana. Los objetivos contra los que acierte reciben **1d8+2** de daño físico y deben marcar 1 de Estrés."
+    },
+    {
+     "nombre": "Cavar dos tumbas",
+     "tipo": "Reacción",
+     "texto": "Cuando el Caballero es derrotado, hace un ataque contra un objetivo a distancia Muy cercana (con preferencia por quien lo haya matado). Si acierta, el objetivo recibe **1d4+8** de daño físico y pierde **1d4** de Esperanza."
+    }
+   ],
+   "sugerenciaUrbana": false
+  },
+  {
+   "id": "adv-skeleton-warrior",
+   "tipo": "adversario",
+   "nombre": "Guerrero esqueleto",
+   "nombreOriginal": "Skeleton Warrior",
+   "tier": 1,
+   "clase": "Estándar",
+   "descripcion": "Un esqueleto cubierto de tierra, armado con una hoja oxidada.",
+   "motivos": "Fingirse muerto, atacar en grupo, robar piel",
+   "dificultad": 10,
+   "vida": 3,
+   "estres": 2,
+   "umbralMayor": 4,
+   "umbralSevero": 8,
+   "ataque": {
+    "modificador": "+0",
+    "nombre": "Espada",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d6+2 físico"
+   },
+   "experiencias": null,
+   "rasgos": [
+    {
+     "nombre": "Solo huesos",
+     "tipo": "Pasivo",
+     "texto": "El Guerrero tiene resistencia al daño físico."
+    },
+    {
+     "nombre": "No se queda muerto",
+     "tipo": "Reacción",
+     "texto": "Cuando el Guerrero es derrotado, puedes darle el foco y tirar **1d6**. Con un 6, si quedan otros adversarios en el campo de batalla, el Guerrero se recompone sin Vida marcada."
+    }
+   ],
+   "sugerenciaUrbana": false
+  },
+  {
+   "id": "adv-spellblade",
+   "tipo": "adversario",
+   "nombre": "Hoja arcana",
+   "nombreOriginal": "Spellblade",
+   "tier": 1,
+   "clase": "Líder",
+   "descripcion": "Un mercenario que combina esgrima y magia con resultados letales.",
+   "motivos": "Arrasar, dar órdenes, aguantar",
+   "dificultad": 14,
+   "vida": 6,
+   "estres": 3,
+   "umbralMayor": 8,
+   "umbralSevero": 14,
+   "ataque": {
+    "modificador": "+3",
+    "nombre": "Espada larga potenciada",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d8+4 físico/mágico"
+   },
+   "experiencias": "Conocimiento mágico +2",
+   "rasgos": [
+    {
+     "nombre": "Acero arcano",
+     "tipo": "Pasivo",
+     "texto": "El daño del ataque estándar de la Hoja arcana cuenta a la vez como físico y como mágico."
+    },
+    {
+     "nombre": "Estallido de contención",
+     "tipo": "Acción",
+     "texto": "**Marca 1 de Estrés** y elige un grupo a distancia Lejana. Todos los objetivos deben superar una tirada de reacción de Agilidad o reciben **1d8+2** de daño mágico. Ganas 1 de Miedo por cada objetivo que marque Vida por este ataque."
+    },
+    {
+     "nombre": "Moverse como uno",
+     "tipo": "Acción",
+     "texto": "**Gasta 2 de Miedo** para dar el foco a hasta cinco aliados a distancia Lejana."
+    },
+    {
+     "nombre": "Impulso",
+     "tipo": "Reacción",
+     "texto": "Cuando la Hoja arcana acierta un ataque contra un PJ, ganas 1 de Miedo."
+    }
+   ],
+   "sugerenciaUrbana": false
+  },
+  {
+   "id": "adv-swarm-of-rats",
+   "tipo": "adversario",
+   "nombre": "Plaga de ratas",
+   "nombreOriginal": "Swarm of Rats",
+   "tier": 1,
+   "clase": "Horda",
+   "descripcion": "Una masa correteante de roedores corrientes que se mueve como una sola ola hambrienta.",
+   "motivos": "Consumir, tapar la vista, enjambrar",
+   "dificultad": 10,
+   "vida": 6,
+   "estres": 2,
+   "umbralMayor": 6,
+   "umbralSevero": 10,
+   "ataque": {
+    "modificador": "−3",
+    "nombre": "Garras",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d8+2 físico"
+   },
+   "experiencias": null,
+   "rasgos": [
+    {
+     "nombre": "Horda (1d4+1)",
+     "tipo": "Pasivo",
+     "texto": "Cuando la Plaga ha marcado la mitad o más de su Vida, su ataque estándar pasa a causar **1d4+1** de daño físico."
+    },
+    {
+     "nombre": "En toda la cara",
+     "tipo": "Pasivo",
+     "texto": "Todos los objetivos a distancia Cuerpo a cuerpo tienen desventaja al atacar a cualquier objetivo que no sea la Plaga."
+    }
+   ],
+   "sugerenciaUrbana": false,
+   "nota": "El SRD no indica cuántas criaturas cuenta cada punto de Vida de esta Horda: decídelo tú."
+  },
+  {
+   "id": "adv-sylvan-soldier",
+   "tipo": "adversario",
+   "nombre": "Soldado silvano",
+   "nombreOriginal": "Sylvan Soldier",
+   "tier": 1,
+   "clase": "Estándar",
+   "descripcion": "Un guerrero feérico con una armadura de hojas y corteza.",
+   "motivos": "Emboscar, esconderse, abrumar, proteger, seguir el rastro",
+   "dificultad": 11,
+   "vida": 4,
+   "estres": 2,
+   "umbralMayor": 6,
+   "umbralSevero": 11,
+   "ataque": {
+    "modificador": "+0",
+    "nombre": "Guadaña",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d8+1 físico"
+   },
+   "experiencias": "Rastreador +2",
+   "rasgos": [
+    {
+     "nombre": "Táctica de manada",
+     "tipo": "Pasivo",
+     "texto": "Si el Soldado hace un ataque estándar y otro Soldado silvano está a distancia Cuerpo a cuerpo del objetivo, causa **1d8+5** de daño físico en lugar de su daño estándar."
+    },
+    {
+     "nombre": "Control del bosque",
+     "tipo": "Acción",
+     "texto": "**Gasta 1 de Miedo** para derribar un árbol a distancia Cercana. Una criatura alcanzada por el árbol debe superar una tirada de reacción de Agilidad (15) o recibe **1d10** de daño físico."
+    },
+    {
+     "nombre": "Fundirse con el entorno",
+     "tipo": "Reacción",
+     "texto": "Cuando el Soldado acierta un ataque, puedes **marcar 1 de Estrés** para que quede _Oculto_ hasta su próximo ataque o hasta que un PJ lo encuentre superando una tirada de Instinto (14)."
+    }
+   ],
+   "sugerenciaUrbana": false
+  },
+  {
+   "id": "adv-tangle-bramble-swarm",
+   "tipo": "adversario",
+   "nombre": "Enjambre de zarzas",
+   "nombreOriginal": "Tangle Bramble Swarm",
+   "tier": 1,
+   "clase": "Horda (3/Vida)",
+   "descripcion": "Un grupo de plantas rodadoras animadas que beben sangre, cada una del tamaño de una calabaza grande.",
+   "motivos": "Digerir, enredar, inmovilizar",
+   "dificultad": 12,
+   "vida": 6,
+   "estres": 3,
+   "umbralMayor": 6,
+   "umbralSevero": 11,
+   "ataque": {
+    "modificador": "+0",
+    "nombre": "Espinas",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d6+3 físico"
+   },
+   "experiencias": "Camuflaje +2",
+   "rasgos": [
+    {
+     "nombre": "Horda (1d4+2)",
+     "tipo": "Pasivo",
+     "texto": "Cuando el Enjambre ha marcado la mitad o más de su Vida, su ataque estándar pasa a causar **1d4+2** de daño físico."
+    },
+    {
+     "nombre": "Aplastar",
+     "tipo": "Acción",
+     "texto": "**Marca 1 de Estrés** para causar **2d6+8** de daño físico directo a un objetivo con 3 o más fichas de zarza."
+    },
+    {
+     "nombre": "Estorbar",
+     "tipo": "Reacción",
+     "texto": "Cuando el Enjambre acierta un ataque, da al objetivo una ficha de zarza. Mientras un objetivo tenga alguna ficha de zarza, está _Inmovilizado_; si tiene 3 o más, además está _Vulnerable_. Todas las fichas de zarza se retiran superando una tirada de Destreza (12 + número de fichas) o causando daño Mayor o superior al Enjambre. Si se retiran con la tirada de Destreza, aparecen a distancia Cuerpo a cuerpo tantos Esbirros Zarza como fichas se hayan retirado."
+    }
+   ],
+   "sugerenciaUrbana": false
+  },
+  {
+   "id": "adv-tangle-bramble",
+   "tipo": "adversario",
+   "nombre": "Zarza",
+   "nombreOriginal": "Tangle Bramble",
+   "tier": 1,
+   "clase": "Esbirro",
+   "descripcion": "Una planta rodadora animada que bebe sangre.",
+   "motivos": "Combinarse, drenar, enredar",
+   "dificultad": 11,
+   "vida": 1,
+   "estres": 1,
+   "umbralMayor": null,
+   "umbralSevero": null,
+   "ataque": {
+    "modificador": "−1",
+    "nombre": "Espinas",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "2 físico"
+   },
+   "experiencias": null,
+   "rasgos": [
+    {
+     "nombre": "Esbirro (4)",
+     "tipo": "Pasivo",
+     "texto": "La Zarza queda derrotado en cuanto recibe cualquier daño. Por cada 4 de daño que un PJ le cause, derrota a otro Esbirro al alcance al que el ataque también hubiera acertado."
+    },
+    {
+     "nombre": "Ataque en grupo",
+     "tipo": "Acción",
+     "texto": "**Gasta 1 de Miedo** para elegir un objetivo y dar el foco a todos los Zarzas a distancia Cercana de él. Esos Esbirros se ponen a distancia Cuerpo a cuerpo del objetivo y hacen una única tirada de ataque compartida. Si aciertan, cada uno causa 2 de daño físico. Suma todo ese daño."
+    },
+    {
+     "nombre": "Drenar y multiplicarse",
+     "tipo": "Reacción",
+     "texto": "Cuando un ataque de la Zarza hace que un objetivo marque Vida y hay tres o más Esbirros Zarza a distancia Cercana, puedes combinarlos en una Horda de Enjambre de zarzas. La Vida de la Horda es igual al número de Esbirros combinados."
+    }
+   ],
+   "sugerenciaUrbana": false
+  },
+  {
+   "id": "adv-weaponmaster",
+   "tipo": "adversario",
+   "nombre": "Maestro de armas",
+   "nombreOriginal": "Weaponmaster",
+   "tier": 1,
+   "clase": "Bruto",
+   "descripcion": "Un maestro de armas que blande una espada del doble de su tamaño.",
+   "motivos": "Actuar primero, ir a por el más débil, intimidar",
+   "dificultad": 14,
+   "vida": 6,
+   "estres": 3,
+   "umbralMayor": 8,
+   "umbralSevero": 15,
+   "ataque": {
+    "modificador": "+2",
+    "nombre": "Mandoble",
+    "alcance": "Muy cercana",
+    "dano": "1d12+2 físico"
+   },
+   "experiencias": null,
+   "rasgos": [
+    {
+     "nombre": "Golpe provocador",
+     "tipo": "Acción",
+     "texto": "Haz un ataque estándar contra un objetivo. Si aciertas, **marca 1 de Estrés** para dejarlo _Provocado_ hasta que acierte un ataque. La próxima vez que ataque el objetivo _Provocado_, tiene desventaja contra cualquiera que no sea el Maestro de armas."
+    },
+    {
+     "nombre": "Subidón de adrenalina",
+     "tipo": "Acción",
+     "texto": "Una vez por escena, **gasta 1 de Miedo** para recuperar 2 puntos de Vida y 2 de Estrés."
+    },
+    {
+     "nombre": "Impulso",
+     "tipo": "Reacción",
+     "texto": "Cuando el Maestro de armas acierta un ataque contra un PJ, ganas 1 de Miedo."
+    }
+   ],
+   "sugerenciaUrbana": false
+  },
+  {
+   "id": "adv-young-dryad",
+   "tipo": "adversario",
+   "nombre": "Dríade joven",
+   "nombreOriginal": "Young Dryad",
+   "tier": 1,
+   "clase": "Líder",
+   "descripcion": "Una persona árbol imperiosa que dirige las defensas de su bosque.",
+   "motivos": "Dar órdenes, cuidar, podar a los indeseados",
+   "dificultad": 11,
+   "vida": 6,
+   "estres": 2,
+   "umbralMayor": 6,
+   "umbralSevero": 11,
+   "ataque": {
+    "modificador": "+0",
+    "nombre": "Guadaña",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d8+5 físico"
+   },
+   "experiencias": "Liderazgo +3",
+   "rasgos": [
+    {
+     "nombre": "Voz del bosque",
+     "tipo": "Acción",
+     "texto": "**Marca 1 de Estrés** para dar el foco a **1d4** aliados que estén al alcance de un objetivo al que puedan atacar sin moverse. Si aciertan, sus ataques causan la mitad de daño."
+    },
+    {
+     "nombre": "Jaula de espinas",
+     "tipo": "Acción",
+     "texto": "**Gasta 1 de Miedo** para formar una jaula alrededor de un objetivo a distancia Muy cercana e _Inmovilizarlo_ hasta que se libere superando una tirada de Fuerza. Cuando una criatura hace una tirada de acción contra la jaula, debe marcar 1 de Estrés."
+    },
+    {
+     "nombre": "Impulso",
+     "tipo": "Reacción",
+     "texto": "Cuando la Dríade acierta un ataque contra un PJ, ganas 1 de Miedo."
+    }
+   ],
+   "sugerenciaUrbana": false
+  },
+  {
+   "id": "adv-brawny-zombie",
+   "tipo": "adversario",
+   "nombre": "Zombi fornido",
+   "nombreOriginal": "Brawny Zombie",
+   "tier": 1,
+   "clase": "Bruto",
+   "descripcion": "Un cadáver grande, hinchado por la descomposición y furioso.",
+   "motivos": "Aplastar, destruir, lanzar escombros, golpear",
+   "dificultad": 10,
+   "vida": 7,
+   "estres": 4,
+   "umbralMayor": 8,
+   "umbralSevero": 15,
+   "ataque": {
+    "modificador": "+2",
+    "nombre": "Embestida",
+    "alcance": "Muy cercana",
+    "dano": "1d12+3 físico"
+   },
+   "experiencias": "Daños colaterales +2, Lanzar +4",
+   "rasgos": [
+    {
+     "nombre": "Lento",
+     "tipo": "Pasivo",
+     "texto": "Cuando das el foco a el Zombi y no tiene ninguna ficha sobre su perfil, todavía no puede actuar: pon una ficha en su perfil y describe qué se prepara para hacer. Cuando le das el foco y sí tiene una ficha, retírala y puede actuar."
+    },
+    {
+     "nombre": "Despedazar",
+     "tipo": "Acción",
+     "texto": "Haz un ataque estándar con ventaja contra un objetivo que el Zombi tenga _Inmovilizado_. Si acierta, el ataque causa daño directo."
+    },
+    {
+     "nombre": "Arrancar y desgarrar",
+     "tipo": "Reacción",
+     "texto": "Cuando el Zombi acierta un ataque estándar, puedes **marcar 1 de Estrés** para _Inmovilizar_ temporalmente al objetivo y obligarle a marcar 2 de Estrés."
+    }
+   ],
+   "sugerenciaUrbana": false
+  },
+  {
+   "id": "adv-patchwork-zombie-hulk",
+   "tipo": "adversario",
+   "nombre": "Coloso de retales zombi",
+   "nombreOriginal": "Patchwork Zombie Hulk",
+   "tier": 1,
+   "clase": "Solitario",
+   "descripcion": "Una mole imponente de cadáveres que se mueven como uno solo, con miembros del tamaño de un torso y puños tan grandes como un mediano adulto.",
+   "motivos": "Absorber cadáveres, agitarse sin control, pasar hambre, aterrorizar",
+   "dificultad": 13,
+   "vida": 10,
+   "estres": 3,
+   "umbralMayor": 8,
+   "umbralSevero": 15,
+   "ataque": {
+    "modificador": "+4",
+    "nombre": "Demasiados brazos",
+    "alcance": "Muy cercana",
+    "dano": "1d20 físico"
+   },
+   "experiencias": "Intimidación +2, Hacer pedazos +2",
+   "rasgos": [
+    {
+     "nombre": "Destructible",
+     "tipo": "Pasivo",
+     "texto": "Cuando el Zombi recibe daño Mayor o superior, marca 1 punto de Vida adicional."
+    },
+    {
+     "nombre": "Miembros desbocados",
+     "tipo": "Pasivo",
+     "texto": "Cuando el Zombi hace un ataque estándar, puede atacar a todos los objetivos a distancia Muy cercana."
+    },
+    {
+     "nombre": "Otro para el montón",
+     "tipo": "Acción",
+     "texto": "Cuando el Zombi está a distancia Muy cercana de un cadáver, puede incorporarlo a su cuerpo y recuperar 1 punto de Vida y 1 de Estrés."
+    },
+    {
+     "nombre": "Gritos atormentados",
+     "tipo": "Acción",
+     "texto": "**Marca 1 de Estrés** para que todos los PJ a distancia Lejana hagan una tirada de reacción de Presencia (13). Los que fallen pierden 1 de Esperanza y tú ganas 1 de Miedo por cada uno. Los que la superen deben marcar 1 de Estrés."
+    }
+   ],
+   "sugerenciaUrbana": false
+  },
+  {
+   "id": "adv-rotted-zombie",
+   "tipo": "adversario",
+   "nombre": "Zombi podrido",
+   "nombreOriginal": "Rotted Zombie",
+   "tier": 1,
+   "clase": "Esbirro",
+   "descripcion": "Un cadáver en descomposición que avanza tambaleándose hacia su presa.",
+   "motivos": "Comer carne, pasar hambre, despedazar, rodear",
+   "dificultad": 8,
+   "vida": 1,
+   "estres": 1,
+   "umbralMayor": null,
+   "umbralSevero": null,
+   "ataque": {
+    "modificador": "−3",
+    "nombre": "Mordisco",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "2 físico"
+   },
+   "experiencias": null,
+   "rasgos": [
+    {
+     "nombre": "Esbirro (3)",
+     "tipo": "Pasivo",
+     "texto": "El Zombi queda derrotado en cuanto recibe cualquier daño. Por cada 3 de daño que un PJ le cause, derrota a otro Esbirro al alcance al que el ataque también hubiera acertado."
+    },
+    {
+     "nombre": "Ataque en grupo",
+     "tipo": "Acción",
+     "texto": "**Gasta 1 de Miedo** para elegir un objetivo y dar el foco a todos los Zombis podridos a distancia Cercana de él. Esos Esbirros se ponen a distancia Cuerpo a cuerpo del objetivo y hacen una única tirada de ataque compartida. Si aciertan, cada uno causa 2 de daño físico. Suma todo ese daño."
+    }
+   ],
+   "sugerenciaUrbana": false
+  },
+  {
+   "id": "adv-shambling-zombie",
+   "tipo": "adversario",
+   "nombre": "Zombi tambaleante",
+   "nombreOriginal": "Shambling Zombie",
+   "tier": 1,
+   "clase": "Estándar",
+   "descripcion": "Un cadáver animado que se mueve a trompicones, movido solo por el hambre.",
+   "motivos": "Devorar, pasar hambre, acosar en masa, desgarrar carne",
+   "dificultad": 10,
+   "vida": 4,
+   "estres": 1,
+   "umbralMayor": 4,
+   "umbralSevero": 6,
+   "ataque": {
+    "modificador": "+0",
+    "nombre": "Mordisco",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d6+1 físico"
+   },
+   "experiencias": null,
+   "rasgos": [
+    {
+     "nombre": "Demasiados",
+     "tipo": "Pasivo",
+     "texto": "Cuando el Zombi está a distancia Cuerpo a cuerpo de una criatura y al menos otro Zombi está a distancia Cercana, todos los ataques contra esa criatura tienen ventaja."
+    },
+    {
+     "nombre": "Espeluznante",
+     "tipo": "Pasivo",
+     "texto": "Los objetivos que marcan Vida por los ataques del Zombi también deben marcar 1 de Estrés."
+    }
+   ],
+   "sugerenciaUrbana": false
+  },
+  {
+   "id": "adv-zombie-pack",
+   "tipo": "adversario",
+   "nombre": "Manada de zombis",
+   "nombreOriginal": "Zombie Pack",
+   "tier": 1,
+   "clase": "Horda (2/Vida)",
+   "descripcion": "Un grupo de cadáveres tambaleantes que se mueven juntos por instinto.",
+   "motivos": "Consumir carne, pasar hambre, despedazar",
+   "dificultad": 8,
+   "vida": 6,
+   "estres": 3,
+   "umbralMayor": 6,
+   "umbralSevero": 12,
+   "ataque": {
+    "modificador": "−1",
+    "nombre": "Mordisco",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d10+2 físico"
+   },
+   "experiencias": null,
+   "rasgos": [
+    {
+     "nombre": "Horda (1d4+2)",
+     "tipo": "Pasivo",
+     "texto": "Cuando los Zombis han marcado la mitad o más de su Vida, su ataque estándar pasa a causar **1d4+2** de daño físico."
+    },
+    {
+     "nombre": "Abrumar",
+     "tipo": "Reacción",
+     "texto": "Cuando los Zombis marcan Vida por un ataque a distancia Cuerpo a cuerpo, puedes **marcar 1 de Estrés** para hacer un ataque estándar contra el atacante."
+    }
+   ],
+   "sugerenciaUrbana": false
+  }
+ ]
+}
