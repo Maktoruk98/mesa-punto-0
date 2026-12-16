@@ -163,7 +163,7 @@ function leerFormulario() {
   if (tipo === "comunidad") datos.adjetivos = $("f-adjetivos").value.trim();
   if (["clase", "subclase", "ascendencia", "comunidad"].includes(tipo)) {
     datos.rasgos = rasgos.filter((r) => r.nombre.trim() || r.texto.trim())
-      .map((r) => ({ nombre: r.nombre.trim(), texto: r.texto.trim() }));
+      .map((r) => ({ ...r, nombre: r.nombre.trim(), texto: r.texto.trim() }));
   }
   return datos;
 }
@@ -219,8 +219,11 @@ async function guardar(evento) {
     let n = 2;
     while (entradas[id]) id = `hb-${slug(datos.nombre)}-${n++}`;
   }
+  // Se parte de lo que ya había: hay datos (los efectos automáticos) que no salen en el formulario.
   const completo = {
+    ...existente,
     ...datos,
+    ...(datos.rasgoEsperanza ? { rasgoEsperanza: { ...existente?.rasgoEsperanza, ...datos.rasgoEsperanza } } : {}),
     origen: existente?.origen || "homebrew",
     editado: existente?.origen === "oficial" ? true : (existente?.editado || false),
     actualizado: serverTimestamp()
@@ -342,6 +345,9 @@ export function iniciarBiblioteca() {
       .map((e) => `<option value="${escapar(e.nombre)}">`).join("");
     pintarFiltros();
     pintarLista();
+    // Al entrar, la primera de la lista: nunca media pantalla vacía.
+    const primera = $("bib-form").classList.contains("oculto") && !seleccion ? $("bib-lista").querySelector("button")?.dataset.id : null;
+    if (primera) abrir(primera);
   }, () => {
     $("bib-lista").innerHTML = '<li class="error">No se ha podido cargar la biblioteca.</li>';
   });
