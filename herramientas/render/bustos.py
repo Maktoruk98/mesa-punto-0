@@ -1,4 +1,4 @@
-import sys; sys.path.insert(0,'/home/claude/render'); from comun import *
+import sys; sys.path.insert(0,'.'); from comun import *
 def meta(els,m):
     mb=bpy.data.metaballs.new('m'); mb.resolution=.035; mb.render_resolution=.035; mb.threshold=.35; o=bpy.data.objects.new('m',mb); bpy.context.collection.objects.link(o)
     for (x,y,z),r,(sx,sy,sz) in els:
@@ -23,5 +23,5 @@ def busto(tipo):
         meta(hombros,tela); 
         for x in(-.74,.74): caja(n,(x,.0,-.66),(.52,.62,.14),.06,(0,.35 if x>0 else -.35,0))
         o=toro(n,(0,.06,-.36),.36,.11,(.15,0,0)); caja(cuero,(0,-.42,-1.0),(.84,.16,.60),.06)
-    camara((.35,-6,.42),(0,0,.08),lente=92); sacar(f'/home/claude/render/pz/b-{tipo}.png',384)
+    camara((.35,-6,.42),(0,0,.08),lente=92); sacar(f'./pz/b-{tipo}.png',384)
 for t in('persona',): busto(t)

@@ -1,4 +1,4 @@
-import sys; sys.path.insert(0,'/home/claude/render'); from comun import *
+import sys; sys.path.insert(0,'.'); from comun import *
 def base(on,color=CIAN):
     s=limpiar(); mundo((.10,.14,.2),.55)
     luz((-3,3.4,5),470,2.4,(.72,.88,1)); luz((3.6,-2.6,3),210,1.6,(.35,.65,1)); luz((.5,4.5,2.2),170,1,(1,.82,.62)); luz((-4,-3,2.5),60,2,(.5,.7,1))
@@ -43,4 +43,4 @@ if __name__=='__main__':
     import os; sel=sys.argv[1].split(',') if len(sys.argv)>1 and sys.argv[1] else T; px=int(sys.argv[2]) if len(sys.argv)>2 else 192; os.makedirs('ic',exist_ok=True)
     for n in sel:
         for on in (0,1):
-            c=AMBAR if n=='botin' else CIAN; s=base(on,c); L=mat('L',(0,0,0),0,.5,c,3.4 if on else 1.9); T[n](L,c); sacar(f'/home/claude/render/ic/{n}-{"on" if on else "off"}.png',px)
+            c=AMBAR if n=='botin' else CIAN; s=base(on,c); L=mat('L',(0,0,0),0,.5,c,3.4 if on else 1.9); T[n](L,c); sacar(f'./ic/{n}-{"on" if on else "off"}.png',px)

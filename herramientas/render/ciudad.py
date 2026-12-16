@@ -1,4 +1,4 @@
-import sys,random; sys.path.insert(0,'/home/claude/render'); from comun import *
+import sys,random; sys.path.insert(0,'.'); from comun import *
 W=int(sys.argv[1]); SP=int(sys.argv[2]); out=sys.argv[3]; R=random.Random(11)
 s=limpiar(); s.cycles.samples=SP; s.cycles.max_bounces=5; s.view_settings.look='AgX - High Contrast'
 NT=lambda m:(m.node_tree.nodes,m.node_tree.links)
