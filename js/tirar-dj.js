@@ -12,9 +12,8 @@ import { instanciasEscena, alCambiarEscena, nombreDeInstancia } from "./escena-d
 import {
   pendientesArmadura, alCambiarPendientes, aplicarDanoPersonaje, nivelDanoPersonaje, NIVELES, segundosRestantes
 } from "./resolver-dj.js";
-import {
-  tirarD20, leerFormula, tirarFormula, textoFormula, publicarTirada, signo
-} from "./tiradas.js";
+import { leerFormula, textoFormula, signo } from "./tiradas.js";
+import { modNum, formulaDano, tirarAtaqueDe, tirarDanoDe, tirarD20Suelto, tirarFormulaSuelta } from "./ataques-dj.js";
 import {
   collection, doc, onSnapshot, updateDoc, setDoc, writeBatch, query, where
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -32,8 +31,6 @@ let aviso = "";
 const procesadas = new Set();
 let mesaCargada = false;
 let ultimasConMiedo = [];
-
-const modNum = (m) => Number(String(m ?? "").replace(/[^\d+-]/g, "")) || 0;
 
 function objetivos() {
   return Object.entries(personajes)
@@ -163,70 +160,26 @@ async function cambiarMiedo(delta) {
 async function tirarAtaque() {
   const a = instanciasEscena().find((x) => x.id === st.adv);
   if (!a) return;
-  const at = a.ataque || {};
-  const mod = modNum(at.modificador);
-  const r = tirarD20({ modificador: mod, ventaja: st.ventaja });
-  const p = personajes[st.objetivo];
-  const evasion = Number(valoresDe(p).evasion) || null;
-  const critico = r.natural === 20;
-  const exito = p && evasion ? (critico || r.total >= evasion) : null;
-  const nombre = nombreDeInstancia(a);
-  await publicarTirada({
-    tipo: "dj", autorUid: "dj", autor: nombre,
-    titulo: `Ataque${at.nombre ? ` · ${at.nombre}` : ""}${p ? ` contra ${p.nombre}` : ""}`,
-    detalle: `d20 ${r.natural} ${signo(mod)} = ${r.total}${evasion ? ` contra Evasión ${evasion}` : ""}${critico ? " · ¡20 natural: crítico!" : ""}${st.ventaja ? (st.ventaja > 0 ? " · con ventaja" : " · con desventaja") : ""}`,
-    dados: r.dados, total: r.total, resultado: null, exito,
-    efectos: critico ? "¡Crítico!" : exito === true ? "Impacta" : exito === false ? "Falla" : ""
-  }, { oculta });
+  const r = await tirarAtaqueDe(a, { p: personajes[st.objetivo], ventaja: st.ventaja, oculta });
   // Si impacta, el daño queda preparado.
-  if (exito !== false && at.dano) {
-    st.formula = String(at.dano).replace(/\s*(físico|fisico|mágico|magico|fís|mág)\.?\s*$/i, "").trim();
-    st.critico = critico;
+  if (r.exito !== false && a.ataque?.dano) {
+    st.formula = formulaDano(a.ataque);
+    st.critico = r.critico;
     modo = "dano";
-    aviso = exito === true ? `Impacta. Tira el daño (${at.dano}): se aplicará solo.` : "Daño preparado.";
-  } else aviso = exito === false ? "Falla." : "";
+    aviso = r.exito === true ? `Impacta. Tira el daño (${a.ataque.dano})${JUGADORES_A_MANO ? "" : ": se aplicará solo"}.` : "Daño preparado.";
+  } else aviso = r.exito === false ? "Falla." : "";
 }
 
 async function tirarDano() {
-  const f = leerFormula(st.formula);
-  if (!f) return;
-  const r = tirarFormula(f, { critico: st.critico });
   const p = personajes[st.objetivo];
-  const a = instanciasEscena().find((x) => x.id === st.adv);
-  await publicarTirada({
-    tipo: "dano", autorUid: "dj", autor: a ? nombreDeInstancia(a) : "DJ",
-    titulo: `Daño${p ? ` a ${p.nombre}` : ""}`,
-    // Con los jugadores a mano, el daño es un número público: cada jugador marca su Vida.
-    objetivo: p && !JUGADORES_A_MANO ? { tipo: "personaje", id: st.objetivo, nombre: p.nombre, uid: p.jugadorUid } : null,
-    nivel: p ? NIVELES[nivelDanoPersonaje(p, r.total)] : null,
-    detalle: `${r.dados.map((d) => d.valor).join(" + ")}${f.fijo ? ` ${f.fijo > 0 ? "+" : "−"} ${Math.abs(f.fijo)}` : ""}${r.extraCritico ? ` + ${r.extraCritico} (crítico)` : ""} = ${r.total}`,
-    dados: r.dados, total: r.total, resultado: null,
-    efectos: [st.critico ? "Daño crítico" : "", p ? `Daño ${NIVELES[nivelDanoPersonaje(p, r.total)]}` : ""].filter(Boolean).join(" · ")
-  }, { oculta: oculta && !p });
+  const r = await tirarDanoDe(instanciasEscena().find((x) => x.id === st.adv), { p, objetivoId: st.objetivo, formula: st.formula, critico: st.critico, oculta: oculta && !p });
+  if (!r) return;
   st.critico = false;
   aviso = "";
 }
 
-async function tirarD20Libre() {
-  const mod = Number(st.d20mod) || 0;
-  const r = tirarD20({ modificador: mod, ventaja: st.ventaja });
-  await publicarTirada({
-    tipo: "dj", autorUid: "dj", autor: "DJ", titulo: `d20 ${signo(mod)}`,
-    detalle: `d20 ${r.natural} ${signo(mod)} = ${r.total}${st.ventaja ? (st.ventaja > 0 ? " · con ventaja" : " · con desventaja") : ""}`,
-    dados: r.dados, total: r.total, resultado: null
-  }, { oculta });
-}
-
-async function tirarLibreDJ() {
-  const f = leerFormula(st.libre);
-  if (!f) return;
-  const r = tirarFormula(f, { rol: "dj" });
-  await publicarTirada({
-    tipo: "libre", autorUid: "dj", autor: "DJ", titulo: textoFormula(f),
-    detalle: `${r.dados.map((d) => d.valor).join(" + ")}${f.fijo ? ` ${f.fijo > 0 ? "+" : "−"} ${Math.abs(f.fijo)}` : ""} = ${r.total}`,
-    dados: r.dados, total: r.total, resultado: null
-  }, { oculta });
-}
+const tirarD20Libre = () => tirarD20Suelto({ modificador: Number(st.d20mod) || 0, ventaja: st.ventaja, oculta });
+const tirarLibreDJ = () => tirarFormulaSuelta(st.libre, { oculta });
 
 // Cada tirada con Miedo de un jugador da 1 de Miedo al DJ (una sola vez).
 async function sumarMiedoPendiente(lista) {

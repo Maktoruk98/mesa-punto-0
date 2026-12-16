@@ -191,7 +191,7 @@ async function abrirEnPantalla(url, nombre, numero) {
 }
 
 export const ATAJOS = [["Q", "Gastar 1 de Miedo"], ["W", "Ganar 1 de Miedo"], ["A", "Bajar la cuenta atrás"], ["S", "Subir la cuenta atrás"], ["← →", "Elegir enemigo"],
-  ["1 2 3", "Daño menor, mayor o severo al enemigo elegido"], ["D", "Escribir el daño"], ["F", "Ficha del enemigo elegido"], ["G", "Marcar el siguiente paso del guion"], ["Esc", "Cerrar lo que esté abierto"]];
+  ["1 2 3", "Daño menor, mayor o severo al enemigo elegido"], ["D", "Escribir el daño"], ["T", "Tirar dados: el ataque del enemigo elegido"], ["F", "Ficha del enemigo elegido"], ["G", "Marcar el siguiente paso del guion"], ["Esc", "Cerrar lo que esté abierto"]];
 registrarCapa("ayudaDJ", { pintar: () => `${cabeza("Atajos de teclado")}<dl class="mj-ficha-hoja cb-atajos">${ATAJOS.map(([k, t]) => `<div><dt><kbd>${k}</kbd></dt><dd>${t}</dd></div>`).join("")}</dl>` });
 
 let cerrarLaMesa = () => {};

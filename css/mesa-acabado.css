@@ -159,4 +159,14 @@ body:has(.mj-capa:not(.oculto, [data-tipo="mapa"])) .mj-escena::before, body:has
 }
 @media (prefers-reduced-motion: reduce) { .mj-escena::before { animation: none; } }
 /* Sin desenfoque (equipos modestos o preferencia del sistema), el cristal pasa a ser opaco. */
+/* ---------- el visor de los dados, en cristal ---------- */
+.juego .visor-caja { border: 0; border-radius: 12px; background: linear-gradient(165deg, #1b2a3df5, #0d1522fa 45%, #070b12fc); box-shadow: var(--j-bisel), 0 24px 60px #000000b3; color: var(--j-texto); }
+.juego.cabina .visor-caja, .juego .visor-tirada.es-oculta .visor-caja { background: linear-gradient(165deg, #2c2650f7, #15112cfa 45%, #0b0918fc); }
+.juego .visor-tirada { grid-template-columns: minmax(0, 1fr); }
+.juego .visor-escena { overflow: hidden; min-width: 0; }
+.juego .visor-cartel { top: 84%; } /* debajo del dado, para que se lea el número */
+.juego .visor-total .num { font-family: var(--j-fuente); font-size: 44px; font-weight: 800; }
+.juego .visor-botones button { min-height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: var(--j-metal); color: var(--j-texto); font: 600 13px var(--j-fuente); cursor: pointer; box-shadow: inset 0 1px 0 #ffffff38, inset 0 0 0 1px var(--j-filo); }
+.juego .visor-botones .fantasma { background: none; box-shadow: none; color: var(--j-texto-2); }
+
 @media (prefers-reduced-transparency: reduce) { .mj-hud-cristal, .mj-capa, .mj-sala-caja { backdrop-filter: none !important; background-color: var(--j-fondo) !important; } }

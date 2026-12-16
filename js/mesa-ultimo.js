@@ -11,6 +11,7 @@ export function seguirUltimo(visible = () => true) {
     if (li.innerHTML === ult.dataset.ultimo) return;
     ult.dataset.ultimo = li.innerHTML;
     if (primero) { primero = false; return; }
+    if ("dados" in li.dataset) return; // las tiradas las enseña el visor, y aquí se adelantaría el resultado
     const copia = li.cloneNode(true);
     copia.querySelector(".mono")?.remove();
     ult.innerHTML = copia.innerHTML;

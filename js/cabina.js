@@ -2,7 +2,7 @@
 // Misma composición que la de los jugadores: ellos a la izquierda, los enemigos a la derecha y abajo su
 // consola. En el medallón, el Miedo; donde el jugador tiene sus recursos, el enemigo elegido; y sus herramientas.
 // Aquí se ve todo lo secreto. Lo que se puede grabar o proyectar es mesa.html.
-// Atajos: Q/W Miedo, A/S cuenta atrás, ←/→ enemigo, 1/2/3 daño, D escribir daño, F ficha, G guion.
+// Atajos: Q/W Miedo, A/S cuenta atrás, ←/→ enemigo, 1/2/3 daño, D escribir daño, T tirar, F ficha, G guion.
 import { auth, db, DJ_UID, escapar } from "./firebase.js";
 import { LATIDO_MS, MIEDO_MAX, CONDICIONES, crearRastreador, fechaMs, pintarRejillaCartas, htmlNombre } from "./mesa-comun.js";
 import { RECURSOS, valorRecurso, textoRecurso, registrar } from "./comun.js";
@@ -19,6 +19,7 @@ import "./mesa-botin.js";
 import {
   derrotado, verEnemigo, guionActual, ponerGuion, escucharGuion, siguientePaso, ponerMensajes, alCerrarMesa
 } from "./cabina-capas.js";
+import { iniciarTirar, pintarTirar, abrirTirar, cerrarTirar, tirarAbierto, elegirObjetivo, objetivoTirada } from "./cabina-tirar.js";
 import { aplicarTema } from "./mesa-ambiente.js";
 import { seguirUltimo } from "./mesa-ultimo.js";
 import { iniciarVisor } from "./visor-tiradas.js";
@@ -85,6 +86,7 @@ function pintarJugadores() {
     n.classList.toggle("foco", n.dataset.clave === dueno);
     n.classList.toggle("pide", n.dataset.clave !== dueno && e.presencias[n.dataset.clave]?.foco === "pedido");
     n.classList.toggle("elegido", n.dataset.clave === e.abierto);
+    n.classList.toggle("objetivo", !!objetivoTirada() && e.presencias[n.dataset.clave]?.personajeId === objetivoTirada());
   });
   pintarFicha();
 }
@@ -168,8 +170,9 @@ function pintarEnemigos() {
 function pintarConsola() {
   const x = instanciasEscena().find((y) => y.id === e.elegido);
   const nodo = $("cb-consola");
+  pintarTirar();
   if (!x) {
-    poner(nodo, `<div class="cb-sin"><strong>Nadie a quien enfrentarse</strong><p class="mj-suave">Mete enemigos y aquí tendrás su Vida, su ataque y los botones de daño.</p><button type="button" class="mj-boton-fino" data-abrir="enemigosDJ">Meter enemigos</button></div>`);
+    poner(nodo, `<div class="cb-sin"><strong>Nadie a quien enfrentarse</strong><p class="mj-suave">Mete enemigos y aquí tendrás su Vida, su ataque y los botones de daño.</p><div class="mj-fila-botones"><button type="button" class="mj-boton-fino" data-abrir="enemigosDJ">Meter enemigos</button><button type="button" class="mj-boton-fino" data-tirar-dados data-clave="dados">Tirar dados</button></div></div>`);
     return dibujarMarco($("m-hud"));
   }
   const at = x.ataque || {}, minion = esbirro(x), fuera = derrotado(x), aviso = avisoInstancia(x.id), conds = x.condiciones || [];
@@ -178,7 +181,7 @@ function pintarConsola() {
       <div class="cb-nombre">${htmlNombre(nombreDeInstancia(x))}<span>${escapar([x.clase, `rango ${x.tier ?? 1}`].filter(Boolean).join(", "))}</span></div>
       <dl class="cb-cifras"><div><dt>Dificultad</dt><dd>${escapar(x.dificultad ?? "—")}</dd></div>${minion ? `<div><dt>Esbirro</dt><dd>${minion}</dd></div>` : `<div><dt>Mayor</dt><dd>${escapar(x.umbralMayor ?? "—")}</dd></div><div><dt>Severo</dt><dd>${escapar(x.umbralSevero ?? "—")}</dd></div>`}</dl>
       ${fila("vida", "Vida", Number(x.vidaMax) || 0, restante(x))}${Number(x.estresMax) ? fila("estres", "Estrés", Number(x.estresMax), Number(x.estres) || 0) : ""}
-      <p class="cb-ataque ${aviso && !fuera ? "aviso" : ""}" title="${escapar([at.modificador, at.nombre, at.alcance, at.dano].filter(Boolean).join(" · "))}">${escapar(aviso && !fuera ? aviso : [at.modificador, at.nombre, at.alcance, at.dano].filter(Boolean).join(" · ") || "Sin ataque apuntado")}</p>
+      <div class="cb-pie"><p class="cb-ataque ${aviso && !fuera ? "aviso" : ""}" title="${escapar([at.modificador, at.nombre, at.alcance, at.dano].filter(Boolean).join(" · "))}">${escapar(aviso && !fuera ? aviso : [at.modificador, at.nombre, at.alcance, at.dano].filter(Boolean).join(" · ") || "Sin ataque apuntado")}</p>${fuera ? "" : `<button type="button" class="mj-boton-fino cb-atacar" data-tirar-dados data-clave="dados" aria-pressed="${tirarAbierto()}">Atacar</button>`}</div>
     </div>
     <div class="cb-golpes">
       ${fuera ? `<p class="cb-fuera"><strong>Derrotado</strong>${aviso && aviso !== "Esbirro derrotado." ? `<span>${escapar(aviso)}</span>` : ""}</p>` : `<div class="cb-niveles">${(minion ? [["1", "Derrotar", "con cualquier daño"]] : [["1", "Menor", "1 de Vida"], ["2", "Mayor", "2 de Vida"], ["3", "Severo", "3 de Vida"]]).map(([n, t, s]) => `<button type="button" data-nivel="${n}" data-clave="n-${n}"><strong>${t}</strong><small>${s}</small></button>`).join("")}</div>
@@ -263,7 +266,7 @@ alCerrarMesa(async () => {
 
 function herramienta(tipo) {
   const real = tipo === "botinDJ" && e.botin?.abierto ? "botin" : tipo;
-  e.abierto = null; pintarJugadores();
+  e.abierto = null; cerrarTirar(); pintarJugadores();
   if (capaAbierta() === real) cerrarCapa(); else abrirCapa(real);
   pintarHerramientas();
 }
@@ -277,6 +280,8 @@ function enlazar() {
     if (d.abrir) return abrirCapa(d.abrir);
     if (d.miedo) return cambiarMiedo(Number(d.miedo));
     if (d.cuenta) return cambiarCuenta(Number(d.cuenta));
+    if ("tirarDados" in d) { e.abierto = null; if (tirarAbierto()) cerrarTirar(); else abrirTirar(); return; }
+    if (d.jugador && tirarAbierto() && e.elegido) return elegirObjetivo(e.presencias[d.jugador]?.personajeId);
     if (d.jugador) { e.abierto = e.abierto === d.jugador ? null : d.jugador; return pintarJugadores(); }
     if (d.enemigo) { e.elegido = d.enemigo; return pintarEnemigos(); }
     if (d.recurso) return tocarCasilla(d.recurso, Number(d.i));
@@ -324,14 +329,19 @@ function enlazar() {
     if (v) danarInstancia(e.elegido, v);
     pintarConsola();
   });
+  iniciarTirar(() => ({
+    enemigo: instanciasEscena().find((x) => x.id === e.elegido && !derrotado(x)) || null,
+    personajes: e.personajes, enMesa: enMesa().map(([, pr]) => pr.personajeId)
+  }), () => { pintarJugadores(); pintarConsola(); });
   document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape" && !capaAbierta() && tirarAbierto()) return cerrarTirar();
     if (ev.key === "Escape" && e.abierto) { e.abierto = null; return pintarJugadores(); }
     if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.target.closest?.("input, textarea, select") || capaAbierta() && capaAbierta() !== "mapa") return;
     const acciones = {
       q: () => cambiarMiedo(-1), w: () => cambiarMiedo(1), a: () => cambiarCuenta(-1), s: () => cambiarCuenta(1),
       arrowleft: () => elegirEnemigo(-1), arrowright: () => elegirEnemigo(1),
       1: () => e.elegido && marcarNivel(e.elegido, 1), 2: () => e.elegido && marcarNivel(e.elegido, 2), 3: () => e.elegido && marcarNivel(e.elegido, 3),
-      d: () => $("cb-dano")?.focus(), f: () => e.elegido && verEnemigo(e.elegido), g: () => siguientePaso(), "?": () => abrirCapa("ayudaDJ")
+      d: () => $("cb-dano")?.focus(), t: () => (tirarAbierto() ? cerrarTirar() : abrirTirar()), f: () => e.elegido && verEnemigo(e.elegido), g: () => siguientePaso(), "?": () => abrirCapa("ayudaDJ")
     };
     const f = acciones[ev.key.toLowerCase()];
     if (f) { ev.preventDefault(); f(); }
@@ -351,7 +361,7 @@ function iniciar(uid) {
   enlazar();
   escucharGuion(pintarGuion);
   seguirUltimo();
-  iniciarVisor({ esDJ: false, registro: "m-registro" });
+  iniciarVisor({ esDJ: true, registro: "m-registro" });
   iniciarDatosEscena();
   alCambiarEscena(pintarEnemigos);
   const seguir = (nombre, f) => onSnapshot(collection(db, nombre), (s) => { const o = {}; s.forEach((d) => { o[d.id] = d.data({ serverTimestamps: "estimate" }); }); f(o); }, () => {});
@@ -360,7 +370,7 @@ function iniciar(uid) {
     pintarCabecera(); pintarMiedo(); pintarJugadores(); refrescarCapa();
   }, () => avisar("Firebase ha bloqueado la mesa. Revisa las reglas."));
   seguir("presencia", (o) => { e.presencias = o; for (const [id, pr] of Object.entries(o)) rastreador.anotar(id, pr.latido); pintarJugadores(); refrescarCapa(); });
-  seguir("personajes", (o) => { e.personajes = o; pintarFicha(); refrescarCapa(); });
+  seguir("personajes", (o) => { e.personajes = o; pintarFicha(); pintarTirar(); refrescarCapa(); });
   seguir("biblioteca", (o) => { e.bib = o; refrescarCapa(); });
   seguir("reclamos", (o) => { e.reclamos = o; refrescarCapa(); });
   onSnapshot(doc(db, "mesa", "botin"), (d) => { e.botin = d.exists() ? d.data() : null; pintarHerramientas(); refrescarCapa(); }, () => {});

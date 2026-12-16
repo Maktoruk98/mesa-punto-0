@@ -54,6 +54,41 @@ body.cabina .mj-hud-cristal { background: url(../img/mesa/cepillado.webp), linea
 .cb-ficha .mj-fila-botones { margin-top: 12px; }
 .cb-ficha .mj-recurso { grid-template-columns: 16px 80px minmax(0, 1fr) 36px; }
 
+/* tirar: sobre la consola, con la mesa a la vista */
+.mj > .cb-tirar { position: absolute; z-index: 10; left: calc(var(--ancho-lado) + 12px); bottom: calc(var(--alto-hud) - 4px); width: 460px; max-height: calc(100dvh - var(--alto-cabecera) - var(--alto-hud)); overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 12px 20px 16px; border-radius: 12px; background: linear-gradient(165deg, #2c2650f7, #15112cfa 45%, #0b0918fc); box-shadow: var(--j-bisel), var(--j-vuelo); animation: mj-aparece .16s ease both; }
+.cb-tirar p { margin: 0; } .cb-tirar em { font-style: normal; color: var(--j-esperanza); }
+.cb-tirar-cabeza { display: flex; align-items: center; gap: 12px; } .cb-tirar-cabeza > strong { flex: 1; min-width: 0; font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cb-tirar-quien { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: var(--t-s); color: var(--j-texto-2); }
+.cb-tirar-ataque { font-size: var(--t-s); color: var(--j-texto-2); line-height: 1.5; }
+.cb-opciones { display: flex; padding: 3px; border-radius: 9px; background: #05040bd9; box-shadow: inset 0 2px 6px #000, inset 0 0 0 1px #b9a8ff26; } .cb-opciones.tres { display: grid; grid-template-columns: repeat(3, 1fr); }
+.cb-opciones button { min-height: 32px; padding: 0 10px; border: 0; border-radius: 6px; background: none; color: var(--j-texto-2); font: 600 var(--t-s) var(--j-fuente); cursor: pointer; white-space: nowrap; }
+.cb-opciones button:hover { color: #fff; } .cb-opciones button[aria-pressed="true"] { background: var(--j-metal); color: #fff; box-shadow: inset 0 1px 0 #ffffff47, inset 0 0 0 1px #b9a8ff66; }
+.cb-objetivos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.cb-objetivos button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 6px; border: 0; border-radius: 8px; background: #05040b99; color: var(--j-texto); font: 600 13px var(--j-fuente); text-align: left; cursor: pointer; box-shadow: inset 0 0 0 1px #b9a8ff26; }
+.cb-objetivos img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; object-position: 50% 20%; box-shadow: 0 0 0 2px #57547c; flex: none; }
+.cb-objetivos span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cb-objetivos small { display: block; font-size: var(--t-xs); font-weight: 500; color: var(--j-suave); }
+.cb-objetivos button:hover { box-shadow: inset 0 0 0 1px #b9a8ff80; } .cb-objetivos button[aria-pressed="true"] { background: linear-gradient(160deg, #5a44b8, #30236e 60%, #241a52); box-shadow: inset 0 1px 0 #ffffff59, inset 0 0 0 1px #b9a8ff99; } .cb-objetivos button[aria-pressed="true"] small { color: #e9e4fb; }
+.cb-resultado:empty { display: none; } .cb-resultado { display: flex; flex-direction: column; gap: 6px; }
+.cb-resultado p { display: flex; align-items: center; gap: 14px; font-size: 15px; line-height: 1.35; } .cb-resultado b { min-width: 46px; font-size: 34px; font-weight: 800; line-height: 1.1; text-align: right; font-variant-numeric: tabular-nums; }
+.cb-resultado .impacta b { color: var(--j-esperanza); } .cb-resultado .falla { color: var(--j-suave); } .cb-resultado .dano b { color: var(--j-vida); }
+.cb-tirar-fila { display: flex; gap: 8px; } .cb-tirar-fila .mj-principal { flex: 1; min-height: 48px; } .cb-tirar-fila .mj-boton-fino { min-height: 48px; }
+.cb-formula, .cb-suelta { display: flex; align-items: center; gap: 10px; } .cb-formula label, .cb-suelta label { display: flex; flex-direction: row; align-items: center; gap: 10px; font-size: var(--t-s); color: var(--j-texto-2); white-space: nowrap; }
+.cb-formula label:first-child { flex: 1; } .cb-formula input[type="checkbox"] { accent-color: var(--j-acento); width: 18px; height: 18px; min-height: 0; }
+.cb-formula input:not([type="checkbox"]), .cb-suelta input { flex: 1; min-width: 0; width: 100%; min-height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: #05040bd9; color: var(--j-texto); font: 600 15px var(--j-fuente); box-shadow: inset 0 2px 7px #000, inset 0 0 0 1px #b9a8ff33; }
+.cb-suelta { padding-top: 12px; border-top: 1px solid #b9a8ff26; } .cb-suelta output { font-size: 24px; font-weight: 800; color: var(--j-esperanza); }
+.cb-tirar.esperando .mj-principal { opacity: .55; cursor: progress; }
+.mj-medallon.objetivo .mj-medalla::before { content: ""; position: absolute; inset: -7%; border-radius: 50%; box-shadow: 0 0 0 2px var(--j-vida), 0 0 20px var(--j-vida); }
+
+/* los dados caen a un lado, sin tapar ni bloquear la mesa */
+@media (min-width: 1121px) {
+  .cabina .visor-tirada { inset: var(--alto-cabecera) var(--ancho-lado) var(--alto-hud) var(--ancho-lado); background: none; backdrop-filter: none; pointer-events: none; padding: 8px 16px; }
+  .cabina .visor-caja { pointer-events: auto; width: min(560px, 100%); }
+  body.cabina.tirando .visor-tirada { left: calc(var(--ancho-lado) + 484px); }
+  .cabina .visor-botones { position: absolute; inset: auto 12px 12px; }
+  .cabina .visor-caja { position: relative; }
+  body.cabina.tirando .cb-siguiente { display: none; }
+}
+
 /* el Miedo, en el sitio del retrato */
 #cb-miedo .mj-aro { color: var(--j-acento); }
 #cb-miedo .mj-cara img { filter: brightness(calc(.62 + var(--fuerza, 0) * .75)) saturate(calc(.75 + var(--fuerza, 0) * .5)); transition: filter .5s; }
@@ -76,6 +111,8 @@ body.cabina .mj-hud-cristal { background: url(../img/mesa/cepillado.webp), linea
 .cabina .cb-datos .mj-recurso { grid-template-columns: 16px 48px minmax(0, 1fr) 42px; }
 .cb-ataque { margin: 4px 0 0; font-size: var(--t-s); color: var(--j-texto-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cb-ataque.aviso { color: var(--j-esperanza); font-weight: 700; white-space: normal; line-height: 1.3; }
+.cb-pie { display: flex; align-items: center; gap: 12px; min-height: 34px; } .cb-pie .cb-ataque { flex: 1; min-width: 0; margin: 0; }
+.cabina .cb-atacar { flex: none; min-height: 34px; } .cabina .cb-atacar[aria-pressed="true"] { background: var(--j-metal); color: var(--j-acento-vivo); box-shadow: inset 0 0 0 1.5px var(--j-acento-vivo); }
 .cb-golpes { flex: 0 0 284px; display: flex; flex-direction: column; gap: 6px; }
 .cb-niveles { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
 .cb-niveles button { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 48px; padding: 0; border: 0; border-radius: 8px; color: #fff; font: 600 13px var(--j-fuente); cursor: pointer; text-shadow: 0 1px 2px #000000a6; background: linear-gradient(180deg, color-mix(in srgb, var(--g) 84%, white), var(--g) 40%, color-mix(in srgb, var(--g) 60%, black)); box-shadow: inset 0 1px 0 #ffffff73, inset 0 -2px 4px #00000059, var(--j-mini); }
@@ -162,6 +199,8 @@ body.cabina[data-capa]:not([data-capa=""]) .cb-siguiente { display: none; }
   .cabina .mj-yo { align-self: center; --medalla: 120px; width: auto; }
   .cb-consola { width: 100%; flex-wrap: wrap; } .cb-datos, .cb-golpes { flex: 1 1 280px; }
   .mj > .cb-ficha { position: fixed; inset: auto 0 0; width: auto; border-radius: 16px 16px 0 0; }
+  .cb-objetivos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mj > .cb-tirar { position: fixed; inset: auto 0 0; width: auto; max-height: 86dvh; border-radius: 16px 16px 0 0; }
   .cb-siguiente { position: static; transform: none; margin: auto 16px 0; max-width: none; justify-content: space-between; }
   .cb-sonido { grid-template-columns: minmax(0, 1fr); }
 }

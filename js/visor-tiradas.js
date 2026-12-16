@@ -16,6 +16,7 @@ const CARTELES = {
 };
 
 let tablero = null;
+let anchoTablero = 0;
 let sinTablero = false;
 const cola = [];
 let mostrando = false;
@@ -98,10 +99,13 @@ async function mostrar(t) {
   parte("saltar").classList.remove("oculto");
 
   const escena = parte("escena");
+  // Si la ventana se ha estrechado desde la última tirada, el tablero se hace de nuevo a su medida.
+  if (tablero && escena.clientWidth < anchoTablero - 8) { tablero.destruir(); escena.firstElementChild.remove(); tablero = null; }
   if (!tablero && !sinTablero) {
     const hueco = document.createElement("div");
     escena.prepend(hueco);
-    const ancho = Math.min(620, window.innerWidth - 48);
+    const ancho = Math.min(620, escena.clientWidth || window.innerWidth - 48);
+    anchoTablero = ancho;
     try {
       tablero = await crearTablero(hueco, { ancho, alto: Math.round(ancho * 0.52) });
     } catch (e) {
@@ -143,6 +147,7 @@ async function mostrar(t) {
   parte("detalle").textContent = t.detalle || "";
   parte("saltar").classList.add("oculto");
   mostrando = false;
+  window.dispatchEvent(new CustomEvent("visor:visto", { detail: { id: t.id } }));
 
   // Se cierra solo al cabo de unos segundos, o antes con Cerrar.
   await new Promise((resolver) => {
@@ -163,7 +168,7 @@ async function procesar() {
 // Una línea del registro de tiradas.
 export function lineaRegistro(t) {
   const c = CARTELES[t.resultado];
-  return `<li class="${t.oculta ? "oculta" : ""}">
+  return `<li class="${t.oculta ? "oculta" : ""}" ${t.dados?.length ? "data-dados" : ""}>
     <span class="mono suave">${escapar(formatearFecha(t.cuando))}</span>
     <strong>${escapar(t.autor || "")}</strong>
     <span>${escapar(t.titulo || "")}</span>
@@ -203,6 +208,8 @@ export function iniciarVisor({ esDJ = false, activo = () => true, registro = nul
     // Las nuevas, de la más antigua a la más reciente.
     // Los anuncios de acciones (jugadores a mano) no tienen dados: solo van al registro.
     nuevas.reverse().forEach((t) => { if (activo() && t.tipo !== "anuncio") cola.push(t); });
+    // Si ya se ha visto el resultado anterior, no se hace esperar al siguiente (ataque y, enseguida, su daño).
+    if (cola.length && !mostrando) cerrarAhora?.();
     pintarRegistro();
     procesar();
   }, () => {});
