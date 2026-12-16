@@ -130,6 +130,7 @@ function pintarFormulario() {
       ${campo("Nombre", "a-nombre", a.nombre)}
       ${campo("Nombre original (opcional)", "a-nombreOriginal", a.nombreOriginal)}
     </div>
+    ${campo("Retrato para la Mesa (enlace a una imagen, opcional)", "a-retrato", a.retrato, "url")}
     <div class="rejilla-3">
       ${selector("Tipo", "a-clase", CLASES_ADV, claseBase)}
       ${campo("Horda: criaturas por punto de Vida", "a-porVida", porVida, "number", 'min="1" max="20"')}
@@ -188,6 +189,7 @@ function leerFormulario() {
     nombreOriginal: $("a-nombreOriginal").value.trim(),
     clase: claseBase === "Horda" && porVida ? `Horda (${porVida}/Vida)` : claseBase,
     tier: num("a-tier") ?? 1,
+    retrato: $("a-retrato").value.trim(),
     descripcion: $("a-descripcion").value.trim(),
     motivos: $("a-motivos").value.trim(),
     dificultad: num("a-dificultad"), umbralMayor: num("a-umbralMayor"), umbralSevero: num("a-umbralSevero"),

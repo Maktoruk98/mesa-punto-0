@@ -3,6 +3,7 @@
 // - Daño (con los umbrales del objetivo y la opción de gastar Armadura), d20 y tirada libre.
 // - Públicas u ocultas: el panel cambia de color en cada modo.
 // - El Miedo sube solo cuando un jugador saca una tirada con Miedo.
+import { valoresDe } from "./equipo.js";
 import { JUGADORES_A_MANO } from "./config.js";
 import { db, escapar } from "./firebase.js";
 import { registrar } from "./comun.js";
@@ -44,7 +45,7 @@ function selectorObjetivo(conNinguno = true) {
   return `<label>Objetivo
     <select data-st="objetivo">
       ${conNinguno ? '<option value="">— Sin objetivo —</option>' : ""}
-      ${objetivos().map(([id, p]) => `<option value="${escapar(id)}" ${st.objetivo === id ? "selected" : ""}>${escapar(p.nombre)} · Evasión ${escapar(p.valores?.evasion ?? "—")}</option>`).join("")}
+      ${objetivos().map(([id, p]) => `<option value="${escapar(id)}" ${st.objetivo === id ? "selected" : ""}>${escapar(p.nombre)} · Evasión ${escapar(valoresDe(p).evasion ?? "—")}</option>`).join("")}
     </select></label>`;
 }
 
@@ -166,7 +167,7 @@ async function tirarAtaque() {
   const mod = modNum(at.modificador);
   const r = tirarD20({ modificador: mod, ventaja: st.ventaja });
   const p = personajes[st.objetivo];
-  const evasion = Number(p?.valores?.evasion) || null;
+  const evasion = Number(valoresDe(p).evasion) || null;
   const critico = r.natural === 20;
   const exito = p && evasion ? (critico || r.total >= evasion) : null;
   const nombre = nombreDeInstancia(a);

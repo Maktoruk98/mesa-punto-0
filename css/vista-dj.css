@@ -366,6 +366,11 @@ body.vista[data-seccion="mapa"] .app-licencia { display: none; }
 .vista .amb-acciones { align-items: center; gap: var(--e-3); flex-wrap: wrap; }
 .vista .objetos-lista li > :first-child { flex: 1 1 200px; }
 .vista .objetos-lista select { width: 200px; }
+.vista .botin-form { display: flex; flex-direction: column; gap: var(--e-4); }
+.vista .botin-objeto { display: flex; flex-direction: column; gap: var(--e-3); padding: var(--e-4) 0; border-top: 1px solid var(--c-linea); }
+.vista .botin-objeto > button { align-self: flex-start; }
+.vista .fila-uso { display: grid; grid-template-columns: minmax(0, 1fr) 140px 170px; align-items: center; gap: var(--e-3); min-height: 44px; }
+@media (max-width: 720px) { .vista .fila-uso { grid-template-columns: 1fr; gap: var(--e-2); padding-bottom: var(--e-3); } }
 .vista .objetos-publico { flex-direction: row; white-space: nowrap; font-size: var(--t-s); }
 .vista .amb-mini { background: var(--c-papel-2); border-color: var(--c-linea-2); box-shadow: var(--sombra-flotante); }
 

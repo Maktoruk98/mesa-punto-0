@@ -1,0 +1,9 @@
+{
+  "nombre": "Furgón de los Mossos",
+  "nota": "Lo que llevaban encima los antidisturbios",
+  "objetos": [
+    { "id": "porra", "clase": "arma", "cantidad": 4, "nombre": "Porra semirrígida", "tipo": "principal", "rasgo": "Fuerza", "alcance": "Cuerpo a cuerpo", "dano": "d6 + Fuerza físico", "carga": "Una mano", "especial": "" },
+    { "id": "escudo", "clase": "arma", "cantidad": 4, "nombre": "Escudo pequeño", "tipo": "secundaria", "rasgo": "Fuerza", "alcance": "Cuerpo a cuerpo", "dano": "d4 físico", "carga": "Una mano", "mod": { "armadura": 1 }, "especial": "" },
+    { "id": "pelotas", "clase": "arma", "cantidad": 4, "nombre": "Pistola de pelotas de goma", "tipo": "principal", "rasgo": "Destreza", "alcance": "Cercana", "dano": "2 por bala + Destreza físico", "carga": "Dos manos", "especial": "Tira **2d4**: el mayor son las balas que disparas y el menor, las que impactan. Si salen dobles, es crítico e impactan todas. Cada bala hace 2 de daño.\nSi impactan 2 o más, el objetivo queda _Vulnerable_." }
+  ]
+}

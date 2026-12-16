@@ -36,6 +36,35 @@ service cloud.firestore {
       allow write: if esDJ();
     }
 
+    // El botín a la vista está en mesa/botin. Cada unidad tiene un hueco con su nombre en reclamos:
+    // quien lo crea primero se la queda, porque cambiar uno que ya existe solo puede el DJ.
+    // «suelto__X» es lo que alguien ha dejado a cambio de X.
+    function botin() {
+      return get(/databases/$(database)/documents/mesa/botin).data;
+    }
+    function unidadValida(id, r) {
+      return id in botin().unidades || (
+        r.de is string && r.de != '' && id == 'suelto__' + r.de
+        && get(/databases/$(database)/documents/reclamos/$(r.de)).data.suelta != null
+      );
+    }
+    match /reclamos/{id} {
+      allow read: if conSesion();
+      allow create: if esDJ() || (
+        conSesion() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'personajeId', 'objetoId', 'de', 'suelta', 'en'])
+        && fichaPropia(request.resource.data.personajeId)
+        && botin().abierto == true
+        && unidadValida(id, request.resource.data)
+      );
+      allow update: if esDJ();
+      // Devolverlo, salvo que otro ya tenga lo que dejó a cambio.
+      allow delete: if esDJ() || (
+        conSesion() && resource.data.uid == request.auth.uid && botin().abierto == true
+        && !exists(/databases/$(database)/documents/reclamos/$('suelto__' + id))
+      );
+    }
+
     // Adversarios en escena: los jugadores ven nombre, barra de vida y estados.
     // La ficha completa de cada uno está en escenaDJ, que solo lee el DJ.
     match /escena/{id} {
@@ -66,7 +95,7 @@ service cloud.firestore {
       allow read: if conSesion();
       allow create, update: if esDJ() || (
         conSesion() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['enMesa', 'latido', 'entrada', 'usuario', 'personajeId', 'carta', 'foco', 'focoEn'])
+        && request.resource.data.keys().hasOnly(['enMesa', 'latido', 'entrada', 'usuario', 'personajeId', 'carta', 'foco', 'focoEn', 'mira'])
       );
       allow delete: if esDJ() || (conSesion() && request.auth.uid == uid);
     }
@@ -105,7 +134,8 @@ service cloud.firestore {
       allow write: if esDJ();
     }
 
-    // Cada jugador lee su ficha y solo puede cambiar sus recursos, oro, inventario y notas.
+    // Cada jugador lee su ficha y solo puede cambiar sus recursos, oro, inventario, notas, su reserva
+    // de cartas y qué armas lleva en la mano.
     // Los cambios grandes van por solicitud.
     match /personajes/{id} {
       allow read: if esDJ() || (conSesion() && resource.data.jugadorUid == request.auth.uid);
@@ -113,7 +143,7 @@ service cloud.firestore {
         conSesion()
         && resource.data.jugadorUid == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['recursos', 'oro', 'inventario', 'notas', 'actualizado', 'usos', 'escamas', 'reserva'])
+             .hasOnly(['recursos', 'oro', 'inventario', 'notas', 'actualizado', 'usos', 'escamas', 'reserva', 'enMano'])
       );
       allow create, delete: if esDJ();
     }

@@ -4,31 +4,38 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Punto 0 · La Mesa</title>
+  <meta name="description" content="La Mesa de Punto 0: la partida compartida, con la escena, el grupo, los adversarios y tu personaje.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Roboto:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/estilo.css">
   <link rel="stylesheet" href="css/mesa-juego.css">
 </head>
 <body class="juego">
+  <!-- Al fondo, la escena a toda pantalla: lo que el DJ enseña (imagen, plano de calles o narración) -->
+  <div id="m-escena" class="mj-escena">
+    <img id="m-escena-img" class="oculto" alt="">
+  </div>
+
   <div class="mj">
-    <!-- Barra superior -->
     <header class="mj-cabecera">
-      <div class="mj-marca">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
-        <strong>PUNTO 0</strong><span>La Mesa</span>
-      </div>
-      <div class="mj-separa" aria-hidden="true"></div>
       <div class="mj-escena-titulo">
         <strong id="m-escena-titulo">Sala de espera</strong>
         <span id="m-escena-sub"></span>
+        <span id="m-ambiente" class="mj-ambiente"></span>
       </div>
-      <div id="m-ambiente" class="mj-chips"></div>
-      <div class="mj-hueco"></div>
-      <div id="m-ultimo" class="mj-ultimo oculto" aria-live="polite"></div>
-      <button id="m-historial" type="button" class="mj-boton-fino oculto" aria-expanded="false">Historial</button>
-      <button id="m-mensajes" type="button" class="mj-boton-fino oculto">Mensajes</button>
-      <a id="m-volver" class="mj-boton-fino" href="jugador.html">Mi ficha</a>
-      <button id="salir" type="button" class="mj-boton-fino">Salir</button>
+      <div class="mj-centro-alto">
+        <div id="m-miedo" class="mj-miedo oculto" aria-label="Miedo del DJ"></div>
+        <div id="m-cuenta" class="mj-cuenta oculto" aria-label="Cuenta atrás">
+          <span id="m-cuenta-nombre"></span><span id="m-cuenta-casillas" class="mj-cuenta-casillas" aria-hidden="true"></span>
+        </div>
+      </div>
+      <div class="mj-menu">
+        <div id="m-ultimo" class="mj-ultimo oculto" aria-live="polite"></div>
+        <button id="m-mensajes" type="button" class="mj-boton-fino oculto">Mensajes</button>
+        <button id="m-historial" type="button" class="mj-boton-fino oculto" aria-expanded="false">Historial</button>
+        <a id="m-volver" class="mj-boton-fino" href="jugador.html">Mi ficha</a>
+        <button id="salir" type="button" class="mj-boton-fino">Salir</button>
+      </div>
     </header>
 
     <p id="m-aviso" class="mj-aviso oculto" role="alert"></p>
@@ -62,47 +69,50 @@
       </div>
     </section>
 
-    <!-- La partida -->
+    <!-- La partida: compañeros a la izquierda, adversarios a la derecha, tu personaje abajo -->
     <main id="m-juego" class="mj-juego oculto">
-      <section class="mj-centro">
-        <div id="m-escena" class="mj-escena">
-          <img id="m-escena-img" class="oculto" alt="">
-          <div class="mj-narra oculto" id="m-narra">
-            <div class="mj-etq">EL DJ NARRA</div>
-            <p id="m-narra-texto"></p>
-          </div>
-        </div>
-        <div id="m-enemigos-zona" class="mj-enemigos-zona oculto">
-          <div class="mj-etq mj-suave">EN ESCENA</div>
-          <div id="m-enemigos" class="mj-enemigos" aria-live="polite"></div>
-        </div>
+      <section id="m-grupo" class="mj-lado mj-companeros oculto" aria-label="El grupo"></section>
+      <section id="m-enemigos-zona" class="mj-lado mj-adversarios oculto" aria-label="Adversarios en escena">
+        <div id="m-enemigos" class="mj-lado-lista" aria-live="polite"></div>
       </section>
-
-      <aside id="m-propio" class="mj-propio oculto" aria-label="Tu personaje"></aside>
-
-      <div id="m-cuenta" class="mj-cuenta oculto" aria-label="Cuenta atrás">
-        <span id="m-cuenta-nombre" class="mj-cuenta-nombre"></span>
-        <div class="mj-cuenta-barra"><span id="m-cuenta-relleno"></span></div>
-      </div>
+      <div class="mj-narra oculto" id="m-narra"><p id="m-narra-texto"></p></div>
     </main>
 
-    <section id="m-grupo" class="mj-grupo oculto" aria-label="El grupo"></section>
+    <section id="m-hud" class="mj-hud oculto" aria-label="Tu personaje">
+      <svg id="m-marco" class="mj-marco" aria-hidden="true"><path class="relleno"/><path class="linea"/><g class="paradas"></g></svg>
+      <div id="m-propio" class="mj-propio"></div>
+      <nav class="mj-herramientas" aria-label="Herramientas">
+        <button type="button" class="mj-herramienta clave" data-capa="acciones" aria-pressed="false"><span class="mj-herramienta-aro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8.2 4.7v9.6L12 21.5l-8.2-4.7V7.2z M12 7.5l4.4 3.2-1.7 5.1H9.3l-1.7-5.1z"/></svg></span><span>Acciones</span></button>
+        <button type="button" class="mj-herramienta" data-capa="ficha" aria-pressed="false"><span class="mj-herramienta-aro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h14v17H5z M9.5 9a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0 M8 17c.6-2.4 2-3.5 4-3.5s3.4 1.1 4 3.5"/></svg></span><span>Ficha</span></button>
+        <button type="button" class="mj-herramienta" data-capa="inventario" aria-pressed="false"><span class="mj-herramienta-aro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20V10a6 6 0 0 1 12 0v10z M9 14h6v6H9z M10 4.4V3h4v1.4"/></svg></span><span>Equipo</span></button>
+        <button type="button" class="mj-herramienta" data-capa="mapa" aria-pressed="false"><span class="mj-herramienta-aro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 10a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/></svg></span><span>Mapa</span></button>
+        <button type="button" class="mj-herramienta" data-capa="notas" aria-pressed="false"><span class="mj-herramienta-aro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5z M9 9h6 M9 13h6 M9 17h4"/></svg></span><span>Notas</span></button>
+        <button type="button" class="mj-herramienta aviso oculto" data-capa="botin" aria-pressed="false"><span class="mj-herramienta-aro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10l8-5 8 5v9H4z M4 10l8 4 8-4 M12 14v5"/></svg></span><span>Botín</span></button>
+      </nav>
+      <div id="m-foco" class="mj-foco"></div>
+    </section>
 
-    <footer class="mj-pie">
-      <div id="m-miedo" class="mj-miedo oculto" aria-label="Miedo del DJ"></div>
-      <div class="mj-barra-dj solo-dj oculto">
-        <button id="m-miedo-menos" type="button" class="mj-boton-fino" aria-label="Gastar 1 de Miedo">− Miedo</button>
-        <button id="m-miedo-mas" type="button" class="mj-boton-fino" aria-label="Ganar 1 de Miedo">+ Miedo</button>
-        <button id="m-editar-escena" type="button" class="mj-boton-fino">Escena</button>
+    <footer class="mj-barra-dj solo-dj oculto">
+      <div class="mj-grupo-botones" role="group" aria-label="Miedo">
+        <button id="m-miedo-menos" type="button" class="mj-boton-fino" aria-label="Gastar 1 de Miedo">−</button>
+        <span>Miedo</span>
+        <button id="m-miedo-mas" type="button" class="mj-boton-fino" aria-label="Ganar 1 de Miedo">+</button>
+      </div>
+      <div class="mj-grupo-botones" role="group" aria-label="Cuenta atrás">
         <button id="m-cuenta-menos" type="button" class="mj-boton-fino oculto" aria-label="Bajar la cuenta atrás">−</button>
         <button id="m-editar-cuenta" type="button" class="mj-boton-fino">Cuenta atrás</button>
         <button id="m-cuenta-mas" type="button" class="mj-boton-fino oculto" aria-label="Subir la cuenta atrás">+</button>
-        <button id="m-grabar" type="button" class="mj-boton-fino" aria-pressed="false">Modo grabación</button>
       </div>
+      <button id="m-editar-escena" type="button" class="mj-boton-fino">Escena</button>
+      <button id="m-botin" type="button" class="mj-boton-fino" aria-pressed="false">Botín</button>
+      <button id="m-cambio-cartas" type="button" class="mj-boton-fino" aria-pressed="false">Abrir cambio de cartas</button>
+      <button id="m-bloquear" type="button" class="mj-boton-fino">Bloquear equipo</button>
+      <button id="m-mapa-todos" type="button" class="mj-boton-fino" aria-pressed="false">Mapa a todos</button>
+      <button id="m-grabar" type="button" class="mj-boton-fino" aria-pressed="false">Modo grabación</button>
     </footer>
 
     <aside id="m-historial-panel" class="mj-historial oculto" aria-label="Historial">
-      <div class="mj-capa-cabeza"><span class="mj-etq">HISTORIAL</span><button type="button" class="mj-boton-fino" data-cerrar-historial>Cerrar</button></div>
+      <div class="mj-capa-cabeza"><span class="mj-etq">Historial</span><button type="button" class="mj-boton-fino" data-cerrar-historial>Cerrar</button></div>
       <ul id="m-registro" class="registro-tiradas"></ul>
     </aside>
   </div>
@@ -110,11 +120,11 @@
   <div class="mj-tinte" aria-hidden="true"></div>
   <div class="mj-tension" aria-hidden="true"></div>
   <div id="m-toasts" class="mj-toasts" aria-live="polite"></div>
-  <div id="m-mensajes-capa" class="mj-capa oculto" role="dialog" aria-modal="true" aria-label="Mensajes"></div>
+  <div id="m-mensajes-capa" class="mj-capa oculto" role="dialog" aria-label="Mensajes"></div>
   <div id="m-medio" class="mj-medio oculto" role="dialog" aria-label="Vídeo o imagen del DJ"></div>
 
-  <!-- Capas a pantalla completa: acciones, cartas, mapa, inventario, notas, y los formularios del DJ -->
-  <div id="m-capa" class="mj-capa oculto" role="dialog" aria-modal="true"></div>
+  <!-- Lo que abren las herramientas: ocupa la escena y deja a la vista los medallones y tu personaje -->
+  <div id="m-capa" class="mj-capa oculto" role="dialog" aria-label="Herramienta abierta"></div>
 
   <script type="module" src="js/mesa.js"></script>
 </body>

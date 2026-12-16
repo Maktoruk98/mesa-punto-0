@@ -74,6 +74,8 @@ function mostrarMedio() {
   }
   if (capa.dataset.id === medio.id && !capa.classList.contains("oculto")) return;
   capa.dataset.id = medio.id;
+  // Una imagen ocupa la escena y deja a la vista la mesa; una cinemática lo tapa todo.
+  capa.dataset.tipo = medio.tipo === "imagen" ? "imagen" : "video";
   let contenido = "";
   if (medio.tipo === "youtube") {
     const id = idYouTube(medio.url);

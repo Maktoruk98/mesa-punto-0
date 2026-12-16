@@ -31,6 +31,7 @@ function publico(inst, todas) {
     numero: inst.numero,
     grupo: inst.advId,
     etiqueta: nombreInstancia(inst, todas),
+    retrato: inst.retrato || "",
     restante: max ? Math.max(0, (max - marcada) / max) : 1,
     derrotado: !!max && marcada >= max,
     condiciones: inst.condiciones || [],
@@ -73,7 +74,7 @@ export async function introducirEnMesa(advId, adv, cantidad = 1) {
   for (let i = 0; i < cantidad; i++) {
     numero += 1;
     cambios[`esc-${ahora.toString(36)}-${i}`] = {
-      advId, nombre: adv.nombre, numero, clase: adv.clase || "", tier: adv.tier ?? 1,
+      advId, nombre: adv.nombre, retrato: adv.retrato || "", numero, clase: adv.clase || "", tier: adv.tier ?? 1,
       vidaMax: Number(adv.vida) || 0, vida: 0, estresMax: Number(adv.estres) || 0, estres: 0,
       dificultad: adv.dificultad ?? null, umbralMayor: adv.umbralMayor ?? null, umbralSevero: adv.umbralSevero ?? null,
       ataque: adv.ataque || {}, experiencias: adv.experiencias || "", rasgos: adv.rasgos || [],

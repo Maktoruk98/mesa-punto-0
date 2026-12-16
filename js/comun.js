@@ -2,6 +2,7 @@
 // historial, recursos y descripción de solicitudes de cambio.
 import { db, escapar } from "./firebase.js";
 import { RASGOS_PJ } from "./biblioteca.js";
+import { valoresDe } from "./equipo.js";
 import {
   collection, addDoc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -12,7 +13,7 @@ export const RECURSOS = {
   vida: { nombre: "Vida", color: "#FF9C90", max: (p) => p.valores?.vidaMax },
   estres: { nombre: "Estrés", color: "#7DD3FC", max: (p) => p.valores?.estresMax },
   esperanza: { nombre: "Esperanza", color: "#F2B544", max: () => 6 },
-  armadura: { nombre: "Armadura", color: "#C3CBD5", max: (p) => p.valores?.armaduraMax }
+  armadura: { nombre: "Armadura", color: "#C3CBD5", max: (p) => valoresDe(p).armaduraMax }
 };
 
 export function valorRecurso(p, clave) {

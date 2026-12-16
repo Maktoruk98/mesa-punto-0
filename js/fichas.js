@@ -2,6 +2,8 @@
 import { db, DJ_UID, escapar } from "./firebase.js";
 import { RASGOS_PJ, DOMINIOS } from "./biblioteca.js";
 import { rasgosHeredados } from "./comun.js";
+import { calcularValores } from "./equipo.js";
+import { habilidadesDe, USOS } from "./habilidades.js";
 import {
   collection, doc, onSnapshot, writeBatch, serverTimestamp, arrayUnion
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -59,29 +61,7 @@ function tieneRasgo(b, asc, nombre) {
 }
 
 // Valores automáticos a partir de clase, subclase, ascendencia, nivel y armadura.
-export function calcular(b) {
-  const clase = bib[b.claseId];
-  const nivel = Number(b.nivel) || 1;
-  const comp = Number(b.competencia) || 1;
-  const arm = b.armadura || {};
-  const conArmadura = !!(arm.nombre || Number(arm.puntuacion));
-  let mayor = conArmadura ? Number(arm.umbralMayor || 0) + nivel : nivel;
-  let grave = conArmadura ? Number(arm.umbralGrave || 0) + nivel : nivel * 2;
-  let evasion = Number(clase?.evasion ?? 10);
-  let vida = Number(clase?.vida ?? 6);
-  let estres = 6;
-  if (tieneRasgo(b, "asc-simiah", "Ágil")) evasion += 1;
-  if (tieneRasgo(b, "asc-giant", "Resistencia")) vida += 1;
-  if (tieneRasgo(b, "asc-human", "Gran aguante")) estres += 1;
-  if (tieneRasgo(b, "asc-galapa", "Caparazón")) { mayor += comp; grave += comp; }
-  if (b.subclaseId === "sub-school-of-war") vida += 1;
-  if (b.subclaseId === "sub-vengeance") estres += 1;
-  if (b.subclaseId === "sub-stalwart") { mayor += 1; grave += 1; }
-  return {
-    evasion, vidaMax: vida, estresMax: estres, armaduraMax: Number(arm.puntuacion || 0),
-    umbralMayor: mayor, umbralGrave: grave
-  };
-}
+export const calcular = (b) => calcularValores(b, bib);
 
 function aplicarCalculo() {
   const reparto = CLAVES_RASGOS.map((k) => Number(borrador.rasgos[k]) || 0).sort((x, y) => y - x).join(",") === "2,1,1,0,0,-1";
@@ -203,6 +183,7 @@ function pintarFormulario() {
     </fieldset>
 
     <fieldset id="fs-armas" class="f-armas"><legend>Armas ${B("bloque:armas")}</legend>
+      <p class="suave" style="font-size:12px;margin:0">Caben una principal y una secundaria en las manos y dos guardadas. Lo incorporado no ocupa hueco, pero pide mano libre. Lo que suma un escudo solo cuenta mientras lo lleva en la mano.</p>
       ${b.armas.map((a, i) => `
         <div class="rasgo-fila">
           <div class="rejilla-3">
@@ -211,6 +192,9 @@ function pintarFormulario() {
             <label>Alcance<select data-lista="armas" data-i="${i}" data-prop="alcance">${opcionesHtml(ALCANCES.map((r) => [r, r]), a.alcance)}</select></label>
             <label>Daño<input data-lista="armas" data-i="${i}" data-prop="dano" value="${escapar(a.dano)}" placeholder="d8+2 físico" autocomplete="off"></label>
             <label>Carga<select data-lista="armas" data-i="${i}" data-prop="carga">${opcionesHtml([["Una mano", "Una mano"], ["Dos manos", "Dos manos"]], a.carga)}</select></label>
+            <label>Hueco<select data-lista="armas" data-i="${i}" data-prop="hueco">${opcionesHtml([["secundaria", "Secundaria (o escudo)"], ["incorporada", "Incorporada al cuerpo"]], a.incorporada ? "incorporada" : a.tipo === "secundaria" ? "secundaria" : "", "Principal")}</select></label>
+            <label>Suma a la Armadura<input data-lista="armas" data-i="${i}" data-prop="mod.armadura" type="number" value="${escapar(a.mod?.armadura || 0)}"></label>
+            <label>Suma a la Evasión<input data-lista="armas" data-i="${i}" data-prop="mod.evasion" type="number" value="${escapar(a.mod?.evasion || 0)}"></label>
           </div>
           <div style="display:flex;gap:6px;align-items:center"><span class="suave" style="font-size:12px">Arma ${i + 1}</span> ${B(`arma:${i}`)}</div>
           <label>Rasgo especial (opcional)<textarea data-lista="armas" data-i="${i}" data-prop="especial" rows="4" data-formato>${escapar(a.especial)}</textarea></label>
@@ -253,6 +237,15 @@ function pintarFormulario() {
             <label>Nombre<input data-sust="${escapar(r.clave)}" data-prop="nombre" value="${escapar(r.nombre)}" autocomplete="off"></label>
             <label>Texto<textarea data-sust="${escapar(r.clave)}" data-prop="texto" rows="4" data-formato>${escapar(r.texto)}</textarea></label>` : ""}
         </div>`).join("") || '<span class="suave" style="font-size:13px">Elige clase, subclase, ascendencia y comunidad.</span>'}
+    </fieldset>
+
+    <fieldset id="fs-usos" class="f-usos"><legend>Cómo se usa cada cosa</legend>
+      <p class="suave" style="font-size:12px;margin:0">Así se ordena en La Mesa. Activa: la decide el jugador. Reacción: cuando pasa algo. Pasiva: siempre.</p>
+      ${habilidadesDe(b, bib).map((h) => `
+        <div class="fila-uso"><span><strong>${escapar(h.nombre)}</strong> <span class="suave">${escapar(h.origen)}</span></span>
+          <select data-uso="${escapar(h.clave)}" aria-label="Uso de ${escapar(h.nombre)}">${Object.entries(USOS).map(([v, t]) => `<option value="${v}" ${h.uso === v ? "selected" : ""}>${t}</option>`).join("")}</select>
+          <label class="casilla"><input type="checkbox" data-uso-mano="${escapar(h.clave)}" ${h.mano ? "checked" : ""}> Pide mano libre</label>
+        </div>`).join("") || '<span class="suave" style="font-size:13px">Todavía no tiene habilidades.</span>'}
     </fieldset>
 
     <fieldset id="fs-inventario" class="f-inventario"><legend>Inventario y oro ${B("bloque:inventario")}</legend>
@@ -303,12 +296,12 @@ function contarBocadillos() {
   }
 }
 
-// Los doce bloques del editor, repartidos en cuatro partes.
+// Los trece bloques del editor, repartidos en cuatro partes.
 const PARTES_FICHA = [
   ["quien", "Quién es", ["identidad", "clase", "herencia", "trasfondo"]],
   ["numeros", "Rasgos y valores", ["rasgos", "valores", "experiencias"]],
   ["equipo", "Equipo", ["armas", "armadura", "inventario"]],
-  ["cartas", "Cartas y habilidades", ["cartas", "heredados"]]
+  ["cartas", "Cartas y habilidades", ["cartas", "heredados", "usos"]]
 ];
 let parte = "quien";
 
@@ -387,7 +380,17 @@ function alCambiar(evento) {
   if (el.dataset.lista) {
     const lista = borrador[el.dataset.lista];
     const v = el.type === "number" ? Number(el.value) : el.value;
-    lista[Number(el.dataset.i)][el.dataset.prop] = v;
+    const uno = lista[Number(el.dataset.i)];
+    if (el.dataset.prop === "hueco") {
+      delete uno.tipo; delete uno.incorporada;
+      if (v === "incorporada") uno.incorporada = true; else if (v) uno.tipo = v;
+    } else ponerRuta(uno, el.dataset.prop, v);
+    return;
+  }
+  if (el.dataset.uso || el.dataset.usoMano) {
+    const clave = el.dataset.uso || el.dataset.usoMano;
+    const c = ((borrador.clasificacion ??= {})[clave] ??= {});
+    if (el.dataset.uso) c.uso = el.value; else c.mano = el.checked;
     return;
   }
   if (el.dataset.rasgoAsc && evento.type === "change") {
@@ -452,10 +455,11 @@ async function guardar(evento) {
 
   const lote = writeBatch(db);
   if (anterior) {
-    // Lo que el jugador puede cambiar por su cuenta (recursos, oro, inventario y notas)
+    // Lo que el jugador puede cambiar por su cuenta (recursos, oro, inventario, notas, qué lleva en la mano, reserva y usos)
     // solo se sobrescribe si el DJ lo ha tocado en el formulario.
     delete datos.recursos;
     delete datos.notas;
+    for (const campo of ["enMano", "reserva", "usos", "escamas", "bloqueos"]) delete datos[campo];
     delete datos.creado;
     for (const campo of ["oro", "inventario"]) {
       if (JSON.stringify(datos[campo]) === JSON.stringify(original?.[campo])) delete datos[campo];

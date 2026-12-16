@@ -4,6 +4,7 @@
 // - Daño de un adversario a un personaje: el jugador decide si gasta Armadura; si no contesta
 //   en 20 segundos (o no puede gastarla), se aplica sin Armadura.
 // El panel del DJ es quien aplica, así cada tirada se resuelve una sola vez.
+import { valoresDe } from "./equipo.js";
 import { db } from "./firebase.js";
 import { registrar } from "./comun.js";
 import { danarInstancia, datosInstancia, escenaCargada, alCambiarEscena } from "./escena-dj.js";
@@ -33,8 +34,8 @@ export function segundosRestantes(id) {
 }
 
 export function nivelDanoPersonaje(p, total) {
-  const mayor = Number(p?.valores?.umbralMayor) || 0;
-  const severo = Number(p?.valores?.umbralGrave) || 0;
+  const mayor = Number(valoresDe(p).umbralMayor) || 0;
+  const severo = Number(valoresDe(p).umbralGrave) || 0;
   if (!(total > 0)) return 0;
   if (severo && total >= severo) return 3;
   if (mayor && total >= mayor) return 2;
@@ -43,7 +44,7 @@ export function nivelDanoPersonaje(p, total) {
 export { NIVELES };
 
 export function puedeGastarArmadura(p, total) {
-  return nivelDanoPersonaje(p, total) > 0 && (Number(p?.recursos?.armadura) || 0) < (Number(p?.valores?.armaduraMax) || 0);
+  return nivelDanoPersonaje(p, total) > 0 && (Number(p?.recursos?.armadura) || 0) < (Number(valoresDe(p).armaduraMax) || 0);
 }
 
 // ¿El jugador tiene algo que decidir al recibir este daño (Armadura o Escamas)?

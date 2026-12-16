@@ -47,7 +47,7 @@ function pintarCapa() {
   const foco = document.activeElement?.id === "m-msj-texto";
   const borrador = $("m-msj-texto")?.value || "";
   capa.innerHTML = `
-    <div class="mj-capa-cabeza"><span class="mj-etq">MENSAJES</span><button type="button" class="mj-boton-fino" data-cerrar-mensajes>Cerrar</button></div>
+    <div class="mj-capa-cabeza"><span class="mj-etq">Mensajes</span><button type="button" class="mj-boton-fino" data-cerrar-mensajes>Cerrar</button></div>
     <div class="mj-chat">
       <div class="mj-chat-lista" id="m-msj-lista">${lista.length ? lista.map((m) => `
         <div class="mj-msj ${m.de === yo.uid ? "mio" : ""} ${m.tipo === "objeto" ? "objeto" : ""}">
@@ -55,7 +55,7 @@ function pintarCapa() {
           <p>${escapar(m.texto)}</p>
         </div>`).join("") : '<p class="mj-vacio">Todavía no hay mensajes.</p>'}</div>
       <form class="mj-chat-escribir" data-form="respuesta">
-        <label class="mj-etq" for="m-msj-texto">ESCRIBE AL DJ (EN PRIVADO)</label>
+        <label class="mj-etq" for="m-msj-texto">Escribe al DJ (en privado)</label>
         <textarea id="m-msj-texto" rows="2" placeholder="Solo lo verá el DJ"></textarea>
         <button type="submit" class="mj-principal">Enviar</button>
         <p class="mj-error-mini" id="m-msj-error"></p>

@@ -145,20 +145,6 @@ export function nombreInstancia(inst, todas) {
   return iguales > 1 || inst.numero > 1 ? `${inst.nombre} ${inst.numero}` : inst.nombre;
 }
 
-// Lo que ven los jugadores de un adversario: nombre, barra de vida sin números y estados.
-export function htmlAdversarioPublico(e) {
-  const a = e.adv;
-  const pct = Math.max(0, Math.min(1, Number(a.restante ?? 1)));
-  const nivel = a.derrotado ? "fuera" : pct <= 1 / 3 ? "baja" : pct <= 2 / 3 ? "media" : "alta";
-  return `
-    <div class="adv-mesa-cabeza">
-      <span class="adv-mesa-nombre">${escapar(e.nombre)}</span>
-      ${a.derrotado ? '<span class="adv-mesa-derrotado">Derrotado</span>' : ""}
-    </div>
-    <div class="adv-barra ${nivel}" role="img" aria-label="Vida de ${escapar(e.nombre)}"><span style="width:${(pct * 100).toFixed(1)}%"></span></div>
-    ${(a.condiciones || []).length ? `<div class="adv-mesa-condiciones">${a.condiciones.map((c) => `<span>${escapar(c)}</span>`).join("")}</div>` : ""}`;
-}
-
 // Lleva la cuenta de cuándo se ha visto cambiar el latido de cada uno,
 // con la hora de este ordenador, para no depender de que los relojes coincidan.
 export function crearRastreador() {

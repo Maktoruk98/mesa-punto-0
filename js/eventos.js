@@ -160,6 +160,7 @@ function htmlFormAdv() {
       <p class="suave" style="margin:0;font-size:13px">Solo cambia la copia de «${escapar(eventos[actual]?.nombre || "")}». El original de la Biblioteca se queda igual.</p>
       <div class="rejilla-2">${campo("Nombre", "nombre", d.nombre)}${campo("Tipo", "clase", d.clase)}</div>
       <label>Descripción<textarea name="descripcion" rows="2">${escapar(d.descripcion || "")}</textarea></label>
+      ${campo("Retrato para la Mesa (enlace a una imagen, opcional)", "retrato", d.retrato, "url")}
       ${campo("Motivos y tácticas", "motivos", d.motivos)}
       <div class="rejilla-3">
         ${campo("Dificultad", "dificultad", d.dificultad, "number", 'min="1" max="30"')}

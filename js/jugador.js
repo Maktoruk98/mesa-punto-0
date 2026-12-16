@@ -1,4 +1,5 @@
 import { auth, db, DJ_UID, escapar, formatearTexto } from "./firebase.js";
+import { valoresDe } from "./equipo.js";
 import { htmlEntrada, RASGOS_PJ } from "./biblioteca.js";
 import {
   CLAVES_RASGOS, RECURSOS, valorRecurso, textoRecurso, registrar, htmlCambios, ESTADOS,
@@ -66,7 +67,7 @@ function opcionesHtml(lista, actual) {
 
 function pintarFicha() {
   const p = personaje;
-  const v = p.valores || {};
+  const v = valoresDe(p);
   const clase = bib[p.claseId];
   const subclase = bib[p.subclaseId];
   const comunidad = bib[p.comunidadId];
