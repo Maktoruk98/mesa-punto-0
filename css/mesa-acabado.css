@@ -151,7 +151,8 @@ body:has(.mj-capa:not(.oculto, [data-tipo="mapa"])) .mj-escena::before, body:has
 @media (max-width: 1120px) {
   .mj-hud-cristal { display: none; }
   .mj-hud { background: url(../img/mesa/cepillado.webp), linear-gradient(180deg, #1a2a3d, #070b12); }
-  .mj-capa:not([data-tipo="mapa"]) { background: linear-gradient(180deg, #0d1724, #070b12); backdrop-filter: none; }
+  .mj-capa:not([data-tipo="mapa"]) { background: linear-gradient(180deg, #0d1724, #070b12); }
+  .mj-botin-lado { background: linear-gradient(165deg, #22344a, #111b2b 42%, #0a111c); }
 }
 @media (prefers-reduced-motion: reduce) { .mj-escena::before { animation: none; } }
 /* Sin desenfoque (equipos modestos o preferencia del sistema), el cristal pasa a ser opaco. */
