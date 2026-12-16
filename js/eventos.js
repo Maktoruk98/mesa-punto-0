@@ -52,16 +52,16 @@ function htmlLista() {
   const lista = ordenados();
   return `
     <div class="ev-cab">
-      <div><h2 style="margin:0;font-size:18px">Eventos</h2>
-      <p class="suave" style="margin:2px 0 0;font-size:13px">Carpetas con los adversarios preparados para cada encuentro. En La mesa los tienes en el botón «Adversarios».</p></div>
-      <button type="button" class="principal pequeno" data-ev="nuevo">Nuevo evento</button>
+      <div><h2 style="margin:0;font-size:18px">Cajones</h2>
+      <p class="suave" style="margin:2px 0 0;font-size:13px">Cada cajón es un combate preparado. En La mesa los tienes en el botón «Adversarios».</p></div>
+      <button type="button" class="principal pequeno" data-ev="nuevo">Nuevo cajón</button>
     </div>
     <div class="ev-rejilla">${lista.length ? lista.map(([id, e]) => `
       <button type="button" class="ev-carpeta" data-ev="abrir" data-id="${escapar(id)}" style="--c:${escapar(e.color || COLORES[5])}">
         <span class="ev-carpeta-nombre">${escapar(e.nombre || "Sin nombre")}</span>
         ${e.descripcion ? `<span class="ev-carpeta-desc">${escapar(e.descripcion)}</span>` : ""}
         <span class="ev-carpeta-meta">${(e.adversarios || []).length} adversario${(e.adversarios || []).length === 1 ? "" : "s"}</span>
-      </button>`).join("") : '<p class="suave" style="margin:0">Todavía no hay eventos. Crea el primero con «Nuevo evento».</p>'}
+      </button>`).join("") : '<p class="suave" style="margin:0">Todavía no hay cajones. Crea el primero con «Nuevo cajón».</p>'}
     </div>`;
 }
 
@@ -70,8 +70,8 @@ function htmlFormEvento() {
   const color = e.color || COLORES[5];
   return `
     <form class="formulario ev-form" data-form="evento" novalidate>
-      <div class="adv-nav"><button type="button" data-ev="volver">← ${actual ? "Volver al evento" : "Volver a los eventos"}</button></div>
-      <h3 style="margin:0">${actual ? "Editar evento" : "Nuevo evento"}</h3>
+      <div class="adv-nav"><button type="button" data-ev="volver">← ${actual ? "Volver al cajón" : "Volver a los cajones"}</button></div>
+      <h3 style="margin:0">${actual ? "Editar cajón" : "Nuevo cajón"}</h3>
       <label>Nombre<input name="nombre" value="${escapar(e.nombre || "")}" placeholder="Encuentro de los furgones, fase 1" autocomplete="off" required></label>
       <div class="mapa-campo"><span class="suave" style="font-size:12px">Color</span>
         <div class="mapa-colores">${COLORES.map((c) => `<label class="ev-color" style="--c:${c}"><input type="radio" name="color" value="${c}" ${c === color ? "checked" : ""}><span aria-label="Color ${c}"></span></label>`).join("")}</div>
@@ -107,22 +107,22 @@ function htmlEvento() {
   if (!e) { vista = "lista"; return htmlLista(); }
   const lista = e.adversarios || [];
   return `
-    <div class="adv-nav"><button type="button" data-ev="lista">← Volver a los eventos</button></div>
+    <div class="adv-nav"><button type="button" data-ev="lista">← Volver a los cajones</button></div>
     <div class="ev-cab ev-cab-evento" style="--c:${escapar(e.color || COLORES[5])}">
       <div><h2 style="margin:0;font-size:20px">${escapar(e.nombre || "Sin nombre")}</h2>
       ${e.descripcion ? `<div class="suave ev-desc">${formatearTexto(e.descripcion)}</div>` : ""}</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap">
-        <button type="button" class="pequeno" data-ev="editar-evento">Editar evento</button>
-        <button type="button" class="pequeno fantasma" data-ev="borrar-evento">${confirmar === "borrar-evento" ? "Pulsa otra vez para borrar" : "Borrar evento"}</button>
+        <button type="button" class="pequeno" data-ev="editar-evento">Editar cajón</button>
+        <button type="button" class="pequeno fantasma" data-ev="borrar-evento">${confirmar === "borrar-evento" ? "Pulsa otra vez para borrar" : "Borrar cajón"}</button>
       </div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
       <button type="button" class="principal pequeno" data-ev="elegir">Añadir adversario</button>
-      ${lista.length ? '<button type="button" class="pequeno" data-ev="todo-a-mesa">Meter todo el evento en la mesa</button>' : ""}
+      ${lista.length ? '<button type="button" class="pequeno" data-ev="todo-a-mesa">Meter todo el cajón en la mesa</button>' : ""}
       <span id="ev-estado" class="suave" role="status" style="font-size:13px"></span>
     </div>
-    <div class="ev-advs">${lista.length ? lista.map((a) => htmlAdvEvento(a)).join("") : '<p class="suave" style="margin:0">Este evento aún no tiene adversarios. Pulsa «Añadir adversario» y elígelos de la Biblioteca.</p>'}</div>
-    <p class="suave" style="font-size:12px;margin:0">Cada adversario del evento es una copia: si lo editas aquí, el original de la Biblioteca no cambia.</p>`;
+    <div class="ev-advs">${lista.length ? lista.map((a) => htmlAdvEvento(a)).join("") : '<p class="suave" style="margin:0">Este cajón aún no tiene adversarios. Pulsa «Añadir adversario» y elígelos de la Biblioteca.</p>'}</div>
+    <p class="suave" style="font-size:12px;margin:0">Cada adversario del cajón es una copia: si lo editas aquí, el original de la Biblioteca no cambia.</p>`;
 }
 
 function htmlElegir() {
@@ -131,10 +131,10 @@ function htmlElegir() {
     .filter(([, a]) => !q || `${a.nombre} ${a.nombreOriginal || ""} ${a.clase || ""}`.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").includes(q))
     .sort(([, a], [, b]) => (b.sugerenciaUrbana ? 1 : 0) - (a.sugerenciaUrbana ? 1 : 0) || a.nombre.localeCompare(b.nombre, "es"));
   return `
-    <div class="adv-nav"><button type="button" data-ev="volver-evento">← Volver al evento</button></div>
+    <div class="adv-nav"><button type="button" data-ev="volver-evento">← Volver al cajón</button></div>
     <h3 style="margin:0">Añadir a «${escapar(eventos[actual]?.nombre || "")}»</h3>
     <label>Buscar<input id="ev-buscar" value="${escapar(busqueda)}" placeholder="Nombre o tipo…" autocomplete="off"></label>
-    <p class="suave" style="font-size:12px;margin:0">Pulsa un adversario para añadir una copia al evento. Puedes añadir el mismo varias veces.</p>
+    <p class="suave" style="font-size:12px;margin:0">Pulsa un adversario para añadir una copia al cajón. Puedes añadir el mismo varias veces.</p>
     <div class="adv-rejilla">${lista.map(([id, a]) => `
       <button type="button" class="adv-celda${a.sugerenciaUrbana ? " urbano" : ""}" data-ev="anadir" data-id="${escapar(id)}">
         <span class="adv-celda-nombre">${escapar(a.nombre)}</span>
@@ -155,8 +155,8 @@ function htmlFormAdv() {
   const at = d.ataque || {};
   return `
     <form class="formulario" data-form="adv" novalidate>
-      <div class="adv-nav"><button type="button" data-ev="volver-evento">← Volver al evento</button></div>
-      <h3 style="margin:0">Editar en este evento</h3>
+      <div class="adv-nav"><button type="button" data-ev="volver-evento">← Volver al cajón</button></div>
+      <h3 style="margin:0">Editar en este cajón</h3>
       <p class="suave" style="margin:0;font-size:13px">Solo cambia la copia de «${escapar(eventos[actual]?.nombre || "")}». El original de la Biblioteca se queda igual.</p>
       <div class="rejilla-2">${campo("Nombre", "nombre", d.nombre)}${campo("Tipo", "clase", d.clase)}</div>
       <label>Descripción<textarea name="descripcion" rows="2">${escapar(d.descripcion || "")}</textarea></label>
@@ -260,7 +260,7 @@ async function alPulsar(e) {
     ev.adversarios = lista;
     await guardarEvento(actual, ev).catch(() => {});
     const estado = $("ev-estado");
-    if (estado) estado.textContent = `Añadido: ${base.nombre}. Ya hay ${lista.length} en el evento.`;
+    if (estado) estado.textContent = `Añadido: ${base.nombre}. Ya hay ${lista.length} en el cajón.`;
     return;
   } else if (accion === "editar-adv") { editandoUid = b.dataset.uid; vista = "editar-adv"; }
   else if (accion === "duplicar-adv") {
@@ -291,7 +291,7 @@ async function alEnviar(e) {
   if (form.dataset.form === "evento") {
     const f = new FormData(form);
     const nombre = String(f.get("nombre") || "").trim();
-    if (!nombre) { $("ev-error").textContent = "Ponle un nombre al evento."; return; }
+    if (!nombre) { $("ev-error").textContent = "Ponle un nombre al cajón."; return; }
     const id = actual || nuevoId();
     const previo = eventos[id] || { adversarios: [], orden: Date.now() };
     const datos = { ...previo, nombre, color: String(f.get("color") || COLORES[5]), descripcion: String(f.get("descripcion") || "").trim() };
@@ -317,10 +317,10 @@ function pintarMesa() {
   zona.innerHTML = `
     <div class="ev-mesa-cab">
       <button type="button" class="pequeno" data-mesa="biblioteca">Biblioteca de adversarios (${Object.keys(adversarios).length})</button>
-      <button type="button" class="pequeno fantasma" data-mesa="preparar">Preparar eventos</button>
+      <button type="button" class="pequeno fantasma" data-mesa="preparar">Preparar combates</button>
       <span id="ev-mesa-estado" class="suave" role="status" style="font-size:13px"></span>
     </div>
-    <h3 class="ev-mesa-titulo">Eventos</h3>
+    <h3 class="ev-mesa-titulo">Combates</h3>
     ${lista.length ? lista.map(([id, e]) => `
       <div class="ev-mesa-evento" style="--c:${escapar(e.color || COLORES[5])}">
         <div class="ev-mesa-fila">
@@ -328,7 +328,7 @@ function pintarMesa() {
           ${(e.adversarios || []).length ? `<button type="button" class="pequeno principal" data-mesa="todo" data-id="${escapar(id)}">Todo a la mesa</button>` : ""}
         </div>
         ${mesaAbierto[id] ? `<div class="ev-advs ev-advs-mesa">${(e.adversarios || []).map((a) => htmlAdvEvento(a, true).replace('data-ev="mesa-uno"', `data-mesa="uno" data-id="${escapar(id)}"`)).join("") || '<p class="suave" style="margin:0">Sin adversarios.</p>'}</div>` : ""}
-      </div>`).join("") : '<p class="suave" style="margin:0;font-size:13px">Aún no has preparado eventos. Créalos en Biblioteca › Eventos.</p>'}`;
+      </div>`).join("") : '<p class="suave" style="margin:0;font-size:13px">Aún no has preparado combates. Créalos en Cuaderno › Combates.</p>'}`;
 }
 
 function irABiblioteca(sub) {
@@ -341,7 +341,7 @@ async function alPulsarMesa(e) {
   if (!b) return;
   const accion = b.dataset.mesa;
   if (accion === "biblioteca") irABiblioteca("adversarios");
-  else if (accion === "preparar") irABiblioteca("eventos");
+  else if (accion === "preparar") document.querySelector('.pestanas [data-seccion="combates"]')?.click();
   else if (accion === "desplegar") { mesaAbierto[b.dataset.id] = !mesaAbierto[b.dataset.id]; pintarMesa(); }
   else if (accion === "todo") { b.disabled = true; await todoAMesa(b.dataset.id, "ev-mesa-estado"); b.disabled = false; }
   else if (accion === "uno") { b.disabled = true; await aMesa(b.dataset.id, b.dataset.uid, "ev-mesa-estado"); b.disabled = false; }

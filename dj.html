@@ -66,6 +66,7 @@
         <div class="grupo-secciones" role="presentation" data-grupo="cuaderno" hidden>
           <button type="button" role="tab" aria-selected="false" data-seccion="notas"><span class="rail-texto">Notas</span></button>
           <button type="button" role="tab" aria-selected="false" data-seccion="progreso"><span class="rail-texto">Progreso</span></button>
+          <button type="button" role="tab" aria-selected="false" data-seccion="combates"><span class="rail-texto">Combates</span></button>
           <button type="button" role="tab" aria-selected="false" data-seccion="puente"><span class="rail-texto">Puente</span> <span id="puente-contador" class="contador-puente oculto">0</span></button>
         </div>
       </nav>
@@ -139,6 +140,11 @@
     <section class="oculto" id="seccion-progreso" aria-labelledby="titulo-progreso" style="display:flex;flex-direction:column;gap:14px">
       <header class="titular"><h2 id="titulo-progreso">Progreso</h2><p class="suave">Los objetivos de la campaña por partes, para no perder el hilo. Pulsa el estado de un objetivo para cambiarlo. Solo lo ves tú.</p></header>
       <div id="progreso-panel"></div>
+    </section>
+
+    <section class="oculto" id="seccion-combates" aria-labelledby="titulo-combates" style="display:flex;flex-direction:column;gap:14px">
+      <header class="titular"><h2 id="titulo-combates">Combates</h2><p class="suave">Cajones con los enemigos preparados para cada escena. Cada enemigo es una copia que puedes retocar sin tocar la Biblioteca. Solo los ves tú.</p></header>
+      <div id="ev-zona" style="display:flex;flex-direction:column;gap:12px"></div>
     </section>
 
     <section class="oculto" id="seccion-notas" aria-labelledby="titulo-notas" style="display:flex;flex-direction:column;gap:14px">
@@ -315,7 +321,6 @@
      <div class="pestanas subpestanas" role="tablist" aria-label="Biblioteca">
       <button role="tab" aria-selected="true" data-bib="cartas">Cartas</button>
       <button role="tab" aria-selected="false" data-bib="adversarios">Adversarios</button>
-      <button role="tab" aria-selected="false" data-bib="eventos">Eventos</button>
      </div>
      <div class="columnas maestro" id="bib-cartas">
       <section class="estrecha" aria-labelledby="titulo-biblioteca">
@@ -431,11 +436,6 @@
         <div id="adv-ficha" class="oculto"></div>
         <form id="adv-form" class="formulario oculto" novalidate></form>
         <p class="suave" style="font-size:12px;margin:0">Los 52 adversarios oficiales de tier 1, traducidos. Solo tú los ves; a los jugadores solo les llegará lo que metas en escena.</p>
-      </section>
-     </div>
-     <div class="oculto" id="bib-eventos">
-      <section class="panel" style="display:flex;flex-direction:column;gap:12px">
-        <div id="ev-zona" style="display:flex;flex-direction:column;gap:12px"></div>
       </section>
      </div>
     </div>

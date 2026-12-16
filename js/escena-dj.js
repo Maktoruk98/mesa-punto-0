@@ -185,7 +185,7 @@ function pintar() {
   $("escena-titulo").textContent = todas.length ? `Adversarios en escena (${todas.length})` : "Adversarios en escena";
   $("escena-sub").textContent = todas.length
     ? `${vivos} en pie${todas.length - vivos ? ` · ${todas.length - vivos} derrotados` : ""}. Los jugadores solo ven el nombre, la barra de vida y los estados.`
-    : "Ninguno. Pulsa «Adversarios» para meterlos desde la Biblioteca o desde tus eventos.";
+    : "Ninguno. Pulsa «Adversarios» para meterlos desde la Biblioteca o desde tus combates.";
   $("escena-derrotados").classList.toggle("oculto", vivos === todas.length);
   $("escena-vaciar").classList.toggle("oculto", !todas.length);
   $("escena-vaciar").textContent = confirmarVaciar ? "Pulsa otra vez para vaciar" : "Vaciar escena";
