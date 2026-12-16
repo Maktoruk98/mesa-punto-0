@@ -24,8 +24,8 @@ import {
 const $ = (id) => document.getElementById(id);
 const TIPOS = {
   cambio: { nombre: "Cambio", icono: "✎" },
-  sugerencia: { nombre: "Sugerencia", icono: "💡" },
-  recordatorio: { nombre: "Recuerda", icono: "📌" }
+  sugerencia: { nombre: "Sugerencia", icono: "+" },
+  recordatorio: { nombre: "Recuerda", icono: "!" }
 };
 
 let entradas = {};
@@ -266,7 +266,7 @@ export function refrescarBocadillos(raiz = document) {
   raiz.querySelectorAll(".bocadillo-hueco").forEach((h) => {
     const lista = pendientesDe(h.dataset.bCol, h.dataset.bId, h.dataset.bAncla);
     const hay = lista.some((e) => e.tipo === "cambio") ? "cambio" : lista[0]?.tipo || "";
-    h.innerHTML = lista.length ? `<button type="button" class="bocadillo tipo-${hay}" data-abrir-bocadillo title="${lista.length} del puente">${hay === "cambio" ? "✎" : hay === "recordatorio" ? "📌" : "💡"} ${lista.length}</button>` : "";
+    h.innerHTML = lista.length ? `<button type="button" class="bocadillo tipo-${hay}" data-abrir-bocadillo title="${lista.length} del puente">${hay === "cambio" ? "✎" : hay === "recordatorio" ? "!" : "+"} ${lista.length}</button>` : "";
   });
 }
 

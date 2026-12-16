@@ -1,5 +1,5 @@
-/* La Mesa nueva: estilo «profesional» (degradados, grano y plano de calles).
-   Solo lo carga dj-nueva.html; la Mesa clásica (dj.html) sigue con estilo.css tal cual. */
+/* Estilo «profesional» (degradados, grano y plano de calles): piezas comunes de la Vista del DJ
+   y la Cabina. La estructura y el aspecto propio de la Vista del DJ están en vista-dj.css. */
 
 body.pro {
   --fondo: #0b0d12;
@@ -31,58 +31,8 @@ body.pro::after {
   background: url(../img/grano.png) repeat; opacity: .5; mix-blend-mode: overlay;
 }
 
-.pro h1, .pro h2, .pro h3, .pro .marca { font-family: Manrope, Inter, sans-serif; letter-spacing: -.01em; }
+.pro h1, .pro h2, .pro h3, .pro .logotipo { font-family: Manrope, Inter, sans-serif; letter-spacing: -.01em; }
 .pro a { color: var(--acento); }
-
-/* ---------- Estructura: cabecera, barra lateral, contenido y pie ---------- */
-.pro .app { display: grid; grid-template-columns: 88px minmax(0, 1fr); grid-template-rows: 60px minmax(0, 1fr) 52px; height: 100vh; }
-.pro .app-cabecera {
-  grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; padding: 0 20px;
-  background: rgba(15, 18, 24, .82); border-bottom: 1px solid rgba(255, 255, 255, .06); position: relative; z-index: 20;
-}
-.pro .app-marca { display: flex; align-items: center; gap: 10px; flex: none; }
-.pro .app-logo {
-  width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center;
-  background: linear-gradient(135deg, var(--acento), #9b87f5); color: #0b0d12; font: 800 15px Manrope, sans-serif;
-}
-.pro .app-marca .marca { font-size: 19px; font-weight: 700; letter-spacing: -.01em; }
-.pro .app-cabecera .buscador { flex: 1 1 320px; max-width: 520px; margin-left: 12px; }
-.pro .app-cabecera .buscador input { min-height: 36px; }
-.pro .app-enlace { margin-left: auto; font-size: 12px; color: var(--suave); text-decoration: none; border: 1px solid rgba(255, 255, 255, .09); border-radius: 8px; padding: 7px 10px; }
-.pro .app-enlace + .app-enlace { margin-left: 0; }
-.pro .app-enlace-mesa { color: var(--acento-claro); border-color: rgba(60, 201, 176, .4); background: rgba(60, 201, 176, .08); }
-.pro .app-enlace:hover { color: var(--texto); border-color: rgba(255, 255, 255, .18); }
-.pro .app-dj { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 600; color: #0b0d12; background: linear-gradient(135deg, #9b87f5, var(--oculta)); flex: none; }
-
-.pro .rail {
-  grid-row: 2; flex-direction: column; flex-wrap: nowrap; align-items: center; gap: 2px;
-  padding: 12px 0; overflow-y: auto; background: rgba(15, 18, 24, .6); border-right: 1px solid rgba(255, 255, 255, .06);
-}
-.pro .rail-grupo { font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--tenue); margin: 8px 0 4px; }
-.pro .rail-grupo:first-child { margin-top: 0; }
-.pro .rail button {
-  position: relative; width: 78px; min-height: 0; padding: 4px 0; border: 0; background: none;
-  display: flex; flex-direction: column; align-items: center; gap: 4px; color: #8a90a6; font-size: 11px;
-}
-.pro .rail button svg {
-  width: 38px; height: 38px; padding: 8px; box-sizing: border-box; border-radius: 10px;
-  fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
-  background: rgba(255, 255, 255, .02); border: 1px solid rgba(255, 255, 255, .06); transition: background .15s, border-color .15s;
-}
-.pro .rail button:hover:not(:disabled) { color: var(--texto); }
-.pro .rail button:hover:not(:disabled) svg { border-color: rgba(255, 255, 255, .16); }
-.pro .rail button[aria-selected="true"] { background: none; color: var(--acento-claro); font-weight: 500; }
-.pro .rail button[aria-selected="true"] svg { background: rgba(60, 201, 176, .12); border-color: rgba(60, 201, 176, .4); }
-.pro .rail button:disabled { opacity: .4; }
-.pro .rail .contador-puente { position: absolute; top: 0; right: 14px; }
-
-.pro .app-contenido { grid-row: 2; grid-column: 2; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-.pro .app-licencia { margin-top: auto; padding-top: 8px; color: var(--tenue); }
-
-.pro .app-pie {
-  grid-column: 1 / -1; display: flex; align-items: center; justify-content: center;
-  background: rgba(15, 18, 24, .82); border-top: 1px solid rgba(255, 255, 255, .06);
-}
 
 /* ---------- Piezas comunes ---------- */
 .pro .panel {
@@ -151,64 +101,9 @@ body.pro::after {
 .pro .registro-tiradas { max-height: 420px; }
 .pro .registro-tiradas li { border-bottom-color: rgba(255, 255, 255, .05); padding: 6px 0 8px; }
 
-/* Miedo en el pie: rombos. */
-.pro .app-pie .miedo-contador { gap: 12px; font-size: 12px; }
-.pro .app-pie .miedo-contador .etq { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
-.pro .app-pie .miedo-contador .puntos { gap: 9px; }
-.pro .app-pie .miedo-contador .puntos span {
-  width: 12px; height: 12px; border-radius: 2px; transform: rotate(45deg); opacity: 1;
-  border: 1px solid rgba(169, 150, 255, .55); background: transparent;
-}
-.pro .app-pie .miedo-contador .puntos span.lleno { background: linear-gradient(135deg, #b3a3ff, #7f69e6); box-shadow: none; }
-.pro .app-pie .miedo-dj button { min-height: 30px; min-width: 30px; padding: 0; }
-
 /* Visor de tiradas y avisos. */
 .pro .visor-tirada { background: rgba(8, 10, 14, .72); }
 .pro .visor-caja { border-radius: 16px; }
-
-/* ---------- Pantallas estrechas: la barra lateral pasa arriba ---------- */
-@media (max-width: 760px) {
-  body.pro { height: auto; overflow: auto; }
-  .pro .app { display: flex; flex-direction: column; height: auto; min-height: 100vh; }
-  .pro .app-cabecera { flex-wrap: wrap; padding: 10px 14px; }
-  .pro .app-cabecera .buscador { order: 5; flex-basis: 100%; margin: 0; max-width: none; }
-  .pro .rail { flex-direction: row; overflow-x: auto; overflow-y: hidden; padding: 6px 8px; border-right: 0; border-bottom: 1px solid rgba(255, 255, 255, .06); }
-  .pro .rail-grupo { display: none; }
-  .pro .rail button { width: 68px; flex: none; }
-  .pro .app-contenido { overflow: visible; padding: 12px; }
-  .pro .app-pie { position: sticky; bottom: 0; padding: 8px; }
-}
-
-/* ---------- La Mesa compartida (mesa.html): sin barra lateral ---------- */
-.pro.mesa-sola .app { grid-template-columns: minmax(0, 1fr); }
-.pro.mesa-sola .app-contenido { grid-column: 1; }
-.pro .mesa-cabecera-estado { margin-left: 18px; gap: 10px; min-width: 0; }
-.pro .mesa-cabecera-estado strong { font-family: Manrope, sans-serif; font-size: 14px; }
-.pro .mesa-cabecera-estado .suave { font-size: 12px; }
-.pro.mesa-sola #jm-boton { margin-left: auto; }
-.pro.mesa-sola #jm-boton + .app-enlace, .pro.mesa-sola #jm-boton.oculto + .app-enlace { margin-left: 12px; }
-.pro.mesa-sola #jm-boton.oculto + .app-enlace { margin-left: auto; }
-.pro .mesa-contenido .mesa-juego { grid-template-columns: minmax(0, 1fr) 320px; }
-.pro.es-dj .mesa-contenido .mesa-juego { grid-template-columns: minmax(0, 1fr) 280px; }
-.pro .escena-jugador h2 { font-size: 15px; margin: 0; }
-.pro .app-pie { position: relative; gap: 16px; }
-.pro .miedo-pie { display: flex; align-items: center; gap: 12px; }
-.pro .miedo-pie .miedo-contador { gap: 12px; font-size: 12px; }
-.pro .miedo-pie .miedo-contador .etq { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
-.pro .miedo-pie .miedo-contador .puntos { gap: 9px; }
-.pro .miedo-pie .miedo-contador .puntos span { width: 12px; height: 12px; border-radius: 2px; transform: rotate(45deg); opacity: 1; border: 1px solid rgba(169, 150, 255, .55); background: transparent; }
-.pro .miedo-pie .miedo-contador .puntos span.lleno { background: linear-gradient(135deg, #b3a3ff, #7f69e6); box-shadow: none; }
-.pro .miedo-pie button { min-height: 30px; min-width: 30px; padding: 0; }
-.pro .barra-dj { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); }
-/* Modo grabación: fuera los botones del DJ; el interruptor queda casi invisible. */
-.pro.grabando .miedo-pie .solo-dj { visibility: hidden; }
-.pro.grabando .barra-dj { opacity: .15; transition: opacity .2s; }
-.pro.grabando .barra-dj:hover, .pro.grabando .barra-dj:focus-within { opacity: 1; }
-@media (max-width: 760px) {
-  .pro .mesa-cabecera-estado { margin-left: 0; order: 4; flex-basis: 100%; }
-  .pro .mesa-contenido .mesa-juego, .pro.es-dj .mesa-contenido .mesa-juego { grid-template-columns: 1fr; }
-  .pro .barra-dj { position: static; transform: none; }
-}
 
 /* Sonidos, ambiente y multimedia (ambiente-dj.js) */
 .amb { display: flex; flex-direction: column; gap: 14px; }
@@ -288,7 +183,3 @@ body.pro::after {
 .progreso-obj.estado-descartado { opacity: .5; }
 .progreso-nueva { flex: 0 0 160px; min-height: 80px; border-style: dashed; }
 @media (max-width: 800px) { .notas { grid-template-columns: 1fr; } }
-
-.cabina-entrada { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: var(--texto); border: 1px solid rgba(60, 201, 176, .45) !important; background: linear-gradient(135deg, rgba(60, 201, 176, .14), rgba(155, 135, 245, .08)) !important; }
-.cabina-entrada strong { font: 800 20px Manrope, sans-serif; color: var(--acento-claro); }
-.cabina-entrada:hover { border-color: var(--acento) !important; }

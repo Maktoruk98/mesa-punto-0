@@ -4,52 +4,79 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Punto 0 · Vista del DJ</title>
+  <meta name="description" content="Vista del DJ de Punto 0: preparar y gestionar la campaña, las fichas, el mundo y el mapa.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&family=Roboto:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Roboto:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/estilo.css">
   <link rel="stylesheet" href="css/mesa-pro.css">
+  <link rel="stylesheet" href="css/vista-dj.css">
 </head>
-<body class="pro">
+<body class="pro vista">
   <div class="app">
     <header class="app-cabecera">
-      <div class="app-marca">
-        <span class="app-logo" aria-hidden="true">0</span>
-        <span class="marca">Punto 0</span>
-        <span class="suave">Vista del DJ</span>
-      </div>
+      <a class="app-marca" href="#mesa" aria-label="Punto 0: ir a Partida"><span class="app-logo" aria-hidden="true">0</span><span class="logotipo">Punto 0</span></a>
+      <nav class="espacios" id="espacios" aria-label="Espacios">
+        <button type="button" data-espacio="juego" aria-pressed="true" title="Tecla 1">En juego<span class="aviso-espacio oculto" data-aviso></span></button>
+        <button type="button" data-espacio="personajes" aria-pressed="false" title="Tecla 2">Personajes<span class="aviso-espacio oculto" data-aviso></span></button>
+        <button type="button" data-espacio="preparar" aria-pressed="false" title="Tecla 3">Preparar<span class="aviso-espacio oculto" data-aviso></span></button>
+        <button type="button" data-espacio="cuaderno" aria-pressed="false" title="Tecla 4">Cuaderno<span class="aviso-espacio oculto" data-aviso></span></button>
+      </nav>
       <div class="buscador" role="search">
         <input id="buscador" type="search" autocomplete="off" spellcheck="false"
-          placeholder="Buscar en todo: personajes, mundo, mapa, cartas…" aria-label="Buscar en toda la plataforma"
+          placeholder="Buscar o ir a…" aria-label="Buscar en toda la plataforma o ir a una sección"
           aria-controls="buscador-resultados" aria-expanded="false">
         <kbd class="buscador-atajo" aria-hidden="true">/</kbd>
         <div id="buscador-resultados" class="buscador-resultados oculto" aria-live="polite"></div>
       </div>
-      <a class="app-enlace app-enlace-mesa" href="cabina.html">Cabina de partida</a>
-      <a class="app-enlace" href="mesa.html" target="punto0-mesa">Ver la Mesa ↗</a>
-      <button id="amb-mini-rapida" type="button" class="app-enlace" title="Botonera en miniatura, a mano en cualquier sección">Botonera</button>
-      <span class="app-dj" aria-hidden="true">DJ</span>
-      <button id="salir" class="fantasma pequeno">Cerrar sesión</button>
+      <a class="app-enlace app-enlace-mesa" href="cabina.html" title="Jugadores, enemigos, Miedo, cuenta atrás y guion en grande, con atajos de teclado">Cabina de partida</a>
+      <details class="menu-mas" id="menu-mas">
+        <summary aria-label="Más opciones">Más</summary>
+        <div class="menu-mas-caja">
+          <a class="menu-mas-opcion" href="mesa.html" target="punto0-mesa">Ver la Mesa en otra ventana</a>
+          <button id="salir" type="button" class="menu-mas-opcion">Cerrar sesión</button>
+          <dl class="menu-mas-atajos">
+            <div><dt><kbd>/</kbd></dt><dd>Buscar o ir a una sección</dd></div>
+            <div><dt><kbd>1</kbd> a <kbd>4</kbd></dt><dd>Cambiar de espacio; repite para pasar de pestaña</dd></div>
+          </dl>
+        </div>
+      </details>
     </header>
 
-    <nav class="pestanas rail" role="tablist" aria-label="Secciones">
-      <span class="rail-grupo">En juego</span>
-      <button role="tab" aria-selected="true" data-seccion="mesa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v10H3z M7 17v3 M17 17v3 M8 11h.01 M12 11h.01 M16 11h.01"/></svg><span class="rail-texto">Partida</span></button>
-      <button role="tab" aria-selected="false" data-seccion="fichas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z M9 10a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M7.5 18c1.5-3 7.5-3 9 0"/></svg><span class="rail-texto">Fichas</span></button>
-      <button role="tab" aria-selected="false" data-seccion="solicitudes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5z M9 9h6 M9 13h6 M9 17h3"/></svg><span class="rail-texto">Solicitudes</span></button>
-      <button role="tab" aria-selected="false" data-seccion="historial"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v4l3 2 M3.5 12a8.5 8.5 0 1 0 2.5-6 M3 3.5V8h4.5"/></svg><span class="rail-texto">Historial</span></button>
-      <button role="tab" aria-selected="false" data-seccion="sonidos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h4l5 4v-13l-5 4z M16.5 9a4 4 0 0 1 0 6 M19 6.5a8 8 0 0 1 0 11"/></svg><span class="rail-texto">Sonidos</span></button>
-      <button role="tab" aria-selected="false" data-seccion="multimedia"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M10 8.5l5.5 3.5-5.5 3.5z"/></svg><span class="rail-texto">Multimedia</span></button>
-      <button role="tab" aria-selected="false" data-seccion="chats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z M8 9.5h8 M8 12.5h5"/></svg><span class="rail-texto">Chats</span> <span id="chats-contador" class="contador-puente oculto">0</span></button>
-      <button role="tab" aria-selected="false" data-seccion="objetos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16v11H4z M4 9l2-5h12l2 5 M10 13h4"/></svg><span class="rail-texto">Objetos</span></button>
-      <span class="rail-grupo">Preparar</span>
-      <button role="tab" aria-selected="false" data-seccion="progreso"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h5v5H4z M15 15h5v5h-5z M9 6.5h4a2 2 0 0 1 2 2v6.5"/></svg><span class="rail-texto">Progreso</span></button>
-      <button role="tab" aria-selected="false" data-seccion="notas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5z M9 9h6 M9 13h6 M9 17h4"/></svg><span class="rail-texto">Notas</span></button>
-      <button role="tab" aria-selected="false" data-seccion="biblioteca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h5v14H4z M10 5h5v14h-5z M16 6l3.5-1 3 13-3.5 1z"/></svg><span class="rail-texto">Biblioteca</span></button>
-      <button role="tab" aria-selected="false" data-seccion="mundo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0 M3.6 9h16.8 M3.6 15h16.8 M12 3a14 14 0 0 1 0 18 M12 3a14 14 0 0 0 0 18"/></svg><span class="rail-texto">Mundo</span></button>
-      <button role="tab" aria-selected="false" data-seccion="mapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 10a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/></svg><span class="rail-texto">Mapa</span></button>
-      <button role="tab" aria-selected="false" data-seccion="puente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17c3-6 15-6 18 0 M6 13v4 M12 11v6 M18 13v4 M2 17h20"/></svg><span class="rail-texto">Puente</span> <span id="puente-contador" class="contador-puente oculto">0</span></button>
-      <button role="tab" aria-selected="false" data-seccion="usuarios"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8a3 3 0 1 0 0.01 0 M3 19c1-4 11-4 12 0 M16 6a2.5 2.5 0 1 1 0 5 M17 14c2 .3 3.5 1.8 4 4.5"/></svg><span class="rail-texto">Usuarios</span></button>
-    </nav>
+    <div class="barra-secciones">
+      <nav class="pestanas secciones" id="secciones" role="tablist" aria-label="Secciones">
+        <div class="grupo-secciones" role="presentation" data-grupo="juego">
+          <button type="button" role="tab" aria-selected="true" data-seccion="mesa"><span class="rail-texto">Partida</span></button>
+          <button type="button" role="tab" aria-selected="false" data-seccion="sonidos"><span class="rail-texto">Sonidos</span></button>
+          <button type="button" role="tab" aria-selected="false" data-seccion="multimedia"><span class="rail-texto">Multimedia</span></button>
+          <button type="button" role="tab" aria-selected="false" data-seccion="chats"><span class="rail-texto">Chats</span> <span id="chats-contador" class="contador-puente oculto">0</span></button>
+          <button type="button" role="tab" aria-selected="false" data-seccion="objetos"><span class="rail-texto">Objetos</span></button>
+        </div>
+        <div class="grupo-secciones" role="presentation" data-grupo="personajes" hidden>
+          <button type="button" role="tab" aria-selected="false" data-seccion="fichas"><span class="rail-texto">Fichas</span></button>
+          <button type="button" role="tab" aria-selected="false" data-seccion="solicitudes"><span class="rail-texto">Solicitudes</span> <span id="solicitudes-contador" class="contador-puente oculto">0</span></button>
+          <button type="button" role="tab" aria-selected="false" data-seccion="historial"><span class="rail-texto">Historial</span></button>
+          <button type="button" role="tab" aria-selected="false" data-seccion="usuarios"><span class="rail-texto">Usuarios</span></button>
+        </div>
+        <div class="grupo-secciones" role="presentation" data-grupo="preparar" hidden>
+          <button type="button" role="tab" aria-selected="false" data-seccion="mundo"><span class="rail-texto">Mundo</span></button>
+          <button type="button" role="tab" aria-selected="false" data-seccion="mapa"><span class="rail-texto">Mapa</span></button>
+          <button type="button" role="tab" aria-selected="false" data-seccion="biblioteca"><span class="rail-texto">Biblioteca</span></button>
+        </div>
+        <div class="grupo-secciones" role="presentation" data-grupo="cuaderno" hidden>
+          <button type="button" role="tab" aria-selected="false" data-seccion="notas"><span class="rail-texto">Notas</span></button>
+          <button type="button" role="tab" aria-selected="false" data-seccion="progreso"><span class="rail-texto">Progreso</span></button>
+          <button type="button" role="tab" aria-selected="false" data-seccion="puente"><span class="rail-texto">Puente</span> <span id="puente-contador" class="contador-puente oculto">0</span></button>
+        </div>
+      </nav>
+      <div class="barra-juego" data-solo-grupo="juego">
+        <button id="amb-mini-rapida" type="button" class="pequeno" title="Botonera de sonidos en miniatura: se queda abierta aunque cambies de sección">Botonera</button>
+        <div id="mesa-miedo" class="miedo-contador miedo-dj">
+          <button type="button" class="pequeno" data-miedo="-1" aria-label="Gastar 1 de Miedo">−</button>
+          <span id="mesa-miedo-valor"></span>
+          <button type="button" class="pequeno" data-miedo="1" aria-label="Ganar 1 de Miedo">+</button>
+        </div>
+      </div>
+    </div>
 
     <main class="app-contenido">
     <p id="estado" class="error" role="alert"></p>
@@ -88,41 +115,37 @@
     </div>
 
     <section class="oculto" id="seccion-sonidos" aria-labelledby="titulo-sonidos" style="display:flex;flex-direction:column;gap:14px">
-      <div class="panel"><h2 id="titulo-sonidos">Sonidos y ambiente</h2><p class="suave">Lo que pulses aquí suena en la Mesa de todos. La botonera también se puede sacar en miniatura, en otra ventana o flotando encima de todo.</p></div>
+      <header class="titular"><h2 id="titulo-sonidos">Sonidos y ambiente</h2><p class="suave">Lo que pulses aquí suena en la Mesa de todos. La botonera también se puede sacar en miniatura, en otra ventana o flotando encima de todo.</p></header>
       <div class="amb" id="amb-seccion"></div>
     </section>
 
     <section class="oculto" id="seccion-multimedia" aria-labelledby="titulo-multimedia" style="display:flex;flex-direction:column;gap:14px">
-      <div class="panel"><h2 id="titulo-multimedia">Multimedia</h2><p class="suave">Vídeos e imágenes que se muestran a pantalla completa en la Mesa de todos.</p></div>
+      <header class="titular"><h2 id="titulo-multimedia">Multimedia</h2><p class="suave">Vídeos e imágenes que se muestran a pantalla completa en la Mesa de todos.</p></header>
       <div class="amb" id="mm-panel"></div>
     </section>
 
     <section class="oculto" id="seccion-chats" aria-labelledby="titulo-chats" style="display:flex;flex-direction:column;gap:14px">
-      <div class="panel"><h2 id="titulo-chats">Chats</h2><p class="suave">Mensajes privados con cada jugador, o para toda la mesa. Les llegan en la Mesa.</p></div>
+      <header class="titular"><h2 id="titulo-chats">Chats</h2><p class="suave">Mensajes privados con cada jugador, o para toda la mesa. Les llegan en la Mesa.</p></header>
       <div id="chats-panel"></div>
     </section>
 
     <section class="oculto" id="seccion-objetos" aria-labelledby="titulo-objetos" style="display:flex;flex-direction:column;gap:14px">
-      <div class="panel"><h2 id="titulo-objetos">Objetos</h2><p class="suave">Lo que repartes durante la partida: se apunta en la ficha del jugador y le llega un aviso.</p></div>
+      <header class="titular"><h2 id="titulo-objetos">Objetos</h2><p class="suave">Lo que repartes durante la partida: se apunta en la ficha del jugador y le llega un aviso.</p></header>
       <div class="amb" id="objetos-panel"></div>
     </section>
 
     <section class="oculto" id="seccion-progreso" aria-labelledby="titulo-progreso" style="display:flex;flex-direction:column;gap:14px">
-      <div class="panel"><h2 id="titulo-progreso">Progreso</h2><p class="suave">Los objetivos de la campaña por partes, para no perder el hilo. Pulsa el estado de un objetivo para cambiarlo. Solo lo ves tú.</p></div>
+      <header class="titular"><h2 id="titulo-progreso">Progreso</h2><p class="suave">Los objetivos de la campaña por partes, para no perder el hilo. Pulsa el estado de un objetivo para cambiarlo. Solo lo ves tú.</p></header>
       <div id="progreso-panel"></div>
     </section>
 
     <section class="oculto" id="seccion-notas" aria-labelledby="titulo-notas" style="display:flex;flex-direction:column;gap:14px">
-      <div class="panel"><h2 id="titulo-notas">Notas del DJ</h2><p class="suave">Tus notas, en carpetas. Solo las ves tú.</p></div>
+      <header class="titular"><h2 id="titulo-notas">Notas del DJ</h2><p class="suave">Tus notas, en carpetas. Solo las ves tú.</p></header>
       <div id="notas-panel"></div>
     </section>
 
     <section id="seccion-mesa" aria-label="Partida" style="display:flex;flex-direction:column;gap:14px">
-      <a class="panel cabina-entrada" href="cabina.html">
-        <strong>Abrir la Cabina de partida</strong>
-        <span class="suave">Jugadores, enemigos, Miedo, cuenta atrás y guion en grande, con atajos de teclado. Te pregunta cuántas pantallas tienes y las reparte.</span>
-      </a>
-      <div class="panel mesa-barra">
+      <div class="mesa-barra">
         <div class="mesa-estado">
           <span id="mesa-luz" class="mesa-luz" aria-hidden="true"></span>
           <div><strong id="mesa-titulo">La mesa está cerrada</strong><div id="mesa-sub" class="suave" style="font-size:13px"></div></div>
@@ -146,7 +169,7 @@
             <div id="escena-adversarios" class="ev-mesa oculto"></div>
             <div id="escena-lista" class="rejilla-adv-mesa"></div>
           </section>
-          <details class="panel mesa-fuera">
+          <details class="mesa-fuera" data-recordar="fuera">
             <summary id="mesa-fuera-titulo">Personajes fuera de la mesa</summary>
             <p class="suave" style="font-size:13px;margin:8px 0 12px">Para ajustar sus recursos entre sesiones. Los jugadores no los ven.</p>
             <div id="mesa-fuera-lista" class="rejilla-cartas-mesa"></div>
@@ -154,15 +177,15 @@
         </div>
         <aside class="mesa-juego-lado">
           <section id="dj-tirar" class="panel tirar" aria-label="Tiradas del DJ"></section>
-          <section class="panel registro">
-            <h2>Historial de tiradas</h2>
+          <details class="registro" data-recordar="registro">
+            <summary><h2>Historial de tiradas</h2></summary>
             <ul id="dj-registro" class="registro-tiradas"></ul>
-          </section>
+          </details>
         </aside>
       </div>
     </section>
 
-    <section class="oculto panel" id="seccion-solicitudes" aria-labelledby="titulo-solicitudes" style="display:flex;flex-direction:column;gap:12px">
+    <section class="oculto lectura" id="seccion-solicitudes" aria-labelledby="titulo-solicitudes" style="display:flex;flex-direction:column;gap:12px">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
         <h2 id="titulo-solicitudes" style="margin:0;font-size:18px">Solicitudes de cambio</h2>
         <div id="sol-filtros" class="chips">
@@ -174,8 +197,8 @@
       <div id="sol-lista" style="display:flex;flex-direction:column;gap:10px"></div>
     </section>
 
-    <section class="oculto" id="seccion-puente" aria-labelledby="titulo-puente" style="display:flex;flex-direction:column;gap:12px">
-      <div class="panel" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <section class="oculto lectura" id="seccion-puente" aria-labelledby="titulo-puente" style="display:flex;flex-direction:column;gap:12px">
+      <div class="titular titular-fila">
         <div>
           <h2 id="titulo-puente" style="margin:0;font-size:18px">Puente</h2>
           <p class="suave" style="margin:2px 0 0;font-size:13px">Lo que te deja Claude desde el chat: cambios para aplicar con un clic, sugerencias y recordatorios. Nada se aplica sin tu clic.</p>
@@ -189,8 +212,8 @@
     </section>
 
     <section class="oculto" id="seccion-mundo" aria-labelledby="titulo-mundo">
-      <div class="columnas">
-        <section class="panel estrecha">
+      <div class="columnas maestro">
+        <section class="estrecha">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px">
             <h2 id="titulo-mundo" style="margin:0;font-size:18px">Mundo</h2>
             <button id="mundo-nuevo" class="principal pequeno" type="button">Nuevo artículo</button>
@@ -254,19 +277,20 @@
       </div>
     </section>
 
-    <section class="oculto panel" id="seccion-historial" aria-labelledby="titulo-historial" style="display:flex;flex-direction:column;gap:12px">
+    <section class="oculto lectura" id="seccion-historial" aria-labelledby="titulo-historial" style="display:flex;flex-direction:column;gap:12px">
       <h2 id="titulo-historial" style="margin:0;font-size:18px">Historial</h2>
       <div id="hist-filtros" class="chips"></div>
       <ul id="hist-lista" class="lista-historial"></ul>
     </section>
 
-    <div class="columnas oculto" id="seccion-fichas">
-      <section class="panel estrecha" aria-labelledby="titulo-fichas">
+    <div class="columnas maestro oculto" id="seccion-fichas">
+      <section class="estrecha" aria-labelledby="titulo-fichas">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
           <h2 id="titulo-fichas" style="margin:0;font-size:18px">Fichas</h2>
           <button id="fichas-nueva" class="principal pequeno" type="button">Nueva ficha</button>
         </div>
         <ul id="fichas-lista" class="lista-biblioteca"></ul>
+        <details class="plegado" data-recordar="fichas-copia"><summary>Importar o exportar</summary>
         <div class="importar">
           <label class="pequeno" style="color:var(--texto)">Importar ficha (archivo .json)
             <input id="fichas-importar" type="file" accept=".json,application/json" style="min-height:0;padding:8px">
@@ -277,6 +301,7 @@
           <button id="fichas-exportar" type="button" class="pequeno">Exportar todas las fichas (.json)</button>
           <p class="suave" style="margin:0;font-size:12px">Copia de seguridad de las fichas y de sus cartas y rasgos propios. No incluye contraseñas.</p>
         </div>
+        </details>
       </section>
       <section class="panel ancha" aria-label="Editor de ficha">
         <p id="fichas-vacio" class="suave" style="margin:0">Elige una ficha de la lista o pulsa «Nueva ficha».</p>
@@ -290,8 +315,8 @@
       <button role="tab" aria-selected="false" data-bib="adversarios">Adversarios</button>
       <button role="tab" aria-selected="false" data-bib="eventos">Eventos</button>
      </div>
-     <div class="columnas" id="bib-cartas">
-      <section class="panel estrecha" aria-labelledby="titulo-biblioteca">
+     <div class="columnas maestro" id="bib-cartas">
+      <section class="estrecha" aria-labelledby="titulo-biblioteca">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
           <h2 id="titulo-biblioteca" style="margin:0;font-size:18px">Biblioteca</h2>
           <button id="bib-nueva" class="principal pequeno" type="button">Nueva entrada</button>
@@ -300,11 +325,13 @@
         <div id="bib-filtros" class="chips" style="margin:10px 0"></div>
         <p id="bib-contador" class="suave" style="font-size:12px;margin:0 0 8px"></p>
         <ul id="bib-lista" class="lista-biblioteca"></ul>
+        <details class="plegado" data-recordar="bib-oficial"><summary>Contenido oficial</summary>
         <div class="importar">
           <p class="suave" style="font-size:12px;margin:0">Contenido oficial de nivel 1 en español: cartas de dominio, clases, subclases, ascendencias y comunidades. Solo añade lo que falte; no toca lo que hayas editado.</p>
           <button id="bib-importar" class="pequeno" type="button">Cargar contenido oficial</button>
           <p id="bib-importar-estado" class="aviso" role="status"></p>
         </div>
+        </details>
       </section>
 
       <section class="panel ancha" aria-labelledby="bib-titulo-form">
@@ -415,14 +442,6 @@
       Incluye material del Daggerheart System Reference Document 1.0, © Critical Role, LLC, bajo la Darrington Press Community Gaming License (DPCGL). Traducción no oficial. Proyecto no afiliado a Critical Role ni a Darrington Press.
     </footer>
     </main>
-
-    <footer class="app-pie">
-      <div id="mesa-miedo" class="miedo-contador miedo-dj">
-        <button type="button" class="pequeno" data-miedo="-1" aria-label="Gastar 1 de Miedo">−</button>
-        <span id="mesa-miedo-valor"></span>
-        <button type="button" class="pequeno" data-miedo="1" aria-label="Ganar 1 de Miedo">+</button>
-      </div>
-    </footer>
   </div>
   <script type="module" src="js/dj.js"></script>
   <script type="module" src="js/ambiente-dj.js"></script>

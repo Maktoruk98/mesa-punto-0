@@ -5,6 +5,7 @@ import { rasgosHeredados } from "./comun.js";
 import {
   collection, doc, onSnapshot, writeBatch, serverTimestamp, arrayUnion
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { crecerVisibles } from "./editor.js";
 import { huecoBocadillo, refrescarBocadillos, alCambiarPuente, pendientesDe } from "./puente.js";
 
 const $ = (id) => document.getElementById(id);
@@ -139,8 +140,8 @@ function pintarFormulario() {
 
   $("ficha-form").innerHTML = `
     <h2 id="ficha-titulo" style="margin:0;font-size:18px">${seleccion ? `Editar: ${escapar(b.nombre || "Sin nombre")}` : "Nueva ficha"} ${B("")}</h2>
-    <nav class="indice-ficha" aria-label="Secciones de la ficha">
-      ${SECCIONES_FICHA.map(([id, t]) => `<a href="#fs-${id}" class="f-${id}">${t}</a>`).join("")}
+    <nav class="partes-ficha" role="tablist" aria-label="Partes de la ficha">
+      ${PARTES_FICHA.map(([id, t]) => `<button type="button" role="tab" data-parte="${id}"><span>${t}</span><span class="contador-puente oculto" title="Del puente"></span></button>`).join("")}
     </nav>
 
     <fieldset id="fs-identidad" class="f-identidad"><legend>Identidad ${B("bloque:identidad")}</legend>
@@ -263,22 +264,53 @@ function pintarFormulario() {
       <label>Trasfondo<textarea data-campo="trasfondo" rows="5" data-formato>${escapar(b.trasfondo)}</textarea></label>
     </fieldset>
 
-    <p id="ficha-error" class="error" role="alert"></p>
-    <p id="ficha-aviso" class="aviso" role="status"></p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <div class="barra-guardar">
       <button class="principal" type="submit">Guardar ficha</button>
+      <p id="ficha-error" class="error" role="alert"></p>
+      <p id="ficha-aviso" class="aviso" role="status"></p>
       ${seleccion ? '<button type="button" class="fantasma" data-accion="borrar">Borrar ficha</button>' : ""}
     </div>`;
   aplicarCalculo();
   refrescarBocadillos($("ficha-form"));
+  mostrarParte(parte);
 }
 
-// Secciones del editor, en orden, para el índice de colores.
-const SECCIONES_FICHA = [
-  ["identidad", "Identidad"], ["clase", "Clase"], ["herencia", "Ascendencia"], ["rasgos", "Rasgos"],
-  ["valores", "Valores"], ["experiencias", "Experiencias"], ["armas", "Armas"], ["armadura", "Armadura"],
-  ["cartas", "Cartas"], ["heredados", "Rasgos heredados"], ["inventario", "Inventario"], ["trasfondo", "Trasfondo"]
+// Enseña una sola parte de la ficha. Las demás siguen en el formulario: se guarda todo a la vez.
+function mostrarParte(id) {
+  const form = $("ficha-form");
+  parte = id;
+  for (const [clave, , bloques] of PARTES_FICHA) {
+    for (const b of bloques) form.querySelector(`#fs-${b}`).hidden = clave !== id;
+    const pestana = form.querySelector(`[data-parte="${clave}"]`);
+    pestana.setAttribute("aria-selected", String(clave === id));
+    pestana.tabIndex = clave === id ? 0 : -1;
+  }
+  contarBocadillos();
+  crecerVisibles(form);
+}
+
+const parteDe = (bloque) => PARTES_FICHA.find(([, , bloques]) => bloques.includes(bloque?.id?.replace("fs-", "")))?.[0];
+
+// Cuántas cosas del puente hay en cada parte, para no perderlas de vista al estar plegadas.
+function contarBocadillos() {
+  const form = $("ficha-form");
+  for (const [clave, , bloques] of PARTES_FICHA) {
+    const n = bloques.reduce((s, b) => s + form.querySelectorAll(`#fs-${b} .bocadillo`).length, 0);
+    const c = form.querySelector(`[data-parte="${clave}"] .contador-puente`);
+    if (!c) return;
+    c.textContent = n;
+    c.classList.toggle("oculto", !n);
+  }
+}
+
+// Los doce bloques del editor, repartidos en cuatro partes.
+const PARTES_FICHA = [
+  ["quien", "Quién es", ["identidad", "clase", "herencia", "trasfondo"]],
+  ["numeros", "Rasgos y valores", ["rasgos", "valores", "experiencias"]],
+  ["equipo", "Equipo", ["armas", "armadura", "inventario"]],
+  ["cartas", "Cartas y habilidades", ["cartas", "heredados"]]
 ];
+let parte = "quien";
 
 // De dónde viene un rasgo heredado, para pintarlo con el color de su sección.
 function origenColor(clave) {
@@ -380,6 +412,7 @@ function alCambiar(evento) {
 function alPulsar(evento) {
   const boton = evento.target.closest("button");
   if (!boton) return;
+  if (boton.dataset.parte) return mostrarParte(boton.dataset.parte);
   if (boton.dataset.anadir === "experiencias") borrador.experiencias.push({ nombre: "", bonus: 2 });
   else if (boton.dataset.anadir === "armas") borrador.armas.push({ nombre: "", rasgo: "", alcance: "", dano: "", carga: "", especial: "" });
   else if (boton.dataset.quitar) borrador[boton.dataset.quitar].splice(Number(boton.dataset.i), 1);
@@ -526,10 +559,18 @@ function exportarFichas() {
 }
 
 export function iniciarFichas() {
-  alCambiarPuente(() => { pintarLista(); refrescarBocadillos($("ficha-form")); });
+  alCambiarPuente(() => { pintarLista(); refrescarBocadillos($("ficha-form")); if (borrador) contarBocadillos(); });
   window.addEventListener("puente:ir", (e) => {
     if (e.detail.coleccion !== "personajes") return;
     $("fichas-lista").querySelector(`[data-id="${CSS.escape(e.detail.id)}"]`)?.click();
+    // Si hay algo del puente en otra parte de la ficha, se abre esa.
+    const b = $("ficha-form").querySelector("fieldset .bocadillo");
+    if (b && b.closest("fieldset").hidden) mostrarParte(parteDe(b.closest("fieldset")));
+  });
+  // Lo que encuentra el buscador puede estar en una parte que no se ve.
+  $("seccion-fichas").addEventListener("buscador:encontrado", (e) => {
+    const bloques = e.detail.elementos.map((x) => x.closest("#ficha-form fieldset")).filter(Boolean);
+    if (bloques.length && bloques.every((b) => b.hidden)) mostrarParte(parteDe(bloques[0]));
   });
   $("fichas-exportar").addEventListener("click", exportarFichas);
   $("fichas-importar").addEventListener("change", (e) => {
@@ -546,6 +587,14 @@ export function iniciarFichas() {
   form.addEventListener("input", alCambiar);
   form.addEventListener("change", alCambiar);
   form.addEventListener("click", alPulsar);
+  form.addEventListener("keydown", (e) => {
+    const p = e.target.dataset.parte;
+    if (!p || !["ArrowRight", "ArrowLeft"].includes(e.key)) return;
+    e.preventDefault();
+    const ids = PARTES_FICHA.map(([id]) => id);
+    mostrarParte(ids[(ids.indexOf(p) + (e.key === "ArrowRight" ? 1 : -1) + ids.length) % ids.length]);
+    form.querySelector(`[data-parte="${parte}"]`).focus();
+  });
   form.addEventListener("submit", guardar);
 
   onSnapshot(collection(db, "personajes"), (s) => {

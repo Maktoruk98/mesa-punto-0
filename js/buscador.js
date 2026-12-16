@@ -1,12 +1,15 @@
 // Buscador general del panel del DJ: una sola caja que busca a la vez en Mundo, Fichas,
 // Mapa, Biblioteca (cartas y adversarios) y en lo pendiente del Puente.
 // No distingue mayúsculas ni tildes, y con varias palabras busca lo que las contenga todas.
+// También lleva a cualquier sección («mapa», «chats»…) y lanza acciones («cabina», «botonera»).
+// Con la caja vacía enseña lo último que se ha abierto.
 // Atajos: «/» o Ctrl+K para buscar, flechas para moverse, Intro para abrir, Esc para cerrar.
 import { db, escapar } from "./firebase.js";
 import { VERSION } from "./version.js";
 import { TIPOS as TIPOS_BIB } from "./biblioteca.js";
 import { CATEGORIAS } from "./mapa.js";
 import { pendientes, alCambiarPuente } from "./puente.js";
+import { irA, listaSecciones, recientes, anotarReciente } from "./navegacion.js";
 import { collection, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const $ = (id) => document.getElementById(id);
@@ -18,10 +21,17 @@ let activo = -1;
 
 // Grupos en el orden en que se muestran.
 const GRUPOS = [
+  ["ir", "Ir a"],
   ["mundo", "Mundo"], ["personajes", "Fichas"], ["mapa", "Mapa"],
   ["biblioteca", "Cartas"], ["adversarios", "Adversarios"], ["puente", "Puente (pendiente)"]
 ];
 const POR_GRUPO = 8;
+
+const ACCIONES = [
+  { id: "accion:cabina", titulo: "Cabina de partida", meta: "Dirigir la partida en grande", hacer: () => document.querySelector(".app-enlace-mesa").click() },
+  { id: "accion:botonera", titulo: "Botonera", meta: "Sonidos en miniatura, sin salir de aquí", hacer: () => $("amb-mini-rapida").click() },
+  { id: "accion:mesa", titulo: "Ver la Mesa", meta: "En otra ventana, como los jugadores", hacer: () => document.querySelector('[target="punto0-mesa"]').click() }
+];
 
 /* ---------- texto ---------- */
 
@@ -118,7 +128,10 @@ function ciudadMasCercana(x, y) {
 }
 
 function elementos() {
-  const lista = [];
+  const lista = [
+    ...listaSecciones().map((s) => ({ grupo: "ir", id: s.id, titulo: s.titulo, meta: s.espacio, campos: [] })),
+    ...ACCIONES.map(({ id, titulo, meta }) => ({ grupo: "ir", id, titulo, meta, campos: [] }))
+  ];
   for (const [id, a] of Object.entries(datos.mundo)) {
     lista.push({ grupo: "mundo", id, titulo: a.titulo || "Sin título", meta: a.resumen || "", campos: cadenas({ resumen: a.resumen, publico: a.publico, secreto: a.secreto, fuentes: a.fuentes }) });
   }
@@ -208,7 +221,7 @@ function buscar(q) {
 function pintar() {
   const caja = $("buscador-resultados");
   const q = $("buscador").value.trim();
-  if (!q) { cerrar(); return; }
+  if (!q) { pintarVacio(); return; }
   const terminos = norm(q).split(/\s+/).filter(Boolean);
   const todos = buscar(q);
   resultados = todos.filter((r) => r.posicion < POR_GRUPO);
@@ -238,6 +251,21 @@ function pintar() {
   caja.classList.remove("oculto");
   $("buscador").setAttribute("aria-expanded", "true");
   caja.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
+}
+
+// Caja vacía: lo último abierto y las acciones.
+function pintarVacio() {
+  const caja = $("buscador-resultados");
+  const ultimos = recientes();
+  resultados = [...ultimos, ...ACCIONES.map(({ id, titulo, meta }) => ({ grupo: "ir", id, titulo, meta }))];
+  if (activo >= resultados.length) activo = -1;
+  const fila = (r, i) => `<li><button type="button" role="option" data-indice="${i}" aria-selected="${i === activo}" class="buscador-item">
+    <span class="buscador-titulo">${escapar(r.titulo)}</span>${r.meta ? `<span class="buscador-meta">${escapar(r.meta)}</span>` : ""}</button></li>`;
+  const bloque = (nombre, lista, desde) => (lista.length
+    ? `<div class="buscador-grupo"><div class="buscador-grupo-cab">${nombre}</div><ul role="listbox">${lista.map((r, i) => fila(r, desde + i)).join("")}</ul></div>` : "");
+  caja.innerHTML = bloque("Abierto hace poco", ultimos, 0) + bloque("Acciones", resultados.slice(ultimos.length), ultimos.length);
+  caja.classList.remove("oculto");
+  $("buscador").setAttribute("aria-expanded", "true");
 }
 
 function cerrar() {
@@ -306,6 +334,8 @@ function resaltarEnPagina(seccion, intento = 0) {
   const campos = [...zona.querySelectorAll("input:not([type=checkbox]):not([type=file]), textarea")]
     .filter((c) => !c.closest(".oculto") && terminos.some((q) => norm(c.value).includes(q)));
   campos.forEach((c) => c.classList.add("campo-encontrado"));
+  // Si lo encontrado está en una parte plegada de la ficha, que se abra antes de mirar qué se ve.
+  zona.dispatchEvent(new CustomEvent("buscador:encontrado", { detail: { elementos: [...marcas, ...campos] } }));
   // Mejor el contenido abierto que la lista lateral.
   const visibles = [...marcas, ...campos].filter((x) => x.offsetParent !== null);
   const primero = visibles.find((x) => !x.closest(".lista-biblioteca")) || visibles[0];
@@ -322,6 +352,13 @@ function abrir(r) {
   terminosAbiertos = norm($("buscador").value).split(/\s+/).filter(Boolean);
   cerrar();
   $("buscador").blur();
+  if (r.grupo === "ir") {
+    $("buscador").value = "";
+    const accion = ACCIONES.find((a) => a.id === r.id);
+    if (accion) accion.hacer(); else irA(r.id);
+    return;
+  }
+  if (r.grupo !== "puente") anotarReciente(r);
   if (r.grupo === "mundo") ir("mundo", "mundo", r.id, { capa: r.enSecreto ? "secreto" : "publico" });
   else if (r.grupo === "personajes") ir("fichas", "personajes", r.id);
   else if (r.grupo === "biblioteca") ir("biblioteca", "biblioteca", r.id);
@@ -360,7 +397,7 @@ export function iniciarBuscador() {
   onSnapshot(doc(db, "mapa", "capas"), (d) => { datos.mapa = d.exists() ? d.data() : null; }, () => {});
   alCambiarPuente(() => { if (!caja.classList.contains("oculto")) pintar(); });
 
-  entrada.addEventListener("focus", () => { cargarBase(); if (entrada.value.trim()) pintar(); });
+  entrada.addEventListener("focus", () => { cargarBase(); pintar(); });
   entrada.addEventListener("input", () => { activo = entrada.value.trim() ? 0 : -1; pintar(); });
   entrada.addEventListener("keydown", (e) => {
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
@@ -372,7 +409,7 @@ export function iniciarBuscador() {
       e.preventDefault();
       abrir(resultados[Math.max(activo, 0)]);
     } else if (e.key === "Escape") {
-      if (entrada.value) { entrada.value = ""; cerrar(); } else entrada.blur();
+      if (entrada.value) { entrada.value = ""; activo = -1; pintar(); } else { cerrar(); entrada.blur(); }
     }
   });
   caja.addEventListener("mousedown", (e) => e.preventDefault()); // no perder el foco al pulsar

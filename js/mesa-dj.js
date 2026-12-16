@@ -171,10 +171,9 @@ async function cambiarRecurso(id, clave, delta) {
 
 function pintarSolicitudes() {
   const pendientes = Object.values(solicitudes).filter((s) => s.estado === "pendiente").length;
-  const pestana = document.querySelector('[data-seccion="solicitudes"]');
-  // En la Mesa nueva la pestaña lleva icono: solo se cambia su texto.
-  const textoPestana = pestana?.querySelector(".rail-texto") || pestana;
-  if (textoPestana) textoPestana.textContent = pendientes ? `Solicitudes (${pendientes})` : "Solicitudes";
+  const contador = $("solicitudes-contador");
+  contador.textContent = pendientes;
+  contador.classList.toggle("oculto", !pendientes);
   document.querySelectorAll("#sol-filtros button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filtro === filtroSolicitudes)));
 
   const lista = ordenarPorFecha(Object.entries(solicitudes).map(([id, s]) => ({ id, ...s })), "creada")

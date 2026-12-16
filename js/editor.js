@@ -84,8 +84,12 @@ function preparar(raiz) {
 function crecer(t) {
   if (!t.isConnected) return;
   t.style.height = "auto";
+  if (!t.offsetParent) { t.style.height = ""; return; } // oculto: se mide al enseñarlo (crecerVisibles)
   t.style.height = `${t.scrollHeight + 2}px`;
 }
+
+// Al enseñar una parte que estaba oculta.
+export function crecerVisibles(raiz) { raiz.querySelectorAll("textarea[data-con-barra]").forEach(crecer); }
 
 let iniciado = false;
 export function iniciarEditores() {

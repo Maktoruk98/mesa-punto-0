@@ -17,6 +17,7 @@ import { iniciarVisor } from "./visor-tiradas.js";
 import { iniciarEditores } from "./editor.js";
 import { iniciarBuscador } from "./buscador.js";
 import { iniciarEventos } from "./eventos.js";
+import { iniciarNavegacion } from "./navegacion.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
   getAuth, onAuthStateChanged, signOut, createUserWithEmailAndPassword
@@ -82,6 +83,7 @@ onAuthStateChanged(auth, (usuario) => {
   iniciarTiradasDJ();
   iniciarResolutor();
   iniciarVisor({ esDJ: true, registro: "dj-registro" });
+  iniciarNavegacion();
 });
 
 function avisoPermisos(e) {

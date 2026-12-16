@@ -15,6 +15,7 @@ let cargada = false;
 const oyentes = [];
 let confirmarVaciar = false;
 const avisos = {}; // id -> texto del último daño aplicado
+const desplegados = new Set(); // "id:bloque" de lo que el DJ tiene abierto, para no cerrárselo al repintar
 
 function lista() {
   return Object.entries(instancias)
@@ -123,7 +124,6 @@ function htmlAdvDJ(e) {
   const at = x.ataque || {};
   const id = escapar(x.id);
   const condiciones = x.condiciones || [];
-  const extra = condiciones.filter((c) => !CONDICIONES.includes(c));
   const derrotado = x.vidaMax && x.vida >= x.vidaMax;
   return `
     <div class="adv-mesa-cabeza">
@@ -152,12 +152,17 @@ function htmlAdvDJ(e) {
       <button class="pequeno" type="submit">Aplicar</button>
     </form>
     ${avisos[x.id] ? `<p class="adv-mesa-aviso">${escapar(avisos[x.id])}</p>` : ""}
-    <div class="adv-mesa-condiciones editables">
-      ${CONDICIONES.map((c) => `<button type="button" data-cond="${escapar(c)}" data-id="${id}" aria-pressed="${condiciones.includes(c)}">${escapar(c)}</button>`).join("")}
-      ${extra.map((c) => `<button type="button" data-cond="${escapar(c)}" data-id="${id}" aria-pressed="true" title="Quitar">${escapar(c)} ×</button>`).join("")}
-      <form data-otra="${id}" class="adv-mesa-otra"><input placeholder="Otro estado…" aria-label="Añadir otro estado"></form>
-    </div>
-    <details class="adv-mesa-detalle">
+    ${condiciones.length ? `<div class="adv-mesa-condiciones editables">
+      ${condiciones.map((c) => `<button type="button" data-cond="${escapar(c)}" data-id="${id}" aria-pressed="true" title="Quitar">${escapar(c)} ×</button>`).join("")}
+    </div>` : ""}
+    <details class="adv-mesa-detalle" data-detalle="${id}:estados" ${desplegados.has(`${x.id}:estados`) ? "open" : ""}>
+      <summary>Poner un estado</summary>
+      <div class="adv-mesa-condiciones editables">
+        ${CONDICIONES.filter((c) => !condiciones.includes(c)).map((c) => `<button type="button" data-cond="${escapar(c)}" data-id="${id}" aria-pressed="false">${escapar(c)}</button>`).join("")}
+        <form data-otra="${id}" class="adv-mesa-otra"><input placeholder="Otro estado…" aria-label="Añadir otro estado"></form>
+      </div>
+    </details>
+    <details class="adv-mesa-detalle" data-detalle="${id}:rasgos" ${desplegados.has(`${x.id}:rasgos`) ? "open" : ""}>
       <summary>Ataque y rasgos</summary>
       <p><strong>Ataque:</strong> ${[at.modificador, at.nombre, at.alcance, at.dano].filter(Boolean).map(escapar).join(" · ") || "—"}</p>
       ${x.experiencias ? `<p><strong>Experiencias:</strong> ${escapar(x.experiencias)}</p>` : ""}
@@ -283,6 +288,10 @@ function alternarCondicion(id, cond) {
 
 export function iniciarEscena() {
   const zona = $("escena");
+  zona.addEventListener("toggle", (e) => {
+    const d = e.target.dataset?.detalle;
+    if (d) { if (e.target.open) desplegados.add(d); else desplegados.delete(d); }
+  }, true);
   zona.addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!b) return;
