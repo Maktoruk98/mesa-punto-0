@@ -13,7 +13,7 @@ Mesa de juego online para la campaña de Daggerheart **Punto 0**: fichas vivas, 
 - **La Mesa** (`mesa.html`): la partida compartida. Los jugadores entran aquí (sala de espera y juego); el DJ la abre en otra pantalla para verla como ellos y grabarla.
 - **Mi ficha** (`jugador.html`): la ficha completa del jugador fuera de la partida, solicitudes de cambio e historial.
 - **Vista del DJ** (`dj.html`): preparar y gestionar todo lo de la campaña.
-- **Cabina** (`cabina.html`): el DJ dirigiendo la partida, en grande.
+- **Cabina** (`cabina.html`): La Mesa vista desde la silla del DJ, en violeta. Aquí sale lo secreto: para grabar o proyectar se usa `mesa.html`.
 
 ## Archivos
 
@@ -37,7 +37,11 @@ Mesa de juego online para la campaña de Daggerheart **Punto 0**: fichas vivas, 
 | `js/mensajes-dj.js` | Vista del DJ: Chats (mensajes privados con cada jugador o para todos, en `mensajes`) y Objetos (catálogo en `dj/objetos`; al dar uno se apunta en el inventario de la ficha y el jugador recibe un aviso, opcionalmente visible para toda la mesa) |
 | `js/mesa-mensajes.js` | La Mesa del jugador: avisos al llegar un mensaje u objeto, y la conversación con el DJ (puede responderle en privado) |
 | `js/notas-dj.js` | Vista del DJ: Notas (carpetas anidadas y notas con formato e imágenes, en `notasDJ`) y Progreso (objetivos por partes con su estado, en `dj/progreso`). Solo para el DJ |
-| `cabina.html`, `js/cabina.js`, `css/cabina.css` | Cabina de partida del DJ: jugadores (lo urgente se ilumina: malherido, estrés al límite, pide foco), enemigos (daño Menor/Mayor/Severo con un botón o por número, estados, ocultar, sacar, añadir desde la biblioteca), Miedo, cuenta atrás y guion de la escena (`dj/guion`). Tamaño ajustable (A−/A+), atajos de teclado y reparto en 1, 2 o 3 pantallas; cada bloque se abre aparte con `?solo=bloque` |
+| `cabina.html`, `js/cabina.js`, `css/cabina-dj.css` | Cabina del DJ, con la composición y el acabado de La Mesa: jugadores a la izquierda (al tocarlos, sus casillas, foco, ficha, equipo, bloquear y sacar), enemigos a la derecha (al tocarlos pasan a la consola), el Miedo en el medallón y la consola del enemigo elegido (Vida, Estrés, daño por nivel o por número, estados, que lo vean o no). Sobre la mesa, el siguiente paso del guion (`dj/guion`). Atajos: Q/W Miedo, A/S cuenta atrás, ←/→ enemigo, 1/2/3 daño, D escribir daño, F ficha, G guion |
+| `js/cabina-capas.js` | Lo que abren sus herramientas: enemigos (biblioteca y encuentros preparados), ficha del enemigo, guion, sonido y ambiente, mensajes, pantallas, atajos y cerrar la mesa. Jugadores, Botín, Escena, Cuenta atrás y Mapa son las mismas capas de La Mesa |
+| `cabina-bloque.html`, `js/cabina-bloque.js`, `css/cabina.css` | Un solo bloque en otra ventana: `?solo=enemigos`, `jugadores`, `miedo`, `cuenta` o `guion` |
+| `js/mesa-ultimo.js` | El último lance, en la cabecera de La Mesa y de la Cabina |
+| `img/dj/*.webp` | Iconos violetas de la Cabina y el cristal del Miedo (`herramientas/render/iconosdj.py`) |
 | `js/rutas.js` | Rutas por las calles del mapa base (grafo de calles y A*), tramos en línea recta o por una línea de transporte, y el viaje del grupo: cada pantalla calcula dónde va a partir de la hora de salida y la duración |
 | `js/mesa-capas.js` | Lo que abren las herramientas de la Mesa, sobre la escena: Acciones en cartas (arma → golpe o carta → objetivo → resumen, y lo anuncia en `tiradas` como `tipo: "anuncio"`), Cartas, Rasgos, Mapa (lee `mapaPublico/capas`, vista Nocturna), Inventario y Notas (se guardan en la ficha) y los formularios del DJ |
 | `css/mesa-juego.css` | Estilo de la Mesa |

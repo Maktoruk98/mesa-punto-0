@@ -49,8 +49,8 @@ function htmlZona(ctx) {
   const eq = equipoDe(p);
   const combate = enCombate(ctx);
   return `${eq.atado ? `<p class="mj-tira ancha" data-color="${escapar(eq.atado.color || "rojo")}">${escapar(eq.atado.motivo || "No puedes usar las manos")}</p>` : ""}
-    ${htmlHuecos(p, { coste: combate ? ", 1 de Estrés" : "" })}
-    <p class="mj-suave mj-hueco-pie">${eq.atado ? "Mientras sigas así no puedes cambiar de arma." : combate ? "Estáis en combate: sacar un arma guardada cuesta 1 de Estrés, y te lo marcas tú." : "Con calma, cambiar de arma no cuesta nada."}</p>
+    ${htmlHuecos(p, { botones: !ctx.soyDJ, coste: combate ? ", 1 de Estrés" : "" })}
+    <p class="mj-suave mj-hueco-pie ${ctx.soyDJ ? "oculto" : ""}">${eq.atado ? "Mientras sigas así no puedes cambiar de arma." : combate ? "Estáis en combate: sacar un arma guardada cuesta 1 de Estrés, y te lo marcas tú." : "Con calma, cambiar de arma no cuesta nada."}</p>
     <p class="mj-error-mini" data-error role="alert"></p>
     ${eq.incorporadas.length ? `<h3>Incorporado</h3><div class="mj-incorporado">${eq.incorporadas.map((a) => {
       const l = armaLista(p, a);

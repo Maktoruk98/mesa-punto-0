@@ -49,6 +49,9 @@ export function refrescarCapa() {
   raiz().scrollTop = y;
 }
 
+// Algo que hay que soltar al cerrar la capa (una escucha, una botonera).
+export function alSoltarCapa(f) { limpiar.push(f); }
+
 export function errorEnCapa(texto) {
   const p = raiz().querySelector("[data-error]");
   if (p) p.textContent = texto;
@@ -368,7 +371,8 @@ function pintarMapa() {
         <span id="mj-mapa-zona" class="mj-suave"></span>
         <span id="mj-mapa-camino" class="mj-suave" style="color:var(--j-acento)" aria-live="polite"></span>
         <button type="button" class="mj-boton-fino" data-accion="centrar-grupo">Centrar en el grupo</button>
-        <div class="nota">Solo el DJ coloca y mueve al grupo en el mapa. Tú puedes moverte por él y acercarte con la rueda del ratón.</div>
+        ${contexto().soyDJ ? `<button type="button" class="mj-boton-fino" data-accion="mapa-todos" aria-pressed="${contexto().mesa?.vista === "mapa"}">${contexto().mesa?.vista === "mapa" ? "Quitárselo a todos" : "Enseñárselo a todos"}</button>` : ""}
+        <div class="nota ${contexto().soyDJ ? "oculto" : ""}">Solo el DJ coloca y mueve al grupo en el mapa. Tú puedes moverte por él y acercarte con la rueda del ratón.</div>
         <p id="mj-mapa-aviso" class="mj-error-mini"></p>
       </div>
     </div>`;
@@ -403,7 +407,7 @@ async function montarMapa() {
   }
   const dejar = onSnapshot(doc(db, "mapaPublico", "capas"), (s) => {
     const aviso = document.getElementById("mj-mapa-aviso");
-    if (!s.exists()) { if (aviso) aviso.textContent = "Tu DJ todavía no ha publicado el mapa: se publica la próxima vez que abra su mapa."; }
+    if (!s.exists()) { if (aviso) aviso.textContent = contexto().soyDJ ? "Los jugadores aún no tienen tu mapa: se publica la próxima vez que lo abras en la Vista del DJ." : "Tu DJ todavía no ha publicado el mapa: se publica la próxima vez que abra su mapa."; }
     else if (aviso) aviso.textContent = "";
     const d = s.exists() ? s.data({ serverTimestamps: "estimate" }) : {};
     mapa.visor.nombres = { islas: {}, ciudades: {}, distritos: {}, ...(d.nombres || {}) };
@@ -451,7 +455,7 @@ function pintarUbicacion(centrar) {
   const lugar = document.getElementById("mj-mapa-lugar");
   const zona = document.getElementById("mj-mapa-zona");
   if (!lugar) return;
-  if (!g) { lugar.textContent = "Sin marcar"; zona.textContent = "Tu DJ todavía no ha marcado dónde estáis."; return; }
+  if (!g) { lugar.textContent = "Sin marcar"; zona.textContent = contexto().soyDJ ? "Márcalo en el mapa de la Vista del DJ." : "Tu DJ todavía no ha marcado dónde estáis."; return; }
   const v = mapa.visor;
   const d = v.distritoEn(g.x, g.y);
   const c = v.ciudadEn(g.x, g.y);
@@ -655,6 +659,10 @@ function alPulsar(ev) {
   else if (a === "atras") accionAtras();
   else if (a === "anunciar") anunciar();
   else if (a === "centrar-grupo") pintarUbicacion(true);
+  else if (a === "mapa-todos") {
+    const puesto = ctx.mesa?.vista === "mapa";
+    updateDoc(doc(db, "mesa", "estado"), { vista: puesto ? null : "mapa" }).then(() => { b.setAttribute("aria-pressed", String(!puesto)); b.textContent = puesto ? "Enseñárselo a todos" : "Quitárselo a todos"; }).catch(() => {});
+  }
   else if (a === "quitar-cuenta") {
     updateDoc(doc(db, "mesa", "estado"), { cuentaAtras: null }).then(cerrarCapa).catch(() => {
       raiz().querySelector("[data-error]").textContent = "No se ha podido quitar.";

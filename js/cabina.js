@@ -1,551 +1,388 @@
-// Cabina del DJ (cabina.html): la partida de un vistazo, en grande.
-// Jugadores (con lo urgente iluminado), enemigos (daño por nivel o por número), Miedo, cuenta atrás
-// y guion de la escena. Al entrar pregunta cuántas pantallas hay y reparte: la Mesa en otra pantalla,
-// y con tres, los enemigos en la tercera. Cada bloque se puede sacar a su propia ventana (?solo=bloque).
-// Atajos: Q/W Miedo, A/S cuenta atrás, ←/→ elegir enemigo, 1/2/3 daño Menor/Mayor/Severo,
-// D escribir daño, G siguiente paso del guion, ? ayuda.
+// Cabina del DJ (cabina.html): La Mesa vista desde su silla.
+// Misma composición que la de los jugadores: ellos a la izquierda, los enemigos a la derecha y abajo su
+// consola. En el medallón, el Miedo; donde el jugador tiene sus recursos, el enemigo elegido; y sus herramientas.
+// Aquí se ve todo lo secreto. Lo que se puede grabar o proyectar es mesa.html.
+// Atajos: Q/W Miedo, A/S cuenta atrás, ←/→ enemigo, 1/2/3 daño, D escribir daño, F ficha, G guion.
 import { auth, db, DJ_UID, escapar } from "./firebase.js";
-import { LATIDO_MS, MIEDO_MAX, CONDICIONES, crearRastreador, fechaMs } from "./mesa-comun.js";
+import { LATIDO_MS, MIEDO_MAX, CONDICIONES, crearRastreador, fechaMs, pintarRejillaCartas, htmlNombre } from "./mesa-comun.js";
+import { RECURSOS, valorRecurso, textoRecurso, registrar } from "./comun.js";
 import {
   iniciarDatosEscena, instanciasEscena, alCambiarEscena, nombreDeInstancia, danarInstancia, marcarNivel,
-  cambiarInstancia, alternarCondicionInstancia, alternarVisible, sacarInstancia, sacarDerrotados, avisoInstancia,
-  esbirro, introducirEnMesa
+  cambiarInstancia, alternarCondicionInstancia, alternarVisible, avisoInstancia, esbirro
 } from "./escena-dj.js";
+import { iniciarCapas, abrirCapa, cerrarCapa, capaAbierta, refrescarCapa } from "./mesa-capas.js";
+import { aroVida, dibujarMarco } from "./mesa-marco.js";
+import { elegirJugador } from "./mesa-jugadores.js";
+import "./mesa-ficha.js";
+import "./mesa-equipo.js";
+import "./mesa-botin.js";
+import {
+  derrotado, verEnemigo, guionActual, ponerGuion, escucharGuion, siguientePaso, ponerMensajes, alCerrarMesa
+} from "./cabina-capas.js";
+import { aplicarTema } from "./mesa-ambiente.js";
+import { seguirUltimo } from "./mesa-ultimo.js";
+import { iniciarVisor } from "./visor-tiradas.js";
 import { vigilarVersion } from "./version.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
-  collection, doc, onSnapshot, getDocs, setDoc, updateDoc, writeBatch, query, where, serverTimestamp
+  collection, doc, onSnapshot, setDoc, updateDoc, writeBatch, query, where, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const $ = (id) => document.getElementById(id);
-const parametros = new URLSearchParams(location.search);
-const SOLO = parametros.get("solo"); // jugadores | enemigos | miedo | cuenta | guion
-const nuevoId = (p) => `${p}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-
-let mesa = { abierta: false };
-let presencias = {};
-let guion = [];
-let noLeidos = [];
-let elegido = null;
-let biblioteca = null;
+const e = { uid: null, mesa: { abierta: false }, presencias: {}, personajes: {}, bib: {}, botin: null, reclamos: {}, elegido: null, abierto: null, consulta: null };
 const rastreador = crearRastreador();
-const fuera = {}; // bloque -> ventana abierta aparte
+const estadoMesa = () => doc(db, "mesa", "estado");
+const avisar = (t) => { $("estado").textContent = t || ""; $("estado").classList.toggle("oculto", !t); };
 
-/* ---------- tamaño ---------- */
-
-function escala() { try { return Number(localStorage.getItem("cabina-escala")) || 1.15; } catch { return 1.15; } }
-function ponerEscala(v) {
-  const e = Math.max(0.8, Math.min(1.8, Math.round(v * 100) / 100));
-  try { localStorage.setItem("cabina-escala", String(e)); } catch { /* nada */ }
-  document.documentElement.style.fontSize = `${16 * e}px`;
+// Pinta solo si cambia, y nunca mientras se escribe dentro.
+function poner(nodo, html) {
+  if (nodo._html === html || nodo.contains(document.activeElement) && document.activeElement.matches("input")) return;
+  const a = document.activeElement;
+  const marca = nodo.contains(a) && a.id ? `#${CSS.escape(a.id)}` : nodo.contains(a) && a.dataset.clave ? `[data-clave="${CSS.escape(a.dataset.clave)}"]` : "";
+  nodo.innerHTML = html; nodo._html = html;
+  if (marca) nodo.querySelector(marca)?.focus({ preventScroll: true });
 }
 
-/* ---------- pintado ---------- */
+const ICONO = (c) => `<span class="mj-icono ${c}" aria-hidden="true"></span>`;
+const cara = (url, quien) => `<img src="${escapar(url || `img/mesa/${quien}.webp`)}" alt="">`;
 
-const retrato = (url, nombre) => (url ? `<img src="${escapar(url)}" alt="">` : escapar((nombre || "?").charAt(0).toUpperCase()));
-function casillas(n, max) {
-  let h = "";
-  for (let i = 0; i < max; i++) h += `<i class="${i < n ? "llena" : ""}"></i>`;
-  return `<span class="cb-casillas">${h}</span>`;
+/* ---------- jugadores ---------- */
+
+function enMesa() {
+  return Object.entries(e.presencias).filter(([id, pr]) => pr.enMesa && rastreador.presente(id)).sort(([, a], [, b]) => fechaMs(a.entrada) - fechaMs(b.entrada));
 }
-
-function duenoFoco(lista) {
+function duenoFoco() {
   let mejor = null;
-  for (const [id, pr] of lista) if (pr.foco === "tomado" && (!mejor || fechaMs(pr.focoEn) >= fechaMs(mejor[1].focoEn))) mejor = [id, pr];
+  for (const [id, pr] of enMesa()) if (pr.foco === "tomado" && (!mejor || fechaMs(pr.focoEn) >= fechaMs(mejor[1].focoEn))) mejor = [id, pr];
   return mejor?.[0] || null;
+}
+function alerta(c) {
+  const vida = Number(c.recursos?.vida) || 0, vMax = Number(c.max?.vida) || 0;
+  if (vMax && vida >= vMax) return "Caído";
+  if (vMax && vMax - vida <= 1) return "Le queda 1 de Vida";
+  if (Number(c.max?.estres) && (Number(c.recursos?.estres) || 0) >= Number(c.max.estres)) return "Estrés al límite";
+  return "";
 }
 
 function pintarJugadores() {
-  const caja = $("cb-jugadores");
-  if (!caja) return;
-  const lista = Object.entries(presencias).filter(([id, pr]) => pr.enMesa && rastreador.presente(id))
-    .sort(([, a], [, b]) => fechaMs(a.entrada) - fechaMs(b.entrada));
-  if (!lista.length) { caja.innerHTML = `<p class="cb-vacio">${mesa.abierta ? "Todavía no ha entrado nadie en la mesa." : "La mesa está cerrada."}</p>`; return; }
-  const dueno = duenoFoco(lista);
-  caja.innerHTML = lista.map(([id, pr]) => {
-    const c = pr.carta || {};
-    const r = c.recursos || {}, m = c.max || {};
-    const vida = Number(r.vida) || 0, vMax = Number(m.vida) || 0;
-    const estres = Number(r.estres) || 0, eMax = Number(m.estres) || 0;
-    const esp = Number(r.esperanza) || 0, espMax = Number(m.esperanza) || 6;
-    const caido = vMax && vida >= vMax;
-    const malherido = !caido && vMax && vMax - vida <= 1;
-    const estresado = eMax && estres >= eMax;
-    const foco = dueno === id ? "foco" : pr.foco === "pedido" ? "pide" : "";
-    const clases = [caido ? "caido" : malherido ? "malherido" : "", estresado ? "estresado" : "", foco].filter(Boolean).join(" ");
-    const estado = caido ? "Caído" : malherido ? "Malherido · 1 de Vida" : estresado ? "Estrés al límite" : "";
-    let rombos = "";
-    for (let i = 0; i < espMax; i++) rombos += `<span class="rombo ${i < esp ? "llena" : ""}"></span>`;
-    return `<article class="cb-pj ${clases}" aria-label="${escapar(c.nombre || pr.usuario || "")}">
-      <div class="cb-pj-retrato">${retrato(c.retrato, c.nombre)}</div>
-      <div class="cb-pj-cuerpo">
-        <div class="cb-pj-nombre"><strong>${escapar(c.nombre || pr.usuario || "?")}</strong>
-          ${foco === "foco" ? '<span class="cb-insignia foco">FOCO</span>' : foco === "pide" ? '<span class="cb-insignia pide">PIDE FOCO</span>' : ""}</div>
-        ${estado ? `<span class="cb-estado-texto">${estado}</span>` : ""}
-        <div class="cb-recurso vida" title="Vida marcada: ${vida} de ${vMax}"><b>VID</b>${casillas(vida, vMax)}</div>
-        <div class="cb-recurso estres" title="Estrés: ${estres} de ${eMax}"><b>EST</b>${casillas(estres, eMax)}</div>
-        ${Number(m.armadura) ? `<div class="cb-recurso armadura" title="Armadura: ${Number(r.armadura) || 0} de ${m.armadura}"><b>ARM</b>${casillas(Number(r.armadura) || 0, Number(m.armadura))}</div>` : ""}
-        <div class="cb-esperanza" title="Esperanza: ${esp}">${rombos}<span>${esp}</span></div>
-        <div class="cb-pj-acciones">
-          <button type="button" data-foco="${id}" data-valor="${foco === "foco" ? "quitar" : "dar"}">${foco === "foco" ? "Quitar foco" : "Dar foco"}</button>
-          <button type="button" data-sacar-pj="${id}">Sacar</button>
-        </div>
-      </div>
-    </article>`;
-  }).join("");
+  const lista = enMesa();
+  const dueno = duenoFoco();
+  const grupo = $("m-grupo");
+  grupo.dataset.cuantos = lista.length > 5 ? "muchos" : lista.length > 4 ? "varios" : "pocos";
+  grupo.classList.toggle("vacio", !lista.length);
+  pintarRejillaCartas(grupo, lista.map(([id, pr]) => ({ clave: id, carta: pr.carta || { nombre: pr.usuario || "?", recursos: {}, max: {} }, foco: dueno === id ? "tomado" : pr.foco === "pedido" ? "pedido" : "" })), {
+    clase: "mj-medallon",
+    html: (x) => {
+      const c = x.carta, max = Number(c.max?.vida) || 0, vida = Math.max(0, max - (Number(c.recursos?.vida) || 0)), av = alerta(c);
+      return `<button type="button" class="cb-tocar" data-jugador="${escapar(x.clave)}" aria-label="Abrir a ${escapar(c.nombre || "")}">
+        <span class="mj-medalla">${aroVida(vida, max)}<span class="mj-cara">${cara(c.retrato, "persona")}</span></span>
+        <span class="mj-placa"><strong>${escapar(c.nombre || "?")}</strong></span>
+        <span class="mj-cifras"><span title="Vida que le queda">${ICONO("vida")}${vida}/${max}</span><span title="Estrés marcado">${ICONO("estres")}${Number(c.recursos?.estres) || 0}</span><span title="Esperanza">${ICONO("esperanza")}${Number(c.recursos?.esperanza) || 0}</span></span>
+        ${x.foco || av ? `<span class="mj-aviso-foco ${x.foco === "pedido" ? "pide" : ""} ${!x.foco ? "alerta" : ""}">${x.foco === "tomado" ? "Tiene el foco" : x.foco === "pedido" ? "Pide el foco" : av}</span>` : ""}</button>`;
+    }
+  });
+  [...grupo.children].forEach((n) => {
+    n.classList.toggle("foco", n.dataset.clave === dueno);
+    n.classList.toggle("pide", n.dataset.clave !== dueno && e.presencias[n.dataset.clave]?.foco === "pedido");
+    n.classList.toggle("elegido", n.dataset.clave === e.abierto);
+  });
+  pintarFicha();
+}
+
+// La tarjeta que se abre al tocar a un jugador: sus casillas y lo que puedes hacer con él.
+function pintarFicha() {
+  const nodo = $("cb-ficha");
+  const pr = e.presencias[e.abierto];
+  nodo.classList.toggle("oculto", !pr?.enMesa);
+  if (!pr?.enMesa) { e.abierto = null; nodo._html = ""; return; }
+  const p = e.personajes[pr.personajeId];
+  const foco = duenoFoco() === e.abierto;
+  const filas = p ? Object.entries(RECURSOS).map(([clave, r]) => {
+    const max = Number(r.max(p)) || 0, marcado = valorRecurso(p, clave);
+    const valor = clave === "vida" || clave === "armadura" ? Math.max(0, max - marcado) : marcado;
+    return `<div class="mj-recurso ${clave}">${ICONO(clave)}<span class="nombre">${r.nombre}</span><div class="mj-casillas">${Array.from({ length: max }, (_, i) => `<button type="button" class="${i < valor ? "llena" : ""}" data-recurso="${clave}" data-i="${i}" data-clave="r-${clave}-${i}" aria-label="${r.nombre}: ${i + 1} de ${max}" aria-pressed="${i < valor}"></button>`).join("")}</div><b>${valor}/${max}</b></div>`;
+  }).join("") : '<p class="mj-suave">No se encuentra su ficha.</p>';
+  poner(nodo, `<div class="cb-ficha-cabeza"><strong>${escapar(pr.carta?.nombre || pr.usuario || "?")}</strong><button type="button" class="mj-boton-fino" data-cerrar-ficha>Cerrar</button></div>
+    ${filas}
+    <div class="mj-fila-botones"><button type="button" class="mj-boton-fino ${pr.foco === "pedido" && !foco ? "si" : ""}" data-foco="${foco ? "quitar" : "dar"}">${foco ? "Quitar el foco" : "Dar el foco"}</button>
+      <button type="button" class="mj-boton-fino" data-consultar="ficha">Ficha</button><button type="button" class="mj-boton-fino" data-consultar="inventario">Equipo</button>
+      <button type="button" class="mj-boton-fino" data-consultar="jugadoresDJ">Bloquear</button><button type="button" class="mj-boton-fino" data-sacar-pj title="Sacarlo de la mesa">Sacar</button></div>`);
+  const m = [...$("m-grupo").children].find((n) => n.dataset.clave === e.abierto)?.getBoundingClientRect();
+  if (m && innerWidth > 1120) {
+    const tope = $("m-juego").getBoundingClientRect();
+    nodo.style.left = `${m.right + 8}px`;
+    nodo.style.top = `${Math.max(tope.top + 4, Math.min(m.top, tope.bottom - nodo.offsetHeight - 8))}px`;
+  } else nodo.removeAttribute("style");
+}
+
+async function tocarCasilla(clave, i) {
+  const pr = e.presencias[e.abierto];
+  const p = e.personajes[pr?.personajeId];
+  if (!p) return;
+  const max = Number(RECURSOS[clave].max(p)) || 0, antes = valorRecurso(p, clave), queda = clave === "vida" || clave === "armadura";
+  const valor = queda ? max - antes : antes;
+  const nuevo = valor === i + 1 ? i : i + 1;
+  const despues = queda ? max - nuevo : nuevo;
+  try {
+    await updateDoc(doc(db, "personajes", pr.personajeId), { [`recursos.${clave}`]: despues, actualizado: serverTimestamp() });
+    registrar({ personajeId: pr.personajeId, personajeNombre: p.nombre, jugadorUid: e.abierto, autor: "DJ", texto: textoRecurso(clave, antes, despues) });
+  } catch { avisar("No se ha podido cambiar esa casilla."); }
+}
+
+/* ---------- enemigos ---------- */
+
+const restante = (x) => Math.max(0, (Number(x.vidaMax) || 0) - (Number(x.vida) || 0));
+
+// Con muchos en escena, uno y cuántos más: el detalle está en la consola al elegirlo.
+function estados(x, junto) {
+  let l = [...(x.visible === false ? ["No lo ven"] : []), ...(x.condiciones || [])];
+  if (junto && l.length > 1) l = [`${l[0]} +${l.length - 1}`];
+  return l.length ? `<span class="mj-estados">${l.map((c) => `<span>${escapar(c)}</span>`).join("")}</span>` : "";
 }
 
 function pintarEnemigos() {
-  const caja = $("cb-enemigos");
-  if (!caja) return;
   const lista = instanciasEscena();
-  if (elegido && !lista.some((x) => x.id === elegido)) elegido = null;
-  const vivos = lista.filter((x) => !(x.vidaMax && x.vida >= x.vidaMax));
-  if (!elegido && vivos.length) elegido = vivos[0].id;
-  $("cb-derrotados")?.classList.toggle("oculto", vivos.length === lista.length);
-  if (caja.querySelector(":focus")?.matches("input")) return;
-  if (!lista.length) { caja.innerHTML = '<p class="cb-vacio">No hay enemigos en escena. Pulsa «+ Enemigo».</p>'; return; }
-  caja.innerHTML = lista.map((x) => {
-    const restante = Math.max(0, (Number(x.vidaMax) || 0) - (Number(x.vida) || 0));
-    const derrotado = x.vidaMax && restante <= 0;
-    const casi = !derrotado && x.vidaMax && restante <= 1;
-    const minion = esbirro(x);
-    const at = x.ataque || {};
-    const aviso = avisoInstancia(x.id);
-    const conds = x.condiciones || [];
-    return `<article class="cb-adv ${elegido === x.id ? "elegido" : ""} ${derrotado ? "derrotado" : casi ? "casi" : ""} ${x.visible === false ? "oculto-jug" : ""}" data-adv="${x.id}">
-      <div class="cb-adv-cabeza"><strong>${escapar(nombreDeInstancia(x))}</strong><span class="cb-adv-meta">${escapar([x.clase, `T${x.tier ?? 1}`].filter(Boolean).join(" · "))}</span></div>
-      <div class="cb-adv-datos">
-        <span>Dif. <b>${escapar(x.dificultad ?? "—")}</b></span>
-        ${minion ? `<span>Esbirro <b>(${minion})</b></span>` : `<span>Mayor <b>${escapar(x.umbralMayor ?? "—")}</b></span><span>Severo <b>${escapar(x.umbralSevero ?? "—")}</b></span>`}
-        ${x.visible === false ? "<span>Oculto a los jugadores</span>" : ""}
-      </div>
-      <div class="cb-adv-vida">${casillas(restante, Number(x.vidaMax) || 0)}<span class="num">${restante}/${x.vidaMax || 0}</span></div>
-      ${x.estresMax ? `<div class="cb-recurso estres"><b>EST</b>${casillas(Number(x.estres) || 0, Number(x.estresMax))}
-        <button type="button" class="cb-boton" data-estres="${x.id}" data-delta="1" aria-label="Marcar 1 de Estrés">+1</button></div>` : ""}
-      ${derrotado ? "" : `<div class="cb-niveles">
-        <button type="button" class="menor" data-nivel="1" data-id="${x.id}">Menor<small>marca 1${elegido === x.id ? " · tecla 1" : ""}</small></button>
-        <button type="button" class="mayor" data-nivel="2" data-id="${x.id}">Mayor<small>marca 2${elegido === x.id ? " · tecla 2" : ""}</small></button>
-        <button type="button" class="severo" data-nivel="3" data-id="${x.id}">Severo<small>marca 3${elegido === x.id ? " · tecla 3" : ""}</small></button>
-      </div>`}
-      <form class="cb-adv-fila" data-dano="${x.id}">
-        <label class="sr-solo" for="dano-${x.id}">Daño</label>
-        <input id="dano-${x.id}" type="number" min="0" inputmode="numeric" placeholder="Daño">
-        <button type="submit" class="cb-boton">Aplicar</button>
-        <button type="button" class="cb-boton" data-vida="${x.id}" data-delta="-1" title="Recuperar 1 de Vida" aria-label="Recuperar 1 de Vida">+1 ♥</button>
-        <button type="button" class="cb-boton" data-vida="${x.id}" data-delta="1" title="Quitar 1 de Vida" aria-label="Quitar 1 de Vida">−1 ♥</button>
-      </form>
-      ${aviso ? `<p class="cb-adv-aviso">${escapar(aviso)}</p>` : ""}
-      <div class="cb-conds">${CONDICIONES.map((c) => `<button type="button" data-cond="${escapar(c)}" data-id="${x.id}" aria-pressed="${conds.includes(c)}">${escapar(c)}</button>`).join("")}</div>
-      ${at.nombre || at.dano ? `<div class="cb-adv-ataque">Ataque: ${escapar([at.modificador, at.nombre, at.alcance, at.dano].filter(Boolean).join(" · "))}</div>` : ""}
-      <div class="cb-adv-fila">
-        <button type="button" class="cb-boton" data-visible="${x.id}">${x.visible === false ? "Mostrar a los jugadores" : "Ocultar"}</button>
-        <button type="button" class="cb-boton" data-sacar-adv="${x.id}">Sacar</button>
-      </div>
-    </article>`;
-  }).join("");
+  const vivos = lista.filter((x) => !derrotado(x));
+  if (!lista.some((x) => x.id === e.elegido)) e.elegido = null;
+  if (!e.elegido && vivos.length) e.elegido = vivos[0].id;
+  const zona = $("m-enemigos-zona");
+  zona.dataset.cuantos = lista.length > 5 ? "muchos" : lista.length > 4 ? "varios" : "pocos";
+  pintarRejillaCartas($("m-enemigos"), lista.map((x) => ({ clave: x.id, x })), {
+    clase: "mj-medallon adversario",
+    medida: ({ x }) => Number(x.vida) || 0,
+    estado: ({ x }) => (derrotado(x) ? "derrotado" : "activo"),
+    html: ({ x }) => `<button type="button" class="cb-tocar" data-enemigo="${escapar(x.id)}" aria-label="Elegir a ${escapar(nombreDeInstancia(x))}">
+      <span class="mj-medalla">${aroVida(restante(x), Number(x.vidaMax) || 1)}<span class="mj-cara">${cara(x.retrato, "agente")}</span></span>
+      <span class="mj-placa">${htmlNombre(nombreDeInstancia(x))}</span>
+      <span class="mj-cifras"><span title="Vida que le queda">${ICONO("vida")}${restante(x)}/${x.vidaMax || 0}</span>${x.estresMax ? `<span title="Estrés marcado">${ICONO("estres")}${Number(x.estres) || 0}</span>` : ""}</span>
+      ${estados(x, lista.length > 5)}</button>`
+  });
+  [...$("m-enemigos").children].forEach((n) => {
+    n.classList.toggle("elegido", n.dataset.clave === e.elegido);
+    n.classList.toggle("escondido", lista.find((x) => x.id === n.dataset.clave)?.visible === false);
+  });
+  pintarConsola();
+  refrescarCapa();
 }
+
+function pintarConsola() {
+  const x = instanciasEscena().find((y) => y.id === e.elegido);
+  const nodo = $("cb-consola");
+  if (!x) {
+    poner(nodo, `<div class="cb-sin"><strong>Nadie a quien enfrentarse</strong><p class="mj-suave">Mete enemigos y aquí tendrás su Vida, su ataque y los botones de daño.</p><button type="button" class="mj-boton-fino" data-abrir="enemigosDJ">Meter enemigos</button></div>`);
+    return dibujarMarco($("m-hud"));
+  }
+  const at = x.ataque || {}, minion = esbirro(x), fuera = derrotado(x), aviso = avisoInstancia(x.id), conds = x.condiciones || [];
+  const fila = (clave, nombre, max, valor) => `<div class="mj-recurso ${clave}">${ICONO(clave)}<span class="nombre">${nombre}</span><div class="mj-casillas">${Array.from({ length: max }, (_, i) => `<button type="button" class="${i < valor ? "llena" : ""}" data-fijar="${clave}" data-i="${i}" data-clave="c-${clave}-${i}" aria-label="${nombre}: ${i + 1} de ${max}" aria-pressed="${i < valor}"></button>`).join("")}</div><b>${valor}/${max}</b></div>`;
+  poner(nodo, `<div class="cb-datos">
+      <div class="cb-nombre">${htmlNombre(nombreDeInstancia(x))}<span>${escapar([x.clase, `rango ${x.tier ?? 1}`].filter(Boolean).join(", "))}</span></div>
+      <dl class="cb-cifras"><div><dt>Dificultad</dt><dd>${escapar(x.dificultad ?? "—")}</dd></div>${minion ? `<div><dt>Esbirro</dt><dd>${minion}</dd></div>` : `<div><dt>Mayor</dt><dd>${escapar(x.umbralMayor ?? "—")}</dd></div><div><dt>Severo</dt><dd>${escapar(x.umbralSevero ?? "—")}</dd></div>`}</dl>
+      ${fila("vida", "Vida", Number(x.vidaMax) || 0, restante(x))}${Number(x.estresMax) ? fila("estres", "Estrés", Number(x.estresMax), Number(x.estres) || 0) : ""}
+      <p class="cb-ataque ${aviso && !fuera ? "aviso" : ""}" title="${escapar([at.modificador, at.nombre, at.alcance, at.dano].filter(Boolean).join(" · "))}">${escapar(aviso && !fuera ? aviso : [at.modificador, at.nombre, at.alcance, at.dano].filter(Boolean).join(" · ") || "Sin ataque apuntado")}</p>
+    </div>
+    <div class="cb-golpes">
+      ${fuera ? `<p class="cb-fuera"><strong>Derrotado</strong>${aviso && aviso !== "Esbirro derrotado." ? `<span>${escapar(aviso)}</span>` : ""}</p>` : `<div class="cb-niveles">${(minion ? [["1", "Derrotar", "con cualquier daño"]] : [["1", "Menor", "1 de Vida"], ["2", "Mayor", "2 de Vida"], ["3", "Severo", "3 de Vida"]]).map(([n, t, s]) => `<button type="button" data-nivel="${n}" data-clave="n-${n}"><strong>${t}</strong><small>${s}</small></button>`).join("")}</div>
+      <form class="cb-dano" data-form="dano"><label class="sr-solo" for="cb-dano">Daño</label><input id="cb-dano" type="number" min="0" inputmode="numeric" placeholder="Daño"><button type="submit" class="mj-boton-fino">Aplicar</button></form>`}
+      <div class="cb-estados">${CONDICIONES.map((c) => `<button type="button" data-cond="${escapar(c)}" data-clave="e-${escapar(c)}" aria-pressed="${conds.includes(c)}">${escapar(c)}</button>`).join("")}</div>
+      <div class="cb-enlaces"><button type="button" class="mj-enlace" data-ver-ficha>Ficha y rasgos</button><button type="button" class="mj-enlace" data-visible>${x.visible === false ? "Que lo vean" : "Que no lo vean"}</button></div>
+    </div>`);
+  dibujarMarco($("m-hud"));
+}
+
+function elegirEnemigo(paso) {
+  const lista = instanciasEscena().filter((x) => !derrotado(x));
+  if (!lista.length) return;
+  const i = lista.findIndex((x) => x.id === e.elegido);
+  e.elegido = lista[(i + paso + lista.length) % lista.length].id;
+  pintarEnemigos();
+}
+
+/* ---------- Miedo, cuenta atrás, guion y cabecera ---------- */
 
 function pintarMiedo() {
-  const n = Number(mesa.miedo) || 0;
-  if ($("cb-miedo-n")) $("cb-miedo-n").textContent = String(n);
-  const caja = $("cb-miedo");
-  if (!caja) return;
-  let h = "";
-  for (let i = 0; i < MIEDO_MAX; i++) h += `<button type="button" class="${i < n ? "lleno" : ""}" data-fijar-miedo="${i + 1}" aria-label="Miedo ${i + 1}"></button>`;
-  caja.innerHTML = h;
-}
-
-function pintarCuenta() {
-  const caja = $("cb-cuenta");
-  if (!caja) return;
-  const ca = mesa.cuentaAtras;
-  const bloque = caja.closest(".cb-bloque");
-  if (!ca || !(Number(ca.max) > 0)) {
-    bloque?.classList.remove("urgente");
-    caja.innerHTML = '<p class="cb-vacio">No hay cuenta atrás.</p><button type="button" class="cb-boton cb-grande" data-editar-cuenta>Poner una cuenta atrás</button>';
-    return;
-  }
-  const valor = Math.max(0, Math.min(Number(ca.max), Number(ca.valor) || 0));
-  bloque?.classList.toggle("urgente", valor <= 1);
-  caja.innerHTML = `
-    <div class="cb-cuenta-nombre">${escapar(ca.nombre || "Cuenta atrás")}</div>
-    <div class="cb-cuenta-valor">${valor} <small style="font-size:1rem;color:var(--suave)">de ${ca.max}</small></div>
-    <div class="cb-cuenta-barra"><span style="width:${(valor / Number(ca.max)) * 100}%"></span></div>
-    <div class="cb-dos" style="margin-top:.6rem">
-      <button type="button" class="cb-boton cb-grande" data-cuenta="-1">− <kbd>A</kbd></button>
-      <button type="button" class="cb-boton cb-grande" data-cuenta="1">+ <kbd>S</kbd></button>
-    </div>
-    <div class="cb-dos"><button type="button" class="cb-boton" data-editar-cuenta>Cambiar</button><button type="button" class="cb-boton" data-quitar-cuenta>Quitar</button></div>`;
-}
-
-function pintarGuion() {
-  const caja = $("cb-guion");
-  if (!caja) return;
-  const sig = guion.findIndex((p) => !p.hecho);
-  caja.innerHTML = guion.length ? guion.map((p, i) => `
-    <li class="cb-paso ${p.hecho ? "hecho" : ""} ${i === sig ? "siguiente" : ""}">
-      <button type="button" class="cb-boton cb-paso-marca" data-paso="${i}" aria-pressed="${!!p.hecho}"><span class="check">${p.hecho ? "✓" : ""}</span><span>${escapar(p.texto)}</span>${i === sig ? "<kbd>G</kbd>" : ""}</button>
-      <button type="button" class="cb-boton cb-paso-quitar" data-quitar-paso="${i}" aria-label="Quitar el paso">×</button>
-    </li>`).join("") : '<li class="cb-vacio">Apunta lo que tiene que pasar en esta escena.</li>';
+  const n = Math.max(0, Math.min(MIEDO_MAX, Number(e.mesa.miedo) || 0));
+  poner($("cb-miedo"), `<div class="mj-medalla">${aroVida(n, MIEDO_MAX)}<div class="mj-cara"><img src="img/dj/miedo.webp" alt=""></div><output class="cb-miedo-n" aria-label="Miedo: ${n} de ${MIEDO_MAX}">${n}</output></div>
+    <div class="cb-miedo-botones"><button type="button" id="cb-miedo-menos" data-miedo="-1" aria-label="Gastar 1 de Miedo" ${n ? "" : "disabled"}>−</button><span class="mj-placa"><strong>Miedo</strong></span><button type="button" id="cb-miedo-mas" data-miedo="1" aria-label="Ganar 1 de Miedo" ${n < MIEDO_MAX ? "" : "disabled"}>+</button></div>`);
+  $("cb-miedo").style.setProperty("--fuerza", (n / MIEDO_MAX).toFixed(2));
 }
 
 function pintarCabecera() {
-  if (SOLO) return;
-  $("cb-escena-titulo").textContent = mesa.escena?.titulo || "Sin título";
-  const b = $("cb-mesa");
-  b.textContent = mesa.abierta ? "Mesa abierta" : "Mesa cerrada · abrir";
-  b.classList.toggle("abierta", !!mesa.abierta);
-  const n = $("cb-mensajes-n");
-  n.textContent = String(noLeidos.length);
-  n.classList.toggle("oculto", !noLeidos.length);
+  const esc = e.mesa.escena || {};
+  $("m-escena-titulo").textContent = esc.titulo || "Ponle título a la escena";
+  $("m-escena-sub").textContent = [esc.sub, (e.mesa.ambiente || []).join(", ")].filter(Boolean).join(" · ");
+  const img = $("m-escena-img");
+  if (esc.imagen) { if (img.getAttribute("src") !== esc.imagen) img.src = esc.imagen; img.classList.remove("oculto"); } else img.classList.add("oculto");
+  $("cb-mesa").textContent = e.mesa.abierta ? "Mesa abierta" : "Abrir la mesa";
+  $("cb-mesa").classList.toggle("abierta", !!e.mesa.abierta);
+  $("cb-mesa").classList.toggle("si", !e.mesa.abierta);
+  const ca = e.mesa.cuentaAtras;
+  if (!(Number(ca?.max) > 0)) poner($("cb-cuenta"), '<button type="button" class="mj-boton-fino" data-abrir="cuentaDJ">Poner una cuenta atrás</button>');
+  else {
+    const v = Math.max(0, Math.min(Number(ca.max), Number(ca.valor) || 0));
+    poner($("cb-cuenta"), `<button type="button" class="cb-mini" id="cb-cuenta-menos" data-cuenta="-1" aria-label="Bajar la cuenta atrás">−</button>
+      <button type="button" class="cb-cuenta-ver ${v <= 1 ? "urgente" : ""}" data-abrir="cuentaDJ" title="Cambiarla o quitarla"><span>${escapar(ca.nombre || "Cuenta atrás")}: ${v}</span><span class="mj-cuenta-casillas" aria-hidden="true">${Array.from({ length: Number(ca.max) }, (_, i) => `<i class="${i < v ? "llena" : ""}"></i>`).join("")}</span></button>
+      <button type="button" class="cb-mini" id="cb-cuenta-mas" data-cuenta="1" aria-label="Subir la cuenta atrás">+</button>`);
+  }
 }
 
-function pintarTodo() { pintarCabecera(); pintarJugadores(); pintarEnemigos(); pintarMiedo(); pintarCuenta(); pintarGuion(); }
+function pintarGuion() {
+  const p = guionActual().find((x) => !x.hecho);
+  $("cb-siguiente").classList.toggle("oculto", !p);
+  if (p) poner($("cb-siguiente"), `<span><small>Lo siguiente</small>${escapar(p.texto)}</span><button type="button" class="mj-boton-fino" data-paso-hecho>Hecho</button>`);
+}
+
+function pintarHerramientas() {
+  const abierta = capaAbierta();
+  document.querySelectorAll(".mj-herramienta").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.capa === abierta || b.dataset.capa === "botinDJ" && abierta === "botin")));
+  document.querySelector('[data-capa="botinDJ"]').classList.toggle("activa", !!e.botin?.abierto);
+  document.body.dataset.capa = abierta || "";
+}
+
+function pintarTodo() { pintarCabecera(); pintarMiedo(); pintarJugadores(); pintarEnemigos(); pintarGuion(); pintarHerramientas(); }
 
 /* ---------- acciones ---------- */
 
-const avisar = (t) => { $("estado").textContent = t || ""; $("estado").classList.toggle("oculto", !t); };
-
-async function cambiarMiedo(nuevo) {
-  const v = Math.max(0, Math.min(MIEDO_MAX, nuevo));
-  if (v === (Number(mesa.miedo) || 0)) return;
-  await setDoc(doc(db, "mesa", "estado"), { miedo: v }, { merge: true }).catch(() => avisar("No se ha podido cambiar el Miedo."));
+async function cambiarMiedo(d) {
+  const antes = Number(e.mesa.miedo) || 0, v = Math.max(0, Math.min(MIEDO_MAX, antes + d));
+  if (v !== antes) await setDoc(estadoMesa(), { miedo: v }, { merge: true }).catch(() => avisar("No se ha podido cambiar el Miedo."));
 }
-async function cambiarCuenta(delta) {
-  const ca = mesa.cuentaAtras;
+async function cambiarCuenta(d) {
+  const ca = e.mesa.cuentaAtras;
   if (!ca) return;
-  const valor = Math.max(0, Math.min(Number(ca.max) || 0, (Number(ca.valor) || 0) + delta));
-  await setDoc(doc(db, "mesa", "estado"), { cuentaAtras: { ...ca, valor } }, { merge: true }).catch(() => avisar("No se ha podido cambiar la cuenta atrás."));
-}
-async function guardarGuion() {
-  await setDoc(doc(db, "dj", "guion"), { pasos: guion }).catch(() => avisar("No se ha podido guardar el guion."));
-}
-function siguientePaso() {
-  const i = guion.findIndex((p) => !p.hecho);
-  if (i < 0) return;
-  guion[i].hecho = true;
-  pintarGuion(); guardarGuion();
-}
-function elegirEnemigo(paso) {
-  const lista = instanciasEscena().filter((x) => !(x.vidaMax && x.vida >= x.vidaMax));
-  if (!lista.length) return;
-  const i = Math.max(0, lista.findIndex((x) => x.id === elegido));
-  elegido = lista[(i + paso + lista.length) % lista.length].id;
-  pintarEnemigos();
-  document.querySelector(`[data-adv="${elegido}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  await setDoc(estadoMesa(), { cuentaAtras: { ...ca, valor: Math.max(0, Math.min(Number(ca.max) || 0, (Number(ca.valor) || 0) + d)) } }, { merge: true }).catch(() => avisar("No se ha podido cambiar la cuenta atrás."));
 }
 async function abrirMesa() {
-  await setDoc(doc(db, "mesa", "estado"), { abierta: true, abiertaEn: serverTimestamp(), cerradaEn: null, djLatido: serverTimestamp() }, { merge: true })
-    .catch(() => avisar("No se ha podido abrir la mesa."));
+  await setDoc(estadoMesa(), { abierta: true, abiertaEn: serverTimestamp(), cerradaEn: null, djLatido: serverTimestamp() }, { merge: true }).catch(() => avisar("No se ha podido abrir la mesa."));
 }
-async function cerrarMesa() {
+alCerrarMesa(async () => {
   const lote = writeBatch(db);
-  lote.set(doc(db, "mesa", "estado"), { abierta: false, cerradaEn: serverTimestamp(), djLatido: null }, { merge: true });
-  for (const [uid, pr] of Object.entries(presencias)) if (pr.enMesa) lote.update(doc(db, "presencia", uid), { enMesa: false });
+  lote.set(estadoMesa(), { abierta: false, cerradaEn: serverTimestamp(), djLatido: null }, { merge: true });
+  for (const [uid, pr] of Object.entries(e.presencias)) if (pr.enMesa) lote.update(doc(db, "presencia", uid), { enMesa: false });
   await lote.commit().catch(() => avisar("No se ha podido cerrar la mesa."));
-}
+});
 
-/* ---------- ventanas modales ---------- */
-
-function modal(html) {
-  const fondo = $("cb-modal");
-  fondo.innerHTML = `<div class="cb-modal" role="dialog" aria-modal="true">${html}</div>`;
-  fondo.classList.remove("oculto");
-  fondo.querySelector("input, button")?.focus();
+function herramienta(tipo) {
+  const real = tipo === "botinDJ" && e.botin?.abierto ? "botin" : tipo;
+  e.abierto = null; pintarJugadores();
+  if (capaAbierta() === real) cerrarCapa(); else abrirCapa(real);
+  pintarHerramientas();
 }
-function cerrarModal() { $("cb-modal").classList.add("oculto"); $("cb-modal").innerHTML = ""; }
-
-function modalPantallas() {
-  modal(`<h2>¿Cuántas pantallas tienes ahora?</h2>
-    <p>Repartiré la partida entre ellas. Si el navegador pide permiso para colocar ventanas en otras pantallas, dale a Permitir.</p>
-    <div class="cb-pantallas">
-      <button type="button" class="cb-boton" data-pantallas="1"><b>1</b>Todo aquí</button>
-      <button type="button" class="cb-boton" data-pantallas="2"><b>2</b>La Mesa en la otra</button>
-      <button type="button" class="cb-boton" data-pantallas="3"><b>3</b>Mesa y enemigos aparte</button>
-    </div>`);
-}
-
-// Abre una ventana, a pantalla completa en otra pantalla si el navegador deja saber dónde están.
-async function abrirEnPantalla(url, nombre, numero) {
-  let medidas = "width=1280,height=800";
-  try {
-    if ("getScreenDetails" in window) {
-      const det = await window.getScreenDetails();
-      const otras = det.screens.filter((s) => s !== det.currentScreen);
-      const p = otras[numero - 1] || otras[0];
-      if (p) medidas = `left=${p.availLeft},top=${p.availTop},width=${p.availWidth},height=${p.availHeight}`;
-    }
-  } catch { /* sin permiso: se abre normal y se arrastra */ }
-  const w = window.open(url, nombre, medidas);
-  if (!w) avisar("El navegador ha bloqueado una ventana. Permite las ventanas emergentes para esta página y vuelve a elegir las pantallas.");
-  return w;
-}
-
-async function repartir(n) {
-  try { sessionStorage.setItem("cabina-pantallas", String(n)); } catch { /* nada */ }
-  cerrarModal();
-  if (n >= 2) await abrirEnPantalla("mesa.html", "punto0-mesa", 1);
-  if (n >= 3) { const w = await abrirEnPantalla("cabina.html?solo=enemigos", "cabina-enemigos", 2); if (w) marcarFuera("enemigos", w); }
-}
-
-function marcarFuera(bloque, w) {
-  fuera[bloque] = w;
-  actualizarFuera();
-}
-function actualizarFuera() {
-  for (const [b, w] of Object.entries(fuera)) if (!w || w.closed) delete fuera[b];
-  document.querySelectorAll("#cb-rejilla [data-bloque]").forEach((s) => s.classList.toggle("fuera-ventana", !!fuera[s.dataset.bloque]));
-  const rejilla = $("cb-rejilla");
-  rejilla.classList.toggle("sin-enemigos", !!fuera.enemigos);
-  rejilla.classList.toggle("sin-lado", ["miedo", "cuenta", "guion"].every((b) => fuera[b]));
-}
-
-function modalEscena() {
-  const esc = mesa.escena || {};
-  modal(`<h2>Escena</h2>
-    <form id="cb-form-escena" style="display:flex;flex-direction:column;gap:.8rem">
-      <label>Título<input name="titulo" value="${escapar(esc.titulo || "")}"></label>
-      <label>Subtítulo<input name="sub" value="${escapar(esc.sub || "")}"></label>
-      <label>Ambiente (separado por comas)<input name="ambiente" value="${escapar((mesa.ambiente || []).join(", "))}"></label>
-      <label>Imagen (dirección web)<input name="imagen" value="${escapar(esc.imagen || "")}"></label>
-      <label>Lo que narras<textarea name="texto">${escapar(esc.texto || "")}</textarea></label>
-      <label style="flex-direction:row;align-items:center;gap:.5rem"><input type="checkbox" name="limpiarGuion" style="min-height:0;width:1.2rem;height:1.2rem"> Empezar el guion de cero</label>
-      <div class="cb-botones-fila"><button type="button" class="cb-boton" data-cerrar-modal>Cancelar</button><button type="submit" class="cb-boton cb-principal">Mostrar en la Mesa</button></div>
-    </form>`);
-}
-
-function modalCuenta() {
-  const ca = mesa.cuentaAtras || {};
-  modal(`<h2>Cuenta atrás</h2>
-    <form id="cb-form-cuenta" style="display:flex;flex-direction:column;gap:.8rem">
-      <label>Nombre<input name="nombre" value="${escapar(ca.nombre || "")}" placeholder="Refuerzos" required></label>
-      <label>Casillas en total<input name="max" type="number" min="1" max="30" value="${escapar(ca.max || 6)}" required></label>
-      <label>Casillas que quedan<input name="valor" type="number" min="0" max="30" value="${escapar(ca.valor ?? ca.max ?? 6)}" required></label>
-      <div class="cb-botones-fila"><button type="button" class="cb-boton" data-cerrar-modal>Cancelar</button><button type="submit" class="cb-boton cb-principal">Guardar</button></div>
-    </form>`);
-}
-
-async function modalEnemigos() {
-  modal('<h2>Añadir enemigos</h2><p>Cargando tu biblioteca…</p>');
-  if (!biblioteca) {
-    try {
-      const s = await getDocs(collection(db, "adversarios"));
-      biblioteca = [];
-      s.forEach((d) => biblioteca.push({ id: d.id, ...d.data() }));
-      biblioteca.sort((a, b) => String(a.nombre).localeCompare(String(b.nombre), "es"));
-    } catch { modal('<h2>Añadir enemigos</h2><p>No se ha podido cargar la biblioteca.</p><div class="cb-botones-fila"><button type="button" class="cb-boton" data-cerrar-modal>Cerrar</button></div>'); return; }
-  }
-  const pintarLista = (filtro = "") => {
-    const f = filtro.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-    const l = biblioteca.filter((a) => String(a.nombre || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().includes(f)).slice(0, 40);
-    return l.map((a) => `<li><span>${escapar(a.nombre)} <small>${escapar([a.clase, `T${a.tier ?? 1}`].filter(Boolean).join(" · "))}</small></span>
-      <input type="number" min="1" max="12" value="1" aria-label="Cuántos" data-cantidad="${a.id}" style="width:4.5rem">
-      <button type="button" class="cb-boton cb-principal" data-meter="${a.id}">Meter</button></li>`).join("") || '<li class="cb-vacio">No hay ninguno con ese nombre.</li>';
-  };
-  modal(`<h2>Añadir enemigos</h2>
-    <label>Buscar<input id="cb-buscar-adv" placeholder="Matón, guardia…" autocomplete="off"></label>
-    <ul class="cb-lista-advs" id="cb-lista-advs">${pintarLista()}</ul>
-    <div class="cb-botones-fila"><button type="button" class="cb-boton" data-cerrar-modal>Cerrar</button></div>`);
-  $("cb-buscar-adv").addEventListener("input", (e) => { $("cb-lista-advs").innerHTML = pintarLista(e.target.value); });
-}
-
-function modalMensajes() {
-  modal(`<h2>Mensajes sin leer</h2>
-    ${noLeidos.length ? `<ul class="cb-lista-advs">${noLeidos.map((m) => `<li><span><b>${escapar(m.autor || "Jugador")}:</b> ${escapar(m.texto)}</span></li>`).join("")}</ul>` : "<p>No tienes mensajes sin leer.</p>"}
-    <div class="cb-botones-fila"><button type="button" class="cb-boton" data-cerrar-modal>Cerrar</button><a class="cb-boton cb-principal" href="dj.html" target="punto0-dj">Responder en Chats ↗</a></div>`);
-}
-
-function modalAyuda() {
-  modal(`<h2>Atajos de teclado</h2>
-    <div class="cb-atajos">
-      <kbd>Q</kbd><span>Gastar 1 de Miedo</span><kbd>W</kbd><span>Ganar 1 de Miedo</span>
-      <kbd>A</kbd><span>Bajar la cuenta atrás</span><kbd>S</kbd><span>Subir la cuenta atrás</span>
-      <kbd>← →</kbd><span>Elegir enemigo</span>
-      <kbd>1 2 3</kbd><span>Daño Menor, Mayor o Severo al enemigo elegido</span>
-      <kbd>D</kbd><span>Escribir el daño del enemigo elegido</span>
-      <kbd>G</kbd><span>Marcar el siguiente paso del guion</span>
-      <kbd>Esc</kbd><span>Cerrar esta ventana</span>
-    </div>
-    <div class="cb-botones-fila"><button type="button" class="cb-boton" data-cerrar-modal>Entendido</button></div>`);
-}
-
-/* ---------- eventos ---------- */
 
 function enlazar() {
-  document.addEventListener("click", async (e) => {
-    const b = e.target.closest("button");
-    if (!b) {
-      const adv = e.target.closest("[data-adv]");
-      if (adv && !e.target.closest("input, form")) { elegido = adv.dataset.adv; pintarEnemigos(); }
-      if (e.target === $("cb-modal")) cerrarModal();
-      return;
-    }
+  document.querySelector(".mj").addEventListener("click", (ev) => {
+    const b = ev.target.closest("button");
+    if (!b) { if (e.abierto && !ev.target.closest("#cb-ficha")) { e.abierto = null; pintarJugadores(); } return; }
     const d = b.dataset;
-    if (b.hasAttribute("data-cerrar-modal")) return cerrarModal();
-    if (d.pantallas) return repartir(Number(d.pantallas));
-    if (d.sacar) {
-      const w = window.open(`cabina.html?solo=${d.sacar}`, `cabina-${d.sacar}`, "width=900,height=800");
-      if (w) marcarFuera(d.sacar, w); else avisar("El navegador ha bloqueado la ventana. Permite las ventanas emergentes para esta página.");
-      return;
-    }
-    if (d.miedo) return cambiarMiedo((Number(mesa.miedo) || 0) + Number(d.miedo));
-    if (d.fijarMiedo) { const n = Number(d.fijarMiedo); return cambiarMiedo(n === (Number(mesa.miedo) || 0) ? n - 1 : n); }
+    if (d.capa) return herramienta(d.capa);
+    if (d.abrir) return abrirCapa(d.abrir);
+    if (d.miedo) return cambiarMiedo(Number(d.miedo));
     if (d.cuenta) return cambiarCuenta(Number(d.cuenta));
-    if (b.hasAttribute("data-editar-cuenta")) return modalCuenta();
-    if (b.hasAttribute("data-quitar-cuenta")) return setDoc(doc(db, "mesa", "estado"), { cuentaAtras: null }, { merge: true }).catch(() => {});
-    if (d.paso !== undefined) { const p = guion[Number(d.paso)]; p.hecho = !p.hecho; pintarGuion(); return guardarGuion(); }
-    if (d.quitarPaso !== undefined) { guion.splice(Number(d.quitarPaso), 1); pintarGuion(); return guardarGuion(); }
-    if (d.nivel) { elegido = d.id; marcarNivel(d.id, Number(d.nivel)); return; }
-    if (d.vida) return cambiarInstancia(d.vida, "vida", Number(d.delta));
-    if (d.estres) return cambiarInstancia(d.estres, "estres", Number(d.delta));
-    if (d.cond) return alternarCondicionInstancia(d.id, d.cond);
-    if (d.visible) return alternarVisible(d.visible);
-    if (d.sacarAdv) {
-      if (b.dataset.confirmar !== "si") { b.dataset.confirmar = "si"; b.textContent = "¿Seguro? Pulsa otra vez"; return; }
-      return sacarInstancia(d.sacarAdv);
+    if (d.jugador) { e.abierto = e.abierto === d.jugador ? null : d.jugador; return pintarJugadores(); }
+    if (d.enemigo) { e.elegido = d.enemigo; return pintarEnemigos(); }
+    if (d.recurso) return tocarCasilla(d.recurso, Number(d.i));
+    if (d.nivel) return marcarNivel(e.elegido, Number(d.nivel));
+    if (d.cond) return alternarCondicionInstancia(e.elegido, d.cond);
+    if (d.fijar) {
+      const x = instanciasEscena().find((y) => y.id === e.elegido), i = Number(d.i);
+      const ahora = d.fijar === "vida" ? restante(x) : Number(x.estres) || 0;
+      const nuevo = ahora === i + 1 ? i : i + 1;
+      return cambiarInstancia(e.elegido, d.fijar, d.fijar === "vida" ? ahora - nuevo : nuevo - ahora);
     }
-    if (d.meter) {
-      const a = biblioteca.find((x) => x.id === d.meter);
-      const n = Math.max(1, Math.min(12, Number($("cb-modal").querySelector(`[data-cantidad="${d.meter}"]`)?.value) || 1));
-      if (a) { b.disabled = true; await introducirEnMesa(a.id, a, n); b.disabled = false; b.textContent = "✓ Dentro"; }
-      return;
+    if ("verFicha" in d) return verEnemigo(e.elegido);
+    if ("visible" in d) return alternarVisible(e.elegido);
+    if ("pasoHecho" in d) return siguientePaso();
+    if ("cerrarFicha" in d) { e.abierto = null; return pintarJugadores(); }
+    if (d.foco) return updateDoc(doc(db, "presencia", e.abierto), d.foco === "dar" ? { foco: "tomado", focoEn: serverTimestamp() } : { foco: null }).catch(() => avisar("No se ha podido cambiar el foco."));
+    if (d.consultar) {
+      e.consulta = e.presencias[e.abierto]?.personajeId;
+      elegirJugador(e.consulta);
+      e.abierto = null; pintarJugadores();
+      abrirCapa(d.consultar);
+      return pintarHerramientas();
     }
-    if (d.foco) {
-      const datos = d.valor === "dar" ? { foco: "tomado", focoEn: serverTimestamp() } : { foco: null };
-      return updateDoc(doc(db, "presencia", d.foco), datos).catch(() => avisar("No se ha podido cambiar el foco."));
+    if ("sacarPj" in d) {
+      if (!d.seguro) { d.seguro = "1"; b.textContent = "¿Sacarlo?"; return; }
+      return updateDoc(doc(db, "presencia", e.abierto), { enMesa: false }).catch(() => avisar("No se ha podido sacar al jugador."));
     }
-    if (d.sacarPj) {
-      if (b.dataset.confirmar !== "si") { b.dataset.confirmar = "si"; b.textContent = "¿Seguro?"; return; }
-      return updateDoc(doc(db, "presencia", d.sacarPj), { enMesa: false }).catch(() => avisar("No se ha podido sacar al jugador."));
-    }
-    if (b.id === "cb-mesa") {
-      if (!mesa.abierta) return abrirMesa();
-      return modal(`<h2>¿Cerrar la mesa?</h2><p>Saca a todos los jugadores. El Miedo, la escena y la cuenta atrás se quedan como están.</p>
-        <div class="cb-botones-fila"><button type="button" class="cb-boton" data-cerrar-modal>No</button><button type="button" class="cb-boton cb-principal" id="cb-cerrar-si">Sí, cerrar</button></div>`);
-    }
-    if (b.id === "cb-cerrar-si") { cerrarModal(); return cerrarMesa(); }
-    if (b.id === "cb-escena") return modalEscena();
-    if (b.id === "cb-anadir") return modalEnemigos();
-    if (b.id === "cb-derrotados") return sacarDerrotados();
-    if (b.id === "cb-mensajes") return modalMensajes();
-    if (b.id === "cb-pantallas") return modalPantallas();
-    if (b.id === "cb-ayuda") return modalAyuda();
-    if (b.id === "cb-menos") return ponerEscala(escala() - 0.1);
-    if (b.id === "cb-mas") return ponerEscala(escala() + 0.1);
-  });
-
-  document.addEventListener("submit", async (e) => {
-    const f = e.target;
-    e.preventDefault();
-    if (f.dataset.dano) {
-      const input = f.querySelector("input");
-      const v = input.value.trim();
-      input.value = ""; input.blur();
-      elegido = f.dataset.dano;
-      if (v) danarInstancia(f.dataset.dano, v);
-      pintarEnemigos();
-    } else if (f.id === "cb-guion-nuevo") {
-      const t = $("cb-guion-texto").value.trim();
-      if (!t) return;
-      guion.push({ id: nuevoId("g"), texto: t, hecho: false });
-      $("cb-guion-texto").value = "";
-      pintarGuion(); guardarGuion();
-    } else if (f.id === "cb-form-escena") {
-      const d = new FormData(f);
-      try {
-        await setDoc(doc(db, "mesa", "estado"), {
-          escena: { titulo: String(d.get("titulo")).trim(), sub: String(d.get("sub")).trim(), imagen: String(d.get("imagen")).trim(), texto: String(d.get("texto")).trim() },
-          ambiente: String(d.get("ambiente")).split(",").map((x) => x.trim()).filter(Boolean)
-        }, { merge: true });
-        if (d.get("limpiarGuion")) { guion = []; pintarGuion(); guardarGuion(); }
-        cerrarModal();
-      } catch { avisar("No se ha podido guardar la escena."); }
-    } else if (f.id === "cb-form-cuenta") {
-      const d = new FormData(f);
-      const max = Math.max(1, Math.min(30, Number(d.get("max")) || 1));
-      const valor = Math.max(0, Math.min(max, Number(d.get("valor")) || 0));
-      await setDoc(doc(db, "mesa", "estado"), { cuentaAtras: { nombre: String(d.get("nombre")).trim(), max, valor } }, { merge: true }).catch(() => avisar("No se ha podido guardar la cuenta atrás."));
-      cerrarModal();
+    if (b.id === "cb-escena") return abrirCapa("escenaDJ");
+    if (b.id === "cb-mesa") return e.mesa.abierta ? abrirCapa("cerrarDJ") : abrirMesa();
+    if (b.id === "cb-mensajes") return abrirCapa("mensajesDJ");
+    if (b.id === "cb-pantallas") return abrirCapa("pantallasDJ");
+    if (b.id === "cb-ayuda") return abrirCapa("ayudaDJ");
+    const panel = $("m-historial-panel");
+    if (b.id === "m-historial" || "cerrarHistorial" in d) {
+      const abrir = b.id === "m-historial" && panel.classList.contains("oculto");
+      panel.classList.toggle("oculto", !abrir);
+      $("m-historial").setAttribute("aria-expanded", String(abrir));
     }
   });
-
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !$("cb-modal").classList.contains("oculto")) { cerrarModal(); return; }
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.target.closest?.("input, textarea, select") || !$("cb-modal").classList.contains("oculto")) return;
-    const k = e.key.toLowerCase();
+  document.addEventListener("submit", (ev) => {
+    if (!ev.target.matches('[data-form="dano"]')) return;
+    ev.preventDefault();
+    const i = $("cb-dano"), v = i.value.trim();
+    i.value = ""; i.blur();
+    if (v) danarInstancia(e.elegido, v);
+    pintarConsola();
+  });
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape" && e.abierto) { e.abierto = null; return pintarJugadores(); }
+    if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.target.closest?.("input, textarea, select") || capaAbierta() && capaAbierta() !== "mapa") return;
     const acciones = {
-      q: () => cambiarMiedo((Number(mesa.miedo) || 0) - 1),
-      w: () => cambiarMiedo((Number(mesa.miedo) || 0) + 1),
-      a: () => cambiarCuenta(-1),
-      s: () => cambiarCuenta(1),
-      arrowleft: () => elegirEnemigo(-1),
-      arrowright: () => elegirEnemigo(1),
-      1: () => elegido && marcarNivel(elegido, 1),
-      2: () => elegido && marcarNivel(elegido, 2),
-      3: () => elegido && marcarNivel(elegido, 3),
-      d: () => elegido && document.getElementById(`dano-${elegido}`)?.focus(),
-      g: () => siguientePaso(),
-      "?": () => modalAyuda()
+      q: () => cambiarMiedo(-1), w: () => cambiarMiedo(1), a: () => cambiarCuenta(-1), s: () => cambiarCuenta(1),
+      arrowleft: () => elegirEnemigo(-1), arrowright: () => elegirEnemigo(1),
+      1: () => e.elegido && marcarNivel(e.elegido, 1), 2: () => e.elegido && marcarNivel(e.elegido, 2), 3: () => e.elegido && marcarNivel(e.elegido, 3),
+      d: () => $("cb-dano")?.focus(), f: () => e.elegido && verEnemigo(e.elegido), g: () => siguientePaso(), "?": () => abrirCapa("ayudaDJ")
     };
-    if (acciones[k]) { e.preventDefault(); acciones[k](); }
+    const f = acciones[ev.key.toLowerCase()];
+    if (f) { ev.preventDefault(); f(); }
   });
+  new ResizeObserver(() => { dibujarMarco($("m-hud")); pintarFicha(); }).observe($("m-hud"));
 }
 
 /* ---------- arranque ---------- */
 
-function iniciar() {
-  if (SOLO) {
-    document.body.classList.add("solo");
-    document.title = `Cabina · ${SOLO}`;
-    const b = document.querySelector(`[data-bloque="${SOLO}"]`);
-    b?.classList.add("visible");
-    b?.closest(".cb-lado")?.classList.add("visible");
-  }
+iniciarCapas(() => ({
+  uid: e.uid, usuario: "DJ", soyDJ: true, conCartas: true, mesa: e.mesa, presencias: e.presencias, botin: e.botin, reclamos: e.reclamos,
+  personajeId: e.consulta, personaje: e.personajes[e.consulta] || null, bib: e.bib, escena: []
+}), { alAbrir: pintarHerramientas, alCerrar: pintarHerramientas });
+
+function iniciar(uid) {
+  e.uid = uid;
   enlazar();
+  escucharGuion(pintarGuion);
+  seguirUltimo();
+  iniciarVisor({ esDJ: false, registro: "m-registro" });
   iniciarDatosEscena();
   alCambiarEscena(pintarEnemigos);
-
-  onSnapshot(doc(db, "mesa", "estado"), (d) => {
-    mesa = d.exists() ? d.data({ serverTimestamps: "estimate" }) : { abierta: false };
-    pintarCabecera(); pintarMiedo(); pintarCuenta(); pintarJugadores();
+  const seguir = (nombre, f) => onSnapshot(collection(db, nombre), (s) => { const o = {}; s.forEach((d) => { o[d.id] = d.data({ serverTimestamps: "estimate" }); }); f(o); }, () => {});
+  onSnapshot(estadoMesa(), (d) => {
+    e.mesa = d.exists() ? d.data({ serverTimestamps: "estimate" }) : { abierta: false };
+    pintarCabecera(); pintarMiedo(); pintarJugadores(); refrescarCapa();
   }, () => avisar("Firebase ha bloqueado la mesa. Revisa las reglas."));
-  onSnapshot(collection(db, "presencia"), (s) => {
-    presencias = {};
-    s.forEach((d) => { presencias[d.id] = d.data({ serverTimestamps: "estimate" }); rastreador.anotar(d.id, presencias[d.id].latido); });
-    pintarJugadores();
-  }, () => {});
-  onSnapshot(doc(db, "dj", "guion"), (s) => {
-    if (s.metadata.hasPendingWrites) return;
-    guion = (s.exists() && s.data().pasos) || [];
-    pintarGuion();
-  }, () => {});
+  seguir("presencia", (o) => { e.presencias = o; for (const [id, pr] of Object.entries(o)) rastreador.anotar(id, pr.latido); pintarJugadores(); refrescarCapa(); });
+  seguir("personajes", (o) => { e.personajes = o; pintarFicha(); refrescarCapa(); });
+  seguir("biblioteca", (o) => { e.bib = o; refrescarCapa(); });
+  seguir("reclamos", (o) => { e.reclamos = o; refrescarCapa(); });
+  onSnapshot(doc(db, "mesa", "botin"), (d) => { e.botin = d.exists() ? d.data() : null; pintarHerramientas(); refrescarCapa(); }, () => {});
+  onSnapshot(doc(db, "mesa", "tema"), (d) => aplicarTema(d.exists() ? d.data() : null), () => {});
+  onSnapshot(doc(db, "dj", "guion"), (s) => { if (!s.metadata?.hasPendingWrites) { ponerGuion((s.exists() && s.data().pasos) || []); pintarGuion(); } }, () => {});
   onSnapshot(query(collection(db, "mensajes"), where("para", "==", "dj")), (s) => {
-    noLeidos = [];
-    s.forEach((d) => { const m = d.data(); if (!m.leidoDJ) noLeidos.push(m); });
-    pintarCabecera();
+    const l = []; s.forEach((d) => { if (!d.data().leidoDJ) l.push(d.data()); });
+    ponerMensajes(l);
+    $("cb-mensajes-n").textContent = l.length; $("cb-mensajes-n").classList.toggle("oculto", !l.length);
   }, () => {});
-
   // Mientras la cabina está abierta, los jugadores ven que estás conectado.
-  if (!SOLO) {
-    setInterval(() => { if (mesa.abierta) updateDoc(doc(db, "mesa", "estado"), { djLatido: serverTimestamp() }).catch(() => {}); }, LATIDO_MS);
-    setInterval(actualizarFuera, 2000);
-    let pantallas = null;
-    try { pantallas = sessionStorage.getItem("cabina-pantallas"); } catch { /* nada */ }
-    if (!pantallas) modalPantallas();
-  }
+  setInterval(() => { if (e.mesa.abierta) updateDoc(estadoMesa(), { djLatido: serverTimestamp() }).catch(() => {}); }, LATIDO_MS);
   setInterval(pintarJugadores, 15000);
   pintarTodo();
 }
 
-ponerEscala(escala());
 let iniciado = false;
 onAuthStateChanged(auth, (u) => {
   if (!u) return window.location.replace("index.html");
-  if (u.uid !== DJ_UID) return window.location.replace("jugador.html");
+  if (u.uid !== DJ_UID) return window.location.replace("mesa.html");
   if (iniciado) return;
   iniciado = true;
-  iniciar();
+  iniciar(u.uid);
 });
 vigilarVersion();

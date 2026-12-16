@@ -28,11 +28,12 @@ function htmlHabilidad(h, ctx) {
   const abierta = abiertas.has(h.clave);
   const coste = lineaCoste(h);
   const botones = [];
-  if (h.uso !== "pasiva" && !h.reserva) {
+  if (ctx.soyDJ) { /* el DJ consulta: no usa las habilidades de otro */ }
+  else if (h.uso !== "pasiva" && !h.reserva) {
     botones.push(`<button type="button" class="mj-boton-fino si" data-accion="usar-habilidad" data-clave="${escapar(h.clave)}" ${h.lista.ok ? "" : "disabled"}>Usarla</button>`);
   }
-  if (esCartaTarot(h.nombre)) botones.push('<button type="button" class="mj-boton-fino" data-accion="tarot">Echar las cartas</button>');
-  if (h.dominio && !h.bloqueo) {
+  if (!ctx.soyDJ && esCartaTarot(h.nombre)) botones.push('<button type="button" class="mj-boton-fino" data-accion="tarot">Echar las cartas</button>');
+  if (!ctx.soyDJ && h.dominio && !h.bloqueo) {
     if (h.reserva) {
       const precio = cambioAbierto(ctx) ? "gratis" : h.recuperar ? `${h.recuperar} de Estrés` : "sin coste";
       botones.push(`<button type="button" class="mj-boton-fino si" data-accion="recuperar-carta" data-id="${escapar(h.carta)}">Recuperar, ${precio}</button>`);

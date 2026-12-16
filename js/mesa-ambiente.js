@@ -41,7 +41,7 @@ function ajustarMusica() {
   a.play().then(() => fundir(a, objetivo, 1500)).catch(() => {});
 }
 
-function aplicarTema(t) {
+export function aplicarTema(t) {
   const raiz = document.body;
   const s = Math.max(0, Number(t?.transicion) || 0);
   raiz.style.setProperty("--tema-transicion", `${s}s`);

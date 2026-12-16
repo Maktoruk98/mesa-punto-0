@@ -253,7 +253,7 @@ function aplicarDano(id, valor) { danarInstancia(id, valor); }
 export function marcarNivel(id, marcas) {
   const x = instancias[id];
   if (!x) return null;
-  if (umbralEsbirro(x)) return danarInstancia(id, umbralEsbirro(x));
+  if (umbralEsbirro(x)) return danarInstancia(id, 1); // cae con cualquier daño; para arrastrar a más, se escribe la cifra
   const despues = Math.min(Number(x.vidaMax) || 0, (Number(x.vida) || 0) + marcas);
   guardar({ [id]: { vida: despues } });
   return { derrotado: despues >= x.vidaMax };

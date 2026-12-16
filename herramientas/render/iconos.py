@@ -5,7 +5,7 @@ def base(on,color=CIAN):
     ac=mat('acero',(.42,.47,.53),1,.26,rayado=True); osc=mat('osc',(.035,.05,.075),.85,.34,coat=.6)
     torno(ac,[(1.0,-.05),(1.0,.10),(.965,.15),(.90,.15),(.87,.10),(.87,-.05)]); torno(osc,[(.87,-.05),(.87,.05),(.80,.03),(.80,-.05)])
     torno(mat('led',(0,0,0),0,.5,color,5 if on else 1.3),[(.845,.045),(.845,.07),(.825,.07),(.825,.045)])
-    cil(mat('fondo',(.012,.028,.05) if not on else (.015,.07,.12),.5,.28,color if on else None,.07 if on else 0,coat=1),(0,0,-.02),.82,.08)
+    cil(mat('fondo',((.012,.028,.05) if not on else (.015,.07,.12)) if color[2]<.99 or color[0]<.2 else ((.018,.016,.045) if not on else (.075,.035,.20)),.5,.28,color if on else None,.07 if on else 0,coat=1),(0,0,-.02),.82,.08)
     camara((0,-1.05,6),(0,0,0.02),orto=2.1); return s
 G=lambda:(mat('claro',(.80,.86,.92),1,.22),mat('medio',(.36,.45,.55),.9,.30,coat=.5),mat('negro',(.02,.03,.05),.6,.35,coat=.8))
 def dado(L,C):

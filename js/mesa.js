@@ -10,7 +10,7 @@
 // escena (adversarios públicos), personajes/{id} (la ficha del jugador), tiradas (registro).
 import { auth, db, DJ_UID, escapar } from "./firebase.js";
 import {
-  LATIDO_MS, MIEDO_MAX, cartaDesdePersonaje, pintarRejillaCartas, crearRastreador, fechaMs, htmlMiedo
+  LATIDO_MS, MIEDO_MAX, cartaDesdePersonaje, pintarRejillaCartas, crearRastreador, fechaMs, htmlMiedo, htmlNombre
 } from "./mesa-comun.js";
 import { RECURSOS, valorRecurso, textoRecurso, registrar } from "./comun.js";
 import { valoresDe } from "./equipo.js";
@@ -22,6 +22,7 @@ import "./mesa-equipo.js";
 import "./mesa-jugadores.js";
 import { seguirBotin } from "./mesa-botin.js";
 import { aroVida, dibujarMarco } from "./mesa-marco.js";
+import { seguirUltimo } from "./mesa-ultimo.js";
 import { crearNarrador } from "./narrador.js";
 import { iniciarAmbienteMesa, refrescarAmbienteMesa } from "./mesa-ambiente.js";
 import { iniciarMensajes } from "./mesa-mensajes.js";
@@ -369,7 +370,7 @@ function htmlAdversario(x) {
   const estado = a.derrotado ? "Derrotado" : pct >= 0.999 ? "Ileso" : pct > 2 / 3 ? "Tocado" : pct > 1 / 3 ? "Herido" : "Malherido";
   return `
     <div class="mj-medalla" role="img" aria-label="${escapar(x.nombre)}: ${estado}">${aroVida(pct, 0)}<div class="mj-cara">${caraHtml(a.retrato, "agente")}</div></div>
-    <div class="mj-placa"><strong>${escapar(x.nombre)}</strong></div>
+    <div class="mj-placa">${htmlNombre(x.nombre)}</div>
     ${a.derrotado || (a.condiciones || []).length ? `<div class="mj-estados">${(a.derrotado ? ["Derrotado"] : a.condiciones).map((c) => `<span>${escapar(c)}</span>`).join("")}</div>` : ""}`;
 }
 
@@ -534,22 +535,7 @@ function prepararEventos() {
   $("m-historial").addEventListener("click", () => alternarHistorial(panelHistorial.classList.contains("oculto")));
   panelHistorial.addEventListener("click", (ev) => { if (ev.target.closest("[data-cerrar-historial]")) alternarHistorial(false); });
 
-  // Lo último que ha pasado se enseña unos segundos y se retira; el resto está en Historial.
-  let primero = true, retirar = null;
-  new MutationObserver(() => {
-    const li = $("m-registro").querySelector("li");
-    const ult = $("m-ultimo");
-    if (!li || li.classList.contains("suave")) { primero = false; return; }
-    if (li.innerHTML === ult.dataset.ultimo) return;
-    ult.dataset.ultimo = li.innerHTML;
-    if (primero) { primero = false; return; }
-    const copia = li.cloneNode(true);
-    copia.querySelector(".mono")?.remove();
-    ult.innerHTML = copia.innerHTML;
-    ult.classList.toggle("oculto", $("m-juego").classList.contains("oculto"));
-    clearTimeout(retirar);
-    retirar = setTimeout(() => ult.classList.add("oculto"), 8000);
-  }).observe($("m-registro"), { childList: true });
+  seguirUltimo(() => !$("m-juego").classList.contains("oculto"));
 }
 
 /* ---------- jugador ---------- */

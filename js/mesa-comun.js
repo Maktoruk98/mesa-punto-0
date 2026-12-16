@@ -180,3 +180,9 @@ export function htmlMiedo(n) {
   for (let i = 0; i < MIEDO_MAX; i++) puntos += `<span class="${i < valor ? "lleno" : ""}"></span>`;
   return `<span class="etq">Miedo</span><span class="puntos" aria-hidden="true">${puntos}</span><strong>${valor}</strong>`;
 }
+
+// Nombre con su número aparte («Antidisturbios» + «2»), para que el número no se pierda si el nombre no cabe.
+export function htmlNombre(nombre) {
+  const m = String(nombre || "?").match(/^(.*\S)\s+(\d+)$/);
+  return m ? `<strong class="con-numero"><span>${escapar(m[1])}</span><b>${m[2]}</b></strong>` : `<strong>${escapar(nombre || "?")}</strong>`;
+}

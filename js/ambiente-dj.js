@@ -103,6 +103,11 @@ function htmlBotonera(compacta) {
       <div class="amb-fila"><span>Cambio</span><select name="amb-transicion">${TRANSICIONES.map(([v, txt]) => `<option value="${v}" ${Number(t.transicion ?? 10) === v ? "selected" : ""}>${txt}</option>`).join("")}</select>
         <button type="button" class="principal" data-accion="aplicar-tema">Aplicar</button></div>
     </div>
+    ${compacta === "cabina" ? `<div class="amb-bloque">
+      <h3>En la pantalla de todos</h3>
+      <div class="amb-botones">${bib.videos.length ? bib.videos.map((v) => `<button type="button" data-lanzar="${v.id}" aria-pressed="${multimedia?.url === v.url}">${escapar(v.nombre)}</button>`).join("") : '<span class="suave">No hay vídeos ni imágenes. Se añaden en la Vista del DJ, en Multimedia.</span>'}
+        ${multimedia?.url ? '<button type="button" data-accion="quitar-medio">Quitar para todos</button>' : ""}</div>
+    </div>` : ""}
     ${compacta ? "" : `
     <div class="amb-bloque">
       <h3>Añadir un sonido</h3>
@@ -141,6 +146,8 @@ function enlazarBotonera(raiz) {
     if (d.frase) sonar(FRASES[d.frase], `audio/narrador/${d.frase}.mp3`);
     else if (d.efecto) { const s = bib.sonidos.find((x) => x.id === d.efecto); if (s) sonar(s.nombre, s.url); }
     else if (d.musica) { const s = bib.sonidos.find((x) => x.id === d.musica); if (s) ponerMusica(s); }
+    else if (d.lanzar) { const v = bib.videos.find((x) => x.id === d.lanzar); if (v) lanzarMedio(v); }
+    else if (d.accion === "quitar-medio") lanzarMedio(null);
     else if (d.accion === "parar-musica") ponerMusica(null);
     else if (d.accion === "aplicar-tema") aplicarTema(raiz);
     else if (d.borrarSonido) guardarBib((n) => { n.sonidos = n.sonidos.filter((s) => s.id !== d.borrarSonido); });
@@ -164,6 +171,12 @@ function registrarDestino(raiz, compacta, cerrar = null) {
   enlazarBotonera(raiz);
   raiz.innerHTML = htmlBotonera(compacta);
   return d;
+}
+
+// Para la cabina: la botonera dentro de una de sus capas. Devuelve cómo soltarla.
+export function montarBotonera(raiz) {
+  const d = registrarDestino(raiz, "cabina");
+  return () => destinos.delete(d);
 }
 
 /* ---------- miniatura, ventana aparte y ventana flotante ---------- */
@@ -305,7 +318,7 @@ function iniciar() {
   }, () => { aviso = "No se puede leer la biblioteca de sonidos."; repintar(); });
   onSnapshot(doc(db, "mesa", "musica"), (s) => { musica = s.exists() ? s.data() : null; repintar(); }, () => {});
   onSnapshot(doc(db, "mesa", "tema"), (s) => { tema = s.exists() ? s.data() : null; repintar(); }, () => {});
-  onSnapshot(doc(db, "mesa", "multimedia"), (s) => { multimedia = s.exists() ? s.data() : null; pintarMultimedia(); }, () => {});
+  onSnapshot(doc(db, "mesa", "multimedia"), (s) => { multimedia = s.exists() ? s.data() : null; repintar(); }, () => {});
 }
 
 let iniciado = false;

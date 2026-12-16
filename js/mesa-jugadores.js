@@ -22,13 +22,14 @@ function cosas(p) {
   ];
 }
 
-function pintar() {
+function pintar(ctx) {
   if (!fichas || !bib) return `${cabeza("Jugadores")}<p class="mj-suave">Cargando…</p>`;
   const todos = lista();
   if (!fichas[elegida]) elegida = todos[0]?.[0] || null;
   const p = fichas[elegida];
   const n = (x) => Object.keys(x.bloqueos || {}).length;
   return `${cabeza("Bloquear equipo y cartas")}
+    ${ctx?.conCartas ? `<div class="mj-aviso-cartas"><span><strong>Cambio de cartas</strong><small>${ctx.mesa?.cambioCartas ? "Abierto: recuperar una carta es gratis." : "Cerrado: recuperar una carta cuesta Estrés."}</small></span><button type="button" class="mj-boton-fino" data-accion="cambio-cartas" aria-pressed="${!!ctx.mesa?.cambioCartas}">${ctx.mesa?.cambioCartas ? "Cerrarlo" : "Abrirlo"}</button></div>` : ""}
     <div class="mj-ficha">
       <nav class="mj-indice" aria-label="Jugadores">${todos.map(([id, x]) => `<button type="button" data-accion="ver-jugador" data-id="${escapar(id)}" aria-current="${id === elegida}"><span>${escapar(x.nombre)}</span>${n(x) ? `<small>${n(x)}</small>` : ""}</button>`).join("")}</nav>
       <section class="mj-ficha-hoja">${p ? `<h2>${escapar(p.nombre)}</h2>${cosas(p).map((c) => {
@@ -60,6 +61,8 @@ function pedirMotivo(clave) {
   document.getElementById("mj-motivo")?.select();
 }
 
+export function elegirJugador(id) { elegida = id; }
+
 registrarCapa("jugadoresDJ", {
   pintar,
   alAbrir: async () => {
@@ -72,6 +75,7 @@ registrarCapa("jugadoresDJ", {
   },
   acciones: {
     "ver-jugador": (b) => { elegida = b.dataset.id; refrescarCapa(); },
+    "cambio-cartas": (b, ctx) => updateDoc(doc(db, "mesa", "estado"), { cambioCartas: !ctx.mesa?.cambioCartas }).catch(() => errorEnCapa("No se ha podido cambiar.")),
     bloquear: (b) => pedirMotivo(b.dataset.clave),
     motivo: (b) => { document.getElementById("mj-motivo").value = b.dataset.motivo; },
     desbloquear: (b) => guardar(b.dataset.clave, null),
