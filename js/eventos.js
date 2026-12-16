@@ -54,7 +54,7 @@ function htmlLista() {
     <div class="ev-cab">
       <div><h2 style="margin:0;font-size:18px">Cajones</h2>
       <p class="suave" style="margin:2px 0 0;font-size:13px">Cada cajón es un combate preparado. En La mesa los tienes en el botón «Adversarios».</p></div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap">${yaCargado() ? "" : '<button type="button" class="pequeno" data-ev="cargar-oneshot">Cargar combates del one-shot</button>'}
+      <div style="display:flex;gap:6px;flex-wrap:wrap">${yaCargado() || cargando ? "" : '<button type="button" class="pequeno" data-ev="cargar-oneshot">Cargar combates del one-shot</button>'}
       <button type="button" class="principal pequeno" data-ev="nuevo">Nuevo cajón</button></div>
     </div>
     <div class="ev-rejilla">${lista.length ? lista.map(([id, e]) => `
@@ -239,7 +239,10 @@ async function todoAMesa(eventoId, estadoId) {
 // «OneShot - Encuentro de los furgones» (si ya existe, se añaden a lo que tenga). No pisa nada.
 const simple = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, "");
 const yaCargado = () => Object.values(eventos).some((e) => (e.adversarios || []).some((a) => a.uid === "p0f1a"));
+let cargando = false;
 async function cargarOneshot() {
+  if (cargando) return;
+  cargando = true;
   try {
     const p = await (await fetch("datos/combates-oneshot.json", { cache: "no-store" })).json();
     const porId = {};
@@ -255,6 +258,7 @@ async function cargarOneshot() {
       await guardarEvento(id, { ...base, adversarios: [...(base.adversarios || []), ...nuevos] });
     }
   } catch { alert("No se han podido cargar los combates. Revisa la conexión."); }
+  cargando = false;
 }
 
 async function alPulsar(e) {
