@@ -54,7 +54,7 @@ function htmlLista() {
     <div class="ev-cab">
       <div><h2 style="margin:0;font-size:18px">Cajones</h2>
       <p class="suave" style="margin:2px 0 0;font-size:13px">Cada cajón es un combate preparado. En La mesa los tienes en el botón «Adversarios».</p></div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap">${yaCargado() || cargando ? "" : '<button type="button" class="pequeno" data-ev="cargar-oneshot">${sinFoto() ? "Poner fotos a los enemigos del one-shot" : "Cargar combates del one-shot"}</button>'}
+      <div style="display:flex;gap:6px;flex-wrap:wrap">${yaCargado() || cargando ? "" : `<button type="button" class="pequeno" data-ev="cargar-oneshot">${sinFoto() ? "Poner fotos a los enemigos del one-shot" : "Cargar combates del one-shot"}</button>`}
       <button type="button" class="principal pequeno" data-ev="nuevo">Nuevo cajón</button></div>
     </div>
     <div class="ev-rejilla">${lista.length ? lista.map(([id, e]) => `
