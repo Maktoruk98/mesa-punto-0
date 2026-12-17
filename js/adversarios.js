@@ -5,6 +5,7 @@ import {
   collection, doc, onSnapshot, setDoc, deleteDoc, writeBatch, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+import { htmlFoto } from "./foto-enemigo.js";
 import { introducirEnMesa, enEscenaPorAdv, alCambiarEscena } from "./escena-dj.js";
 
 const $ = (id) => document.getElementById(id);
@@ -130,7 +131,7 @@ function pintarFormulario() {
       ${campo("Nombre", "a-nombre", a.nombre)}
       ${campo("Nombre original (opcional)", "a-nombreOriginal", a.nombreOriginal)}
     </div>
-    ${campo("Retrato para la Mesa (enlace a una imagen, opcional)", "a-retrato", a.retrato, "url")}
+    ${htmlFoto('id="a-retrato"', a.retrato)}
     <div class="rejilla-3">
       ${selector("Tipo", "a-clase", CLASES_ADV, claseBase)}
       ${campo("Horda: criaturas por punto de Vida", "a-porVida", porVida, "number", 'min="1" max="20"')}

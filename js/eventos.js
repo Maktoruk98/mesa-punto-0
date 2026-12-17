@@ -4,6 +4,7 @@
 //   datos = copia del adversario de la Biblioteca: se puede editar sin tocar el original.
 // Se preparan en Biblioteca › Eventos y se usan en La mesa con el botón «Adversarios».
 import { db, escapar, formatearTexto } from "./firebase.js";
+import { htmlFoto } from "./foto-enemigo.js";
 import { introducirEnMesa } from "./escena-dj.js";
 import {
   collection, doc, onSnapshot, setDoc, deleteDoc, serverTimestamp
@@ -161,7 +162,7 @@ function htmlFormAdv() {
       <p class="suave" style="margin:0;font-size:13px">Solo cambia la copia de «${escapar(eventos[actual]?.nombre || "")}». El original de la Biblioteca se queda igual.</p>
       <div class="rejilla-2">${campo("Nombre", "nombre", d.nombre)}${campo("Tipo", "clase", d.clase)}</div>
       <label>Descripción<textarea name="descripcion" rows="2">${escapar(d.descripcion || "")}</textarea></label>
-      ${campo("Retrato para la Mesa (enlace a una imagen, opcional)", "retrato", d.retrato, "url")}
+      ${htmlFoto('name="retrato"', d.retrato)}
       ${campo("Motivos y tácticas", "motivos", d.motivos)}
       <div class="rejilla-3">
         ${campo("Dificultad", "dificultad", d.dificultad, "number", 'min="1" max="30"')}
@@ -210,7 +211,7 @@ function leerFormAdv(form, base) {
   })).filter((r) => r.nombre || r.texto);
   return {
     ...base,
-    nombre: txt("nombre") || base.nombre, clase: txt("clase"), descripcion: txt("descripcion"), motivos: txt("motivos"),
+    nombre: txt("nombre") || base.nombre, retrato: txt("retrato"), clase: txt("clase"), descripcion: txt("descripcion"), motivos: txt("motivos"),
     dificultad: num("dificultad"), umbralMayor: num("umbralMayor"), umbralSevero: num("umbralSevero"),
     vida: num("vida"), estres: num("estres"),
     ataque: { modificador: txt("atMod"), nombre: txt("atNombre"), alcance: txt("atAlcance"), dano: txt("atDano") },
