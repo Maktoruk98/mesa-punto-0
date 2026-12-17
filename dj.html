@@ -177,6 +177,16 @@
             <div id="escena-adversarios" class="ev-mesa oculto"></div>
             <div id="escena-lista" class="rejilla-adv-mesa"></div>
           </section>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px">
+            <section class="panel" aria-labelledby="dj-guion-titulo" style="display:flex;flex-direction:column;gap:10px">
+              <h2 id="dj-guion-titulo" style="margin:0;font-size:18px">Guion <small class="suave" style="font-size:12px;font-weight:400">solo tú</small></h2>
+              <div id="dj-guion" style="display:flex;flex-direction:column;gap:8px"></div>
+            </section>
+            <section class="panel" aria-labelledby="dj-escena-titulo" style="display:flex;flex-direction:column;gap:10px">
+              <h2 id="dj-escena-titulo" style="margin:0;font-size:18px">Escena <small class="suave" style="font-size:12px;font-weight:400">lo que ven los jugadores</small></h2>
+              <form id="dj-escena-form" class="formulario" novalidate></form>
+            </section>
+          </div>
           <details class="mesa-fuera" data-recordar="fuera">
             <summary id="mesa-fuera-titulo">Personajes fuera de la mesa</summary>
             <p class="suave" style="font-size:13px;margin:8px 0 12px">Para ajustar sus recursos entre sesiones. Los jugadores no los ven.</p>
@@ -450,5 +460,6 @@
   <script type="module" src="js/mensajes-dj.js"></script>
   <script type="module" src="js/botines-dj.js"></script>
   <script type="module" src="js/notas-dj.js"></script>
+  <script type="module" src="js/guion-escena-dj.js"></script>
 </body>
 </html>
