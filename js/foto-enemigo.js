@@ -1,4 +1,4 @@
-// Foto de un enemigo: el DJ elige una imagen de su ordenador, se reduce y se guarda
+// Foto de un enemigo (o de un objeto del botín): el DJ elige una imagen de su ordenador, se reduce y se guarda
 // dentro de la propia ficha (en Firestore), así sale en la Mesa sin subir nada a mano.
 import { escapar } from "./firebase.js";
 
@@ -6,11 +6,11 @@ const LADO = 400;      // píxeles del lado más largo
 const CALIDAD = 0.8;
 
 // attr: 'id="a-retrato"' o 'name="retrato"', según cómo lea el formulario el valor.
-export function htmlFoto(attr, valor) {
+export function htmlFoto(attr, valor, etiqueta = "Foto para la Mesa") {
   return `<div class="foto-enemigo" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
     <img data-foto-vista src="${escapar(valor || "")}" alt="" style="width:72px;height:72px;object-fit:contain;border-radius:10px;background:#0003;${valor ? "" : "display:none"}">
     <input type="hidden" ${attr} value="${escapar(valor || "")}">
-    <label class="pequeno" style="cursor:pointer">Foto para la Mesa<input type="file" accept="image/*" data-foto-archivo style="display:block"></label>
+    <label class="pequeno" style="cursor:pointer">${etiqueta}<input type="file" accept="image/*" data-foto-archivo style="display:block"></label>
     <button type="button" class="pequeno fantasma" data-foto-borrar ${valor ? "" : "hidden"}>Quitar foto</button>
     <span class="suave" data-foto-aviso style="font-size:12px"></span>
   </div>`;
@@ -28,7 +28,9 @@ async function reducir(archivo) {
 }
 
 function poner(caja, url) {
-  caja.querySelector('input[type="hidden"]').value = url;
+  const oculto = caja.querySelector('input[type="hidden"]');
+  oculto.value = url;
+  oculto.dispatchEvent(new Event("input", { bubbles: true }));
   const v = caja.querySelector("[data-foto-vista]");
   v.src = url; v.style.display = url ? "" : "none";
   caja.querySelector("[data-foto-borrar]").hidden = !url;

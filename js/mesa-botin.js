@@ -35,6 +35,7 @@ function htmlObjeto(o, ctx) {
   const mod = textoMod(o.mod);
   return `<button type="button" class="mj-botin-cosa ${mio ? "mia" : ""} ${quedan ? "" : "agotada"}" data-accion="elegir-botin" data-id="${escapar(o.id)}" aria-pressed="${elegido === o.id}">
     <span class="mj-botin-tipo">${tipoDe(o)}${o.de ? `, lo deja ${escapar(ctx.presencias?.[o.deUid]?.carta?.nombre || "un compañero")}` : ""}</span>
+    ${o.imagen ? `<img src="${escapar(o.imagen)}" alt="" style="width:100%;max-height:96px;object-fit:contain">` : ""}
     <strong>${escapar(o.nombre)}</strong>
     ${destacado(o) ? `<span class="mj-hueco-dano">${escapar(destacado(o))}</span>` : ""}
     ${datosDe(o) ? `<span>${escapar(datosDe(o))}</span>` : ""}${mod ? `<span>${mod}</span>` : ""}
@@ -67,7 +68,7 @@ function htmlAccion(ctx, lista) {
   }
   if (mia) botones.unshift(`<button type="button" class="mj-boton-fino" data-accion="devolver" data-unidad="${escapar(mia)}" ${ocupado ? "disabled" : ""}>Devolver</button>`);
   const motivo = mia ? "Es tuyo hasta que tu DJ cierre el reparto." : plan.ok ? "" : `${plan.motivo}${plan.dejar?.length ? ". ¿Qué dejas a cambio?" : "."}`;
-  return `<div class="mj-botin-elegido"><strong>${escapar(o.nombre)}</strong>${o.especial ? `<div class="mj-botin-texto">${formatearTexto(o.especial)}</div>` : ""}
+  return `<div class="mj-botin-elegido">${o.imagen ? `<img src="${escapar(o.imagen)}" alt="" style="display:block;max-width:100%;max-height:200px;object-fit:contain;margin:0 auto 8px">` : ""}<strong>${escapar(o.nombre)}</strong>${o.especial ? `<div class="mj-botin-texto">${formatearTexto(o.especial)}</div>` : ""}
     ${motivo ? `<p class="mj-suave">${escapar(motivo)}</p>` : ""}</div>
     <div class="mj-fila-botones" data-otra="${otra ? 1 : 0}">${botones.join("")}</div>`;
 }

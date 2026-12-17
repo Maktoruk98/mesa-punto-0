@@ -1,5 +1,6 @@
 // Vista del DJ › Objetos: preparar los botines que luego se enseñan en La Mesa para que los jugadores se repartan.
 // Datos: botines/{id}: { nombre, nota, objetos: [...] } (solo DJ). Cómo es cada objeto: js/botin.js.
+import { htmlFoto } from "./foto-enemigo.js";
 import { auth, db, DJ_UID, escapar } from "./firebase.js";
 import { RASGOS_PJ } from "./biblioteca.js";
 import { CLASES, MAX_UNIDADES } from "./botin.js";
@@ -28,6 +29,7 @@ function htmlObjeto(o, i) {
       ${o.clase === "arma" ? `${s("Hueco", "tipo", [["principal", "Principal"], ["secundaria", "Secundaria (o escudo)"]])}${s("Carga", "carga", ["Una mano", "Dos manos"])}${c("Daño", "dano", "text", 'placeholder="d8+2 físico"')}${s("Rasgo", "rasgo", RASGOS_PJ, "—")}${s("Alcance", "alcance", ALCANCES, "—")}${c("Suma a la Armadura", "mod.armadura", "number")}${c("Suma a la Evasión", "mod.evasion", "number")}` : ""}
       ${o.clase === "armadura" ? `${c("Puntuación", "puntuacion", "number")}${c("Umbral Mayor base", "umbralMayor", "number")}${c("Umbral Severo base", "umbralGrave", "number")}` : ""}
     </div>
+    ${htmlFoto(`data-i="${i}" data-prop="imagen"`, o.imagen, "Foto del objeto")}
     <label>${o.clase === "objeto" ? "Para qué sirve (opcional)" : "Rasgo especial (opcional)"}<textarea data-i="${i}" data-prop="especial" rows="2">${escapar(o.especial || "")}</textarea></label>
     <button type="button" class="pequeno fantasma" data-quitar="${i}">Quitar ${escapar(o.nombre || "esto")}</button>
   </div>`;
