@@ -2,7 +2,8 @@
 // que el DJ reparte: se apuntan en el inventario de la ficha y el jugador recibe un aviso; si se quiere,
 // toda la mesa ve «Fulano ha obtenido…»).
 // Datos: mensajes/{id}: { de: 'dj'|uid, para: uid|'todos'|'dj', texto, autor, tipo: 'mensaje'|'objeto', en, leido, leidoDJ }
-//        dj/objetos: { lista: [{ id, nombre, descripcion }] } (solo DJ)
+//        dj/objetos: { lista: [{ id, nombre, descripcion, imagen }] } (solo DJ)
+import { htmlFoto } from "./foto-enemigo.js";
 import { auth, db, DJ_UID, escapar } from "./firebase.js";
 import { registrar } from "./comun.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -127,6 +128,7 @@ function pintarObjetos() {
       <h3>Catálogo</h3>
       ${objetos.length ? `<ul class="amb-lista objetos-lista">${objetos.map((o) => `
         <li>
+          <span class="foto-objeto-cat" data-foto-objeto="${o.id}">${htmlFoto('data-imagen-objeto', o.imagen, o.imagen ? "Cambiar foto" : "Poner foto", 240)}</span>
           <span><strong>${escapar(o.nombre)}</strong>${o.descripcion ? `<small class="suave"> ${escapar(o.descripcion)}</small>` : ""}</span>
           <span class="amb-acciones">
             <select data-para="${o.id}" aria-label="A quién se lo das">${opciones || '<option value="">Nadie tiene personaje</option>'}</select>
@@ -141,6 +143,7 @@ function pintarObjetos() {
       <form class="amb-form" data-form="objeto">
         <input name="nombre" placeholder="Nombre (Botiquín)" required>
         <input name="descripcion" placeholder="Descripción corta (opcional)">
+        ${htmlFoto('name="imagen"', "", "Foto (opcional)", 240)}
         <button type="submit">Añadir</button>
       </form>
       <p class="suave">Al darlo, se apunta en los objetos de su ficha y le llega un aviso en la Mesa.</p>
@@ -183,11 +186,17 @@ function enlazarObjetos() {
     if (b.dataset.dar) dar(b.dataset.dar);
     else if (b.dataset.borrarObjeto) guardarObjetos(objetos.filter((o) => o.id !== b.dataset.borrarObjeto));
   });
+  // Foto de un objeto del catálogo: se guarda en cuanto se elige o se quita.
+  caja.addEventListener("input", (e) => {
+    const z = e.target.closest("[data-foto-objeto]");
+    if (!z || !e.target.matches("[data-imagen-objeto]")) return;
+    guardarObjetos(objetos.map((o) => o.id === z.dataset.fotoObjeto ? { ...o, imagen: e.target.value } : o));
+  });
   caja.addEventListener("submit", (e) => {
     if (!e.target.matches('[data-form="objeto"]')) return;
     e.preventDefault();
     const f = new FormData(e.target);
-    const o = { id: nuevoId("o"), nombre: String(f.get("nombre")).trim(), descripcion: String(f.get("descripcion")).trim() };
+    const o = { id: nuevoId("o"), nombre: String(f.get("nombre")).trim(), descripcion: String(f.get("descripcion")).trim(), imagen: String(f.get("imagen") || "") };
     if (o.nombre) guardarObjetos([...objetos, o]);
   });
 }
