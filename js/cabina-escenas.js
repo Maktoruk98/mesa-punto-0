@@ -2,6 +2,7 @@
 // Escenas: las que preparas en la Vista del DJ (Mis escenas › Escenas). Aquí se lanzan de verdad: cada cosa con
 // su «Sacar», o todo lo marcado con «Lanzar todo». Del mundo y Recursos no se lanzan: se abren en ventanas
 // para consultarlos (cada uno en su ventana, o todos juntos en una flotante que queda siempre encima).
+// Debajo, el progreso de la campaña (dj/progreso), que solo ves tú y puedes ir marcando.
 // Notas: apuntes rápidos mientras juegas. Se guardan en notasPartida y se consultan en Mis escenas.
 import { db, escapar, formatearTexto } from "./firebase.js";
 import { registrarCapa, cabeza, refrescarCapa, errorEnCapa } from "./mesa-capas.js";
@@ -19,6 +20,9 @@ const ETQ = { fondo: "Fondo", video: "Vídeo", musica: "Música", efecto: "Efect
 
 let escenas = null, abierta = null, sacados = new Set(), ocupado = false, dicho = "";
 let notasPartida = [];
+let progreso = { partes: [] };
+const ESTADOS = { pendiente: "Pendiente", "en-curso": "En curso", hecho: "Hecho", descartado: "Descartado" };
+const SIGUIENTE = { pendiente: "en-curso", "en-curso": "hecho", hecho: "descartado", descartado: "pendiente" };
 let escuchando = false;
 
 function escuchar() {
@@ -28,6 +32,7 @@ function escuchar() {
     escenas = {}; s.forEach((d) => { escenas[d.id] = d.data(); });
     refrescarCapa();
   }, () => { escenas = {}; refrescarCapa(); });
+  onSnapshot(doc(db, "dj", "progreso"), (s) => { progreso = (s.exists() && s.data()) || { partes: [] }; progreso.partes ||= []; refrescarCapa(); }, () => {});
   onSnapshot(query(collection(db, "notasPartida"), orderBy("en", "desc"), limit(8)), (s) => {
     notasPartida = s.docs.map((d) => ({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) }));
     refrescarCapa();
@@ -144,6 +149,24 @@ async function abrirTodosFlotante(e) {
   } catch { errorEnCapa("No se ha podido abrir la ventana flotante."); }
 }
 
+/* ---------- progreso de la campaña: a la vista en la Cabina, solo para ti ---------- */
+
+function htmlProgreso() {
+  const partes = progreso.partes.filter((p) => (p.objetivos || []).length);
+  if (!partes.length) return "";
+  return `<p class="mj-etq cb-esc-sep">Progreso de la campaña</p>${partes.map((p, ip) => `<p class="mj-suave cb-prog-parte">${escapar(p.nombre || "Parte")}</p>
+    ${(p.objetivos || []).map((o, io) => `<div class="mj-fila-hab quieta cb-prog ${escapar(o.estado || "pendiente")}"><span><strong>${escapar(o.texto || "Objetivo sin texto")}</strong></span>
+      <button type="button" class="mj-boton-fino" data-accion="estado-objetivo" data-parte="${progreso.partes.indexOf(p)}" data-i="${io}" title="Cambiar estado">${ESTADOS[o.estado] || "Pendiente"}</button></div>`).join("")}`).join("")}`;
+}
+
+async function cambiarEstado(ip, io) {
+  const partes = structuredClone(progreso.partes);
+  const o = partes[ip]?.objetivos?.[io];
+  if (!o) return;
+  o.estado = SIGUIENTE[o.estado] || "pendiente";
+  await setDoc(doc(db, "dj", "progreso"), { ...progreso, partes }).catch(() => errorEnCapa("No se ha podido cambiar el estado."));
+}
+
 /* ---------- la herramienta Escenas ---------- */
 
 function htmlLista() {
@@ -181,7 +204,7 @@ registrarCapa("escenasDJ", {
   pintar: () => {
     const e = abierta && escenas?.[abierta];
     return `${cabeza(e ? e.nombre || "Escena" : "Escenas", e ? "Saca cada cosa cuando toque" : "Elige la escena que vas a jugar")}
-      <div class="mj-usar una"><section>${e ? htmlEscena(abierta, e) : htmlLista()}<p class="mj-error-mini" data-error role="alert"></p></section></div>`;
+      <div class="mj-usar una"><section>${e ? htmlEscena(abierta, e) : htmlLista()}${htmlProgreso()}<p class="mj-error-mini" data-error role="alert"></p></section></div>`;
   },
   alAbrir: () => { escuchar(); },
   acciones: {
@@ -193,7 +216,8 @@ registrarCapa("escenasDJ", {
       sacar(cosasDe(e, ORDEN).filter((x) => x.auto && !sacados.has(`${abierta}:${x.id}`)).map((x) => x.id), e, abierta);
     },
     "abrir-recurso": (b) => { const e = escenas?.[abierta]; const x = e && cosasDe(e, CONSULTA).find((y) => y.id === b.dataset.cosa); if (x) abrirUno(x); },
-    "abrir-recursos": () => { const e = escenas?.[abierta]; if (e) abrirTodosFlotante(e); }
+    "abrir-recursos": () => { const e = escenas?.[abierta]; if (e) abrirTodosFlotante(e); },
+    "estado-objetivo": (b) => cambiarEstado(Number(b.dataset.parte), Number(b.dataset.i))
   }
 });
 

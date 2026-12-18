@@ -218,3 +218,7 @@ body.cabina[data-capa]:not([data-capa=""]) .cb-siguiente { display: none; }
 .cb-nota-form textarea { width: 100%; box-sizing: border-box; min-height: 84px; resize: vertical; }
 .cb-nota-escena { margin: 6px 0 12px; }
 .cb-nota-texto { white-space: pre-wrap; font-weight: 500; }
+.cb-prog-parte { margin: 10px 0 4px; font-weight: 700; }
+.cb-prog.hecho strong { text-decoration: line-through; opacity: .6; }
+.cb-prog.descartado strong { opacity: .4; }
+.cb-prog.en-curso strong { color: var(--j-acento-vivo, #cabdff); }
