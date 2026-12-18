@@ -258,7 +258,7 @@ body.vista[data-seccion="mapa"]::before { content: none; }
 .inicio-icono { display: grid; place-items: center; width: 60px; height: 60px; margin-bottom: auto; border-radius: 16px; background: #00000033; box-shadow: inset 0 1px 0 #ffffff40; }
 .inicio-nombre { margin-top: var(--e-4); font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
 .inicio-sub { font-size: var(--t-s); color: #ffffffcc; line-height: 1.35; }
-body.vista[data-seccion="inicio"] .app { grid-template-rows: 56px 0 minmax(0, 1fr); }
+body.vista[data-seccion="inicio"] .app { grid-template-rows: 56px minmax(0, 1fr); }
 body.vista[data-seccion="inicio"] .barra-secciones { display: none; }
 
 /* la campana: chats y puente */
