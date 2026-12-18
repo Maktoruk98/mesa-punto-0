@@ -1,0 +1,67 @@
+/* Mis escenas › Escenas (creador) y Objetos en cuadrícula. Mismo acabado que la Vista del DJ: metal, cristal y violeta. */
+
+.vista .esc-rejilla { display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); gap: var(--e-4); align-items: start; }
+@media (max-width: 860px) { .vista .esc-rejilla { grid-template-columns: minmax(0, 1fr); } }
+.vista .esc-rejilla > .panel, .vista .esc-notas-caja { background: var(--v-panel); box-shadow: var(--v-bisel), 0 8px 22px #00000066; padding: var(--e-4); }
+.vista .esc-lista-cab { display: flex; justify-content: space-between; align-items: center; gap: var(--e-2); margin-bottom: var(--e-3); }
+.vista .esc-lista-cab h3, .vista .esc-notas-caja h3 { margin: 0; font-size: var(--t-l); }
+.vista .esc-lista { max-height: none; }
+.vista .esc-sucio { color: var(--c-aviso); font-weight: 600; }
+
+.vista .esc-vacio { padding: var(--e-5); text-align: center; }
+.vista .esc-editor-cab { margin-bottom: var(--e-4); }
+.vista .esc-nombre { display: flex; flex-direction: column; gap: 4px; }
+.vista .esc-nombre input { font-size: 22px; font-weight: 800; letter-spacing: -.01em; min-height: 48px; }
+.vista .lbl-mini, .vista .esc-sel-tit { font-size: var(--t-xs); text-transform: uppercase; letter-spacing: .06em; color: var(--c-tenue); font-weight: 700; margin: 0; }
+.vista .esc-sel-tit { margin: var(--e-2) 0 4px; }
+
+.vista .esc-cajones { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--e-3); }
+.vista .esc-cajon { display: flex; flex-direction: column; gap: var(--e-2); padding: var(--e-3) var(--e-4) var(--e-4); border-radius: var(--r-caja); background: #07060e66; box-shadow: var(--v-bisel); }
+.vista .esc-cajon header h4 { margin: 0; font-size: var(--t-l); }
+.vista .esc-cajon header p { margin: 2px 0 0; font-size: var(--t-s); }
+.vista .esc-anadir { align-self: flex-start; }
+.vista .esc-cosas, .vista .esc-opciones, .vista .esc-notas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.vista .esc-cosa { display: flex; align-items: center; gap: var(--e-2); flex-wrap: wrap; padding: 8px 10px; border-radius: var(--r-control); background: #07060e99; box-shadow: inset 0 2px 7px #000000a6, inset 0 0 0 1px #b9a8ff1f; }
+.vista .esc-cosa-nombre { flex: 1 1 120px; min-width: 0; overflow-wrap: anywhere; }
+.vista .esc-cosa input[type="number"] { width: 64px; min-height: 32px; }
+.vista .esc-etq { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--c-tenue); }
+.vista button.esc-chip { min-height: 28px; padding: 0 10px; border-radius: 999px; font-size: var(--t-xs); background: #07060e; box-shadow: inset 0 0 0 1px #b9a8ff33; color: var(--c-tenue); }
+.vista button.esc-chip[aria-pressed="true"] { background: #2b2158; box-shadow: inset 0 0 0 1px #9a82ff80; color: #cabdff; }
+
+.vista .esc-selector { display: flex; flex-direction: column; gap: 4px; padding: var(--e-2); border-radius: var(--r-control); background: #07060e; box-shadow: inset 0 0 0 1px #b9a8ff33; }
+.vista .esc-opciones { max-height: 260px; overflow-y: auto; }
+.vista .esc-opciones button { width: 100%; display: flex; gap: var(--e-2); align-items: baseline; text-align: left; background: none; box-shadow: none; border: 0; min-height: 36px; padding: 6px 8px; font-weight: 500; }
+.vista .esc-opciones button:hover:not(:disabled) { background: #ffffff12; filter: none; }
+.vista .esc-nuevo { display: flex; flex-direction: column; gap: 6px; }
+.vista .esc-nota { margin: 0; font-size: var(--t-s); }
+.vista .esc-ir { color: var(--c-acento-vivo); }
+
+.vista .esc-pie { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--e-3); margin-top: var(--e-4); padding-top: var(--e-3); border-top: 1px solid #b9a8ff1f; }
+.vista .esc-guardar { display: flex; align-items: center; gap: var(--e-3); }
+
+.vista .esc-notas-caja { display: flex; flex-direction: column; gap: var(--e-3); }
+.vista .esc-notas li { padding: var(--e-2) var(--e-3); border-radius: var(--r-control); background: #07060e99; }
+.vista .esc-notas p { margin: 4px 0 0; white-space: pre-wrap; }
+.vista .esc-notas-cab { display: flex; justify-content: space-between; align-items: center; gap: var(--e-2); font-size: var(--t-s); }
+
+/* ---------- Objetos en cuadrícula ---------- */
+.vista .obj-rejilla { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); gap: var(--e-4); align-items: start; }
+@media (max-width: 900px) { .vista .obj-rejilla { grid-template-columns: minmax(0, 1fr); } }
+.vista .obj-filtros { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: var(--e-3); }
+.vista .obj-filtros input[type="search"] { flex: 1 1 180px; max-width: 280px; }
+.vista .obj-filtros button { min-height: 36px; }
+.vista .obj-filtros button[aria-pressed="true"] { background: var(--v-metal); box-shadow: var(--v-bisel), 0 4px 12px #00000073; }
+.vista .obj-casillas { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--e-3); }
+.vista button.obj-casilla { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px; min-height: 170px; border-radius: var(--r-caja); background: var(--v-panel); box-shadow: var(--v-bisel), 0 6px 16px #00000066; text-align: center; font-weight: 600; }
+.vista button.obj-casilla[aria-pressed="true"] { box-shadow: inset 0 0 0 2px #9a82ff, 0 6px 16px #00000066; }
+.vista .obj-foto { display: grid; place-items: center; width: 100%; height: 104px; border-radius: 10px; background: #07060e99; overflow: hidden; color: #57547c; }
+.vista .obj-foto img { width: 100%; height: 100%; object-fit: contain; }
+.vista .obj-casilla small { color: var(--c-tenue); font-weight: 500; font-size: var(--t-xs); }
+.vista button.obj-casilla.nueva { border: 1px dashed #b9a8ff4d; background: transparent; color: var(--c-tenue); justify-content: center; }
+.vista .obj-detalle { background: var(--v-panel); box-shadow: var(--v-bisel), 0 8px 22px #00000066; padding: var(--e-4); display: flex; flex-direction: column; gap: var(--e-3); position: sticky; top: 0; }
+.vista .obj-detalle .obj-foto { height: 200px; }
+.vista .obj-detalle h3 { margin: 0; font-size: var(--t-xl); }
+.vista .obj-datos { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; font-size: var(--t-s); }
+.vista .obj-datos dt { color: var(--c-tenue); }
+.vista .obj-datos dd { margin: 0; }
+.vista .obj-detalle form, .vista .obj-dar { display: flex; flex-direction: column; gap: 6px; }

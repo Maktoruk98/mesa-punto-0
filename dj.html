@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="css/mesa-pro.css">
   <link rel="stylesheet" href="css/vista-dj.css">
   <link rel="stylesheet" href="css/vista-acabado.css">
+  <link rel="stylesheet" href="css/escenas.css">
 </head>
 <body class="pro vista">
   <div class="app">
@@ -52,6 +53,7 @@
           <button type="button" role="tab" aria-selected="true" data-seccion="inicio"><span class="rail-texto">Inicio</span></button>
         </div>
         <div class="grupo-secciones" role="presentation" data-grupo="escenas" hidden>
+          <button type="button" role="tab" aria-selected="false" data-seccion="escenas"><span class="rail-texto">Escenas</span></button>
           <button type="button" role="tab" aria-selected="false" data-seccion="mesa"><span class="rail-texto">Partida</span></button>
           <button type="button" role="tab" aria-selected="false" data-seccion="combates"><span class="rail-texto">Combates</span></button>
           <button type="button" role="tab" aria-selected="false" data-seccion="progreso"><span class="rail-texto">Progreso</span></button>
@@ -167,7 +169,7 @@
       <div class="inicio-cuadros">
         <button type="button" class="inicio-cuadro" data-ir-espacio="escenas" style="--c1:#8f74ff;--c2:#3b2a8a">
           <span class="inicio-icono"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16v10H4zM4 9l3-5h3l-3 5M10 4h3l-3 5M16 4h3l-3 5"></path></svg></span>
-          <span class="inicio-nombre">Mis escenas</span><span class="inicio-sub">Partida, combates, progreso y notas</span>
+          <span class="inicio-nombre">Mis escenas</span><span class="inicio-sub">Escenas, partida, combates, progreso y notas</span>
         </button>
         <button type="button" class="inicio-cuadro" data-ir-espacio="personajes" style="--c1:#3cc9b0;--c2:#0f5a4f">
           <span class="inicio-icono"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4-6 8-6s7 2 8 6"></path></svg></span>
@@ -186,6 +188,11 @@
           <span class="inicio-nombre">Multimedia</span><span class="inicio-sub">Sonidos, imágenes y vídeos</span>
         </button>
       </div>
+    </section>
+
+    <section class="oculto" id="seccion-escenas" aria-labelledby="titulo-escenas" style="display:flex;flex-direction:column;gap:14px">
+      <header class="titular"><h2 id="titulo-escenas">Escenas</h2><p class="suave">Prepara cada escena con lo que vas a necesitar. Aquí solo se prepara y se consulta: se lanza desde la Cabina, cuando juegas.</p></header>
+      <div id="escenas-panel"></div>
     </section>
 
     <section class="oculto" id="seccion-mesa" aria-label="Partida" style="display:flex;flex-direction:column;gap:14px">
@@ -497,5 +504,6 @@
   <script type="module" src="js/botines-dj.js"></script>
   <script type="module" src="js/notas-dj.js"></script>
   <script type="module" src="js/guion-escena-dj.js"></script>
+  <script type="module" src="js/escenas-dj.js"></script>
 </body>
 </html>
