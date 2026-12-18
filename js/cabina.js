@@ -16,6 +16,7 @@ import { elegirJugador } from "./mesa-jugadores.js";
 import "./mesa-ficha.js";
 import "./mesa-equipo.js";
 import "./mesa-botin.js";
+import { ponerEscenaActual } from "./cabina-escenas.js";
 import {
   derrotado, verEnemigo, guionActual, ponerGuion, escucharGuion, siguientePaso, ponerMensajes, alCerrarMesa
 } from "./cabina-capas.js";
@@ -358,6 +359,7 @@ iniciarCapas(() => ({
 
 function iniciar(uid) {
   e.uid = uid;
+  ponerEscenaActual(() => e.mesa?.escena?.titulo || "");
   enlazar();
   escucharGuion(pintarGuion);
   seguirUltimo();

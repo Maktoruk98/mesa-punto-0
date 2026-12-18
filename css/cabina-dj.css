@@ -204,3 +204,17 @@ body.cabina[data-capa]:not([data-capa=""]) .cb-siguiente { display: none; }
   .cb-siguiente { position: static; transform: none; margin: auto 16px 0; max-width: none; justify-content: space-between; }
   .cb-sonido { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Escenas y Notas de partida */
+.cabina .mj-herramienta[data-capa="escenasDJ"] .mj-herramienta-aro::before { background-image: url(../img/dj/escena-off.webp); } .cabina .mj-herramienta[data-capa="escenasDJ"] .mj-herramienta-aro::after { background-image: url(../img/dj/escena-on.webp); }
+.cabina .mj-herramienta[data-capa="notasPartidaDJ"] .mj-herramienta-aro::before { background-image: url(../img/mesa/notas-off.webp); } .cabina .mj-herramienta[data-capa="notasPartidaDJ"] .mj-herramienta-aro::after { background-image: url(../img/mesa/notas-on.webp); }
+.cabina .mj-herramienta { flex-basis: 66px; }
+.cb-esc-cab { justify-content: space-between; margin-bottom: 8px; }
+.cb-esc-cosa.fuera strong { opacity: .7; }
+.cb-esc-hecho { font-size: var(--t-xs); font-weight: 700; color: var(--j-acento-vivo, #cabdff); white-space: nowrap; }
+.cb-esc-sep { display: block; margin: 16px 0 6px; }
+.cb-esc-dicho { margin-top: 10px; }
+.cb-nota-form { display: flex; flex-direction: column; gap: 8px; }
+.cb-nota-form textarea { width: 100%; box-sizing: border-box; min-height: 84px; resize: vertical; }
+.cb-nota-escena { margin: 6px 0 12px; }
+.cb-nota-texto { white-space: pre-wrap; font-weight: 500; }
