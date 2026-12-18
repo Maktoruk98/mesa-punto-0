@@ -15,12 +15,14 @@
 <body class="pro vista">
   <div class="app">
     <header class="app-cabecera">
-      <a class="app-marca" href="#mesa" aria-label="Punto 0: ir a Partida"><span class="app-logo" aria-hidden="true"><img src="img/dj/miedo.webp" alt=""></span><span class="logotipo">Punto 0</span></a>
+      <a class="app-marca" href="#inicio" aria-label="Punto 0: ir al Inicio"><span class="app-logo" aria-hidden="true"><img src="img/dj/miedo.webp" alt=""></span><span class="logotipo">Punto 0</span></a>
       <nav class="espacios" id="espacios" aria-label="Espacios">
-        <button type="button" data-espacio="juego" aria-pressed="true" title="Tecla 1">En juego<span class="aviso-espacio oculto" data-aviso></span></button>
-        <button type="button" data-espacio="personajes" aria-pressed="false" title="Tecla 2">Personajes<span class="aviso-espacio oculto" data-aviso></span></button>
-        <button type="button" data-espacio="preparar" aria-pressed="false" title="Tecla 3">Preparar<span class="aviso-espacio oculto" data-aviso></span></button>
-        <button type="button" data-espacio="cuaderno" aria-pressed="false" title="Tecla 4">Cuaderno<span class="aviso-espacio oculto" data-aviso></span></button>
+        <button type="button" data-espacio="inicio" aria-pressed="true" title="Tecla 1">Inicio<span class="aviso-espacio oculto" data-aviso></span></button>
+        <button type="button" data-espacio="escenas" aria-pressed="false" title="Tecla 2">Mis escenas<span class="aviso-espacio oculto" data-aviso></span></button>
+        <button type="button" data-espacio="personajes" aria-pressed="false" title="Tecla 3">Personajes<span class="aviso-espacio oculto" data-aviso></span></button>
+        <button type="button" data-espacio="objetos" aria-pressed="false" title="Tecla 4">Objetos<span class="aviso-espacio oculto" data-aviso></span></button>
+        <button type="button" data-espacio="mundo" aria-pressed="false" title="Tecla 5">Mundo<span class="aviso-espacio oculto" data-aviso></span></button>
+        <button type="button" data-espacio="multimedia" aria-pressed="false" title="Tecla 6">Multimedia<span class="aviso-espacio oculto" data-aviso></span></button>
       </nav>
       <div class="buscador" role="search">
         <input id="buscador" type="search" autocomplete="off" spellcheck="false"
@@ -29,6 +31,7 @@
         <kbd class="buscador-atajo" aria-hidden="true">/</kbd>
         <div id="buscador-resultados" class="buscador-resultados oculto" aria-live="polite"></div>
       </div>
+      <button type="button" class="campana" id="campana" aria-label="Avisos: chats y puente" title="Chats y puente"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg><span class="aviso-espacio oculto" id="campana-aviso"></span></button>
       <a class="app-enlace app-enlace-mesa" href="cabina.html" title="Jugadores, enemigos, Miedo, cuenta atrás y guion en grande, con atajos de teclado">Abrir la Cabina</a>
       <details class="menu-mas" id="menu-mas">
         <summary aria-label="Más opciones">Más</summary>
@@ -37,7 +40,7 @@
           <button id="salir" type="button" class="menu-mas-opcion">Cerrar sesión</button>
           <dl class="menu-mas-atajos">
             <div><dt><kbd>/</kbd></dt><dd>Buscar o ir a una sección</dd></div>
-            <div><dt><kbd>1</kbd> a <kbd>4</kbd></dt><dd>Cambiar de espacio; repite para pasar de pestaña</dd></div>
+            <div><dt><kbd>1</kbd> a <kbd>6</kbd></dt><dd>Cambiar de espacio; repite para pasar de pestaña</dd></div>
           </dl>
         </div>
       </details>
@@ -45,32 +48,39 @@
 
     <div class="barra-secciones">
       <nav class="pestanas secciones" id="secciones" role="tablist" aria-label="Secciones">
-        <div class="grupo-secciones" role="presentation" data-grupo="juego">
-          <button type="button" role="tab" aria-selected="true" data-seccion="mesa"><span class="rail-texto">Partida</span></button>
-          <button type="button" role="tab" aria-selected="false" data-seccion="sonidos"><span class="rail-texto">Sonidos</span></button>
-          <button type="button" role="tab" aria-selected="false" data-seccion="multimedia"><span class="rail-texto">Multimedia</span></button>
-          <button type="button" role="tab" aria-selected="false" data-seccion="chats"><span class="rail-texto">Chats</span> <span id="chats-contador" class="contador-puente oculto">0</span></button>
-          <button type="button" role="tab" aria-selected="false" data-seccion="objetos"><span class="rail-texto">Objetos</span></button>
+        <div class="grupo-secciones" role="presentation" data-grupo="inicio">
+          <button type="button" role="tab" aria-selected="true" data-seccion="inicio"><span class="rail-texto">Inicio</span></button>
+        </div>
+        <div class="grupo-secciones" role="presentation" data-grupo="escenas" hidden>
+          <button type="button" role="tab" aria-selected="false" data-seccion="mesa"><span class="rail-texto">Partida</span></button>
+          <button type="button" role="tab" aria-selected="false" data-seccion="combates"><span class="rail-texto">Combates</span></button>
+          <button type="button" role="tab" aria-selected="false" data-seccion="progreso"><span class="rail-texto">Progreso</span></button>
+          <button type="button" role="tab" aria-selected="false" data-seccion="notas"><span class="rail-texto">Notas</span></button>
         </div>
         <div class="grupo-secciones" role="presentation" data-grupo="personajes" hidden>
           <button type="button" role="tab" aria-selected="false" data-seccion="fichas"><span class="rail-texto">Fichas</span></button>
           <button type="button" role="tab" aria-selected="false" data-seccion="solicitudes"><span class="rail-texto">Solicitudes</span> <span id="solicitudes-contador" class="contador-puente oculto">0</span></button>
           <button type="button" role="tab" aria-selected="false" data-seccion="historial"><span class="rail-texto">Historial</span></button>
           <button type="button" role="tab" aria-selected="false" data-seccion="usuarios"><span class="rail-texto">Usuarios</span></button>
+          <button type="button" role="tab" aria-selected="false" data-seccion="biblioteca"><span class="rail-texto">Cartas y enemigos</span></button>
         </div>
-        <div class="grupo-secciones" role="presentation" data-grupo="preparar" hidden>
+        <div class="grupo-secciones" role="presentation" data-grupo="objetos" hidden>
+          <button type="button" role="tab" aria-selected="false" data-seccion="objetos"><span class="rail-texto">Objetos</span></button>
+        </div>
+        <div class="grupo-secciones" role="presentation" data-grupo="mundo" hidden>
           <button type="button" role="tab" aria-selected="false" data-seccion="mundo"><span class="rail-texto">Mundo</span></button>
           <button type="button" role="tab" aria-selected="false" data-seccion="mapa"><span class="rail-texto">Mapa</span></button>
-          <button type="button" role="tab" aria-selected="false" data-seccion="biblioteca"><span class="rail-texto">Biblioteca</span></button>
         </div>
-        <div class="grupo-secciones" role="presentation" data-grupo="cuaderno" hidden>
-          <button type="button" role="tab" aria-selected="false" data-seccion="notas"><span class="rail-texto">Notas</span></button>
-          <button type="button" role="tab" aria-selected="false" data-seccion="progreso"><span class="rail-texto">Progreso</span></button>
-          <button type="button" role="tab" aria-selected="false" data-seccion="combates"><span class="rail-texto">Combates</span></button>
+        <div class="grupo-secciones" role="presentation" data-grupo="multimedia" hidden>
+          <button type="button" role="tab" aria-selected="false" data-seccion="sonidos"><span class="rail-texto">Sonidos</span></button>
+          <button type="button" role="tab" aria-selected="false" data-seccion="multimedia"><span class="rail-texto">Multimedia</span></button>
+        </div>
+        <div class="grupo-secciones" role="presentation" data-grupo="avisos" hidden>
+          <button type="button" role="tab" aria-selected="false" data-seccion="chats"><span class="rail-texto">Chats</span> <span id="chats-contador" class="contador-puente oculto">0</span></button>
           <button type="button" role="tab" aria-selected="false" data-seccion="puente"><span class="rail-texto">Puente</span> <span id="puente-contador" class="contador-puente oculto">0</span></button>
         </div>
       </nav>
-      <div class="barra-juego" data-solo-grupo="juego">
+      <div class="barra-juego" data-solo-grupo="escenas">
         <button id="amb-mini-rapida" type="button" class="pequeno" title="Botonera de sonidos en miniatura: se queda abierta aunque cambies de sección">Botonera</button>
         <div id="mesa-miedo" class="miedo-contador miedo-dj">
           <button type="button" class="pequeno" data-miedo="-1" aria-label="Gastar 1 de Miedo">−</button>
@@ -152,7 +162,33 @@
       <div id="notas-panel"></div>
     </section>
 
-    <section id="seccion-mesa" aria-label="Partida" style="display:flex;flex-direction:column;gap:14px">
+    <section id="seccion-inicio" aria-labelledby="titulo-inicio" class="inicio">
+      <div><h2 id="titulo-inicio">Hola, Larry</h2><p class="suave">¿Qué vas a tocar hoy?</p></div>
+      <div class="inicio-cuadros">
+        <button type="button" class="inicio-cuadro" data-ir-espacio="escenas" style="--c1:#8f74ff;--c2:#3b2a8a">
+          <span class="inicio-icono"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16v10H4zM4 9l3-5h3l-3 5M10 4h3l-3 5M16 4h3l-3 5"></path></svg></span>
+          <span class="inicio-nombre">Mis escenas</span><span class="inicio-sub">Partida, combates, progreso y notas</span>
+        </button>
+        <button type="button" class="inicio-cuadro" data-ir-espacio="personajes" style="--c1:#3cc9b0;--c2:#0f5a4f">
+          <span class="inicio-icono"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4-6 8-6s7 2 8 6"></path></svg></span>
+          <span class="inicio-nombre">Personajes</span><span class="inicio-sub">Fichas, solicitudes, usuarios y cartas</span>
+        </button>
+        <button type="button" class="inicio-cuadro" data-ir-espacio="objetos" style="--c1:#e8a33d;--c2:#7a4a10">
+          <span class="inicio-icono"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"></path></svg></span>
+          <span class="inicio-nombre">Objetos</span><span class="inicio-sub">Catálogo, arsenal y botines</span>
+        </button>
+        <button type="button" class="inicio-cuadro" data-ir-espacio="mundo" style="--c1:#6fd08c;--c2:#1f6a38">
+          <span class="inicio-icono"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"></path></svg></span>
+          <span class="inicio-nombre">Mundo</span><span class="inicio-sub">Artículos y mapa</span>
+        </button>
+        <button type="button" class="inicio-cuadro" data-ir-espacio="multimedia" style="--c1:#ff8fc0;--c2:#8a2d5a">
+          <span class="inicio-icono"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v12M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM19 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"></path></svg></span>
+          <span class="inicio-nombre">Multimedia</span><span class="inicio-sub">Sonidos, imágenes y vídeos</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="oculto" id="seccion-mesa" aria-label="Partida" style="display:flex;flex-direction:column;gap:14px">
       <div class="mesa-barra">
         <div class="mesa-estado">
           <span id="mesa-luz" class="mesa-luz" aria-hidden="true"></span>

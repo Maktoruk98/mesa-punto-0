@@ -50,7 +50,7 @@ Mesa de juego online para la campaña de Daggerheart **Punto 0**: fichas vivas, 
 | `css/mesa-juego.css` | Estilo de la Mesa |
 | `css/mesa-pro.css`, `img/grano.png`, `img/calles.png` | Estilo común de la Vista del DJ y la Cabina: degradados, grano y plano de calles (las imágenes también las usa la Mesa) |
 | `jugador.html` | Mi ficha (jugador): ficha completa, solicitudes de cambio e historial, con un botón para entrar en La Mesa |
-| `js/navegacion.js`, `css/vista-dj.css` | Vista del DJ: los cuatro espacios (En juego, Personajes, Preparar, Cuaderno) con sus pestañas, teclas 1 a 4, dirección por sección (`dj.html#mapa`, con Atrás y Adelante), lo último abierto y el aspecto propio de esta pantalla |
+| `js/navegacion.js`, `css/vista-dj.css` | Vista del DJ: Inicio con cinco cuadros y seis espacios (Inicio, Mis escenas, Personajes, Objetos, Mundo, Multimedia) con sus pestañas, más la campana (chats y puente), teclas 1 a 6, dirección por sección (`dj.html#mapa`, con Atrás y Adelante), lo último abierto y el aspecto propio de esta pantalla |
 | `js/firebase.js` | Configuración común y utilidades |
 | `js/config.js` | Interruptores generales. `JUGADORES_A_MANO = true`: los jugadores marcan sus recursos a mano y tiran con sus dados; quedan apagados su panel de tiradas, el aviso de Armadura y el daño automático del DJ a personajes |
 | `js/fichas.js` | Creador de fichas del DJ, en cuatro partes (Quién es, Rasgos y valores, Equipo, Cartas y habilidades); se guarda todo a la vez |

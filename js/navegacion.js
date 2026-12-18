@@ -1,8 +1,9 @@
-// Navegación de la Vista del DJ: cuatro espacios con sus secciones.
+// Navegación de la Vista del DJ: seis espacios (Inicio, Mis escenas, Personajes, Objetos, Mundo, Multimedia)
+// con sus secciones, más la campana (chats y puente).
 // - El botón de una sección (data-seccion) sigue siendo quien la abre (dj.js); aquí solo se decide
 //   qué grupo de pestañas se ve, se recuerda la última sección de cada espacio y se lleva la dirección
 //   (dj.html#mapa), para que Atrás, Adelante y recargar funcionen.
-// - Teclas 1 a 4: cambiar de espacio. Repetir la tecla pasa a la sección siguiente.
+// - Teclas 1 a 6: cambiar de espacio. Repetir la tecla pasa a la sección siguiente.
 // - También guarda lo último abierto, para ofrecerlo en el buscador.
 
 const $ = (id) => document.getElementById(id);
@@ -16,7 +17,7 @@ function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(memoria));
 const boton = (seccion) => document.querySelector(`#secciones [data-seccion="${CSS.escape(seccion)}"]`);
 const grupoDe = (b) => b.closest("[data-grupo]").dataset.grupo;
 const seccionesDe = (grupo) => [...document.querySelectorAll(`#secciones [data-grupo="${grupo}"] [data-seccion]`)].map((b) => b.dataset.seccion);
-const actual = () => document.querySelector('#secciones [data-seccion][aria-selected="true"]')?.dataset.seccion || "mesa";
+const actual = () => document.querySelector('#secciones [data-seccion][aria-selected="true"]')?.dataset.seccion || "inicio";
 
 export function irA(seccion) { boton(seccion)?.click(); }
 
@@ -25,7 +26,7 @@ export function listaSecciones() {
   return [...document.querySelectorAll("#secciones [data-seccion]")].map((b) => ({
     id: b.dataset.seccion,
     titulo: b.querySelector(".rail-texto").textContent.trim(),
-    espacio: document.querySelector(`[data-espacio="${grupoDe(b)}"]`).firstChild.textContent.trim()
+    espacio: document.querySelector(`[data-espacio="${grupoDe(b)}"]`)?.firstChild.textContent.trim() || "Avisos"
   }));
 }
 
@@ -57,6 +58,7 @@ function mostrar(seccion) {
   const grupo = grupoDe(b);
   document.querySelectorAll("#secciones [data-grupo]").forEach((g) => { g.hidden = g.dataset.grupo !== grupo; });
   document.querySelectorAll("#espacios [data-espacio]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.espacio === grupo)));
+  $("campana")?.setAttribute("aria-pressed", String(grupo === "avisos"));
   document.querySelectorAll("[data-solo-grupo]").forEach((x) => { x.hidden = x.dataset.soloGrupo !== grupo; });
   document.querySelectorAll("#secciones [data-seccion]").forEach((x) => { x.tabIndex = x === b ? 0 : -1; });
   document.body.dataset.seccion = seccion;
@@ -84,6 +86,10 @@ function pintarAvisos() {
     aviso.textContent = n || "";
     aviso.classList.toggle("oculto", !n);
   });
+  // La campana suma chats y puente.
+  const n = [...document.querySelectorAll('#secciones [data-grupo="avisos"] .contador-puente:not(.oculto)')].reduce((s, c) => s + (Number(c.textContent) || 0), 0);
+  const c = $("campana-aviso");
+  if (c) { c.textContent = n || ""; c.classList.toggle("oculto", !n); }
 }
 
 const deLaDireccion = () => {
@@ -107,9 +113,15 @@ export function iniciarNavegacion() {
     const g = e.target.closest("[data-espacio]")?.dataset.espacio;
     if (g) abrirEspacio(g);
   });
+  // Los cuadros del Inicio y la campana abren su espacio.
+  document.addEventListener("click", (e) => {
+    const g = e.target.closest("[data-ir-espacio]")?.dataset.irEspacio;
+    if (g) abrirEspacio(g);
+  });
+  $("campana")?.addEventListener("click", () => abrirEspacio("avisos"));
 
   const seguirDireccion = () => {
-    const s = deLaDireccion() || "mesa";
+    const s = deLaDireccion() || "inicio";
     if (s === actual()) return;
     desdeHistorial = true;
     irA(s);
