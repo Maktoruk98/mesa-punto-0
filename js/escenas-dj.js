@@ -215,6 +215,8 @@ function poner(k, x) {
 
 async function crearNpc(nombre, descripcion, foto) {
   const npc = { id: nuevoId("npc"), clase: "npc", nombre, descripcion, imagen: foto || "" };
+  // Sin el catálogo cargado no se escribe: se borraría lo que ya hay.
+  if (!Array.isArray(window.__catalogoObjetos)) { aviso = "Todavía se está cargando el catálogo. Prueba otra vez en un momento."; return null; }
   try {
     await setDoc(doc(db, "dj", "objetos"), { lista: [...(window.__catalogoObjetos || []), npc] });
     npcs = [...npcs, npc];
