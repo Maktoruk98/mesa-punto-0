@@ -12,6 +12,7 @@ const nuevoId = (p) => `${p}${Date.now().toString(36)}${Math.random().toString(3
 const ALCANCES = ["Cuerpo a cuerpo", "Muy cercana", "Cercana", "Lejana", "Muy lejana"];
 
 let botines = {};
+let arsenal = []; // datos/arsenal.json: armas, protecciones y equipo listos para añadir a un botín
 let editando = null; // { id, datos }
 let aviso = "";
 
@@ -45,6 +46,7 @@ function pintar() {
         <label>Nota para los jugadores (opcional)<input data-campo="nota" value="${escapar(d.nota || "")}" autocomplete="off"></label></div>
         ${d.objetos.map(htmlObjeto).join("")}
         <div class="amb-botones">${Object.entries(CLASES).map(([v, t]) => `<button type="button" data-anadir="${v}">Añadir ${t.toLowerCase()}</button>`).join("")}</div>
+        ${arsenal.length ? `<div class="amb-botones"><label>Del arsenal<select data-arsenal>${arsenal.map((o) => `<option value="${escapar(o.id)}">${escapar(o.nombre)}</option>`).join("")}</select></label><button type="button" data-del-arsenal>Añadir del arsenal</button></div>` : ""}
         <div class="barra-guardar"><button type="submit" class="principal">Guardar botín</button><button type="button" class="fantasma" data-cancelar>Cancelar</button>
         ${botines[editando.id] ? '<button type="button" class="fantasma" data-borrar>Borrar botín</button>' : ""}<p class="error" role="alert">${escapar(aviso)}</p></div>
       </form></div>`;
@@ -56,7 +58,7 @@ function pintar() {
     ${aviso ? `<p class="amb-aviso" role="alert">${escapar(aviso)}</p>` : ""}
     ${lista.length ? `<ul class="amb-lista objetos-lista">${lista.map(([id, b]) => `<li><span><strong>${escapar(b.nombre)}</strong><small class="suave"> ${escapar((b.objetos || []).map((o) => `${o.cantidad || 1} ${o.nombre}`).join(", "))}</small></span>
       <span class="amb-acciones"><button type="button" data-editar="${escapar(id)}">Editar</button></span></li>`).join("")}</ul>` : ""}
-    <div class="amb-botones"><button type="button" data-nuevo>Preparar un botín</button>${lista.length ? "" : '<button type="button" data-ejemplo>Empezar con el furgón de los Mossos</button>'}</div></div>`;
+    <div class="amb-botones"><button type="button" data-nuevo>Preparar un botín</button><button type="button" data-ejemplo>Cargar el furgón de los Mossos</button></div></div>`;
 }
 
 function abrir(id, datos) { aviso = ""; editando = { id, datos: structuredClone(datos) }; editando.datos.objetos ??= []; pintar(); }
@@ -83,6 +85,12 @@ function enlazar() {
       try { abrir(nuevoId("bt"), await (await fetch("datos/botin-mossos.json")).json()); }
       catch { aviso = "No se ha podido cargar."; pintar(); }
     } else if (d.editar) abrir(d.editar, botines[d.editar]);
+    else if ("delArsenal" in d) {
+      const o = arsenal.find((x) => x.id === caja().querySelector("[data-arsenal]")?.value);
+      if (!o) return;
+      editando.datos.objetos.push({ ...structuredClone(o), id: nuevoId("o"), cantidad: 1 });
+      pintar();
+    }
     else if (d.anadir) {
       const base = { id: nuevoId("o"), clase: d.anadir, cantidad: 1, nombre: "", especial: "" };
       editando.datos.objetos.push(d.anadir === "arma" ? { ...base, tipo: "principal", carga: "Una mano", rasgo: "", alcance: "", dano: "" } : d.anadir === "armadura" ? { ...base, puntuacion: 0, umbralMayor: 0, umbralGrave: 0 } : base);
@@ -116,6 +124,7 @@ onAuthStateChanged(auth, (u) => {
   if (!u || u.uid !== DJ_UID || iniciado || !caja()) return;
   iniciado = true;
   enlazar();
+  fetch("datos/arsenal.json").then((r) => r.json()).then((a) => { arsenal = a.objetos || []; pintar(); }).catch(() => {});
   onSnapshot(collection(db, "botines"), (s) => { botines = {}; s.forEach((d) => { botines[d.id] = d.data(); }); if (!editando) pintar(); }, () => {});
   pintar();
 });
