@@ -37,6 +37,7 @@ export const vacia = () => Object.fromEntries(CAJONES.map((c) => [c.k, []]));
 let escenas = {}, elegida = null, borrador = null, sucio = false, abierto = "", aviso = "", confirmarBorrar = false;
 let bib = { sonidos: [], videos: [] }, adversarios = {}, articulos = {}, botines = {}, notas = {}, npcs = [], notasPartida = [];
 let busqueda = "";
+let filtroPjs = "todos";   // en el cajón de Personajes: todos | enemigos | npcs
 
 const tipoMedio = (url) => /\.(png|jpe?g|webp|gif|avif)(\?|$)/i.test(String(url)) || String(url).startsWith("data:image") ? "imagen" : "video";
 const ordenadas = () => Object.entries(escenas).sort(([, a], [, b]) => (a.orden || 0) - (b.orden || 0) || String(a.nombre).localeCompare(String(b.nombre), "es"));
@@ -60,6 +61,15 @@ function opciones(k) {
   return [];
 }
 
+// Foto y subtítulo de un enemigo o NPC, para las casillas.
+const ICONO_PJ = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4-6 8-6s7 2 8 6"/></svg>';
+function fichaPj(x) {
+  if (x.tipo === "enemigo") { const a = adversarios[x.advId] || {}; return { foto: a.retrato || "", sub: [a.clase, a.tier ? `Tier ${a.tier}` : ""].filter(Boolean).join(" · ") || "Enemigo", datos: a.dificultad != null ? `Dif. ${a.dificultad} · Vida ${a.vida ?? "—"}` : "" }; }
+  const n = npcs.find((o) => o.id === x.npcId) || {};
+  return { foto: n.imagen || "", sub: "NPC", datos: n.descripcion || "" };
+}
+const fotoPj = (f, cls = "obj-foto") => `<span class="${cls}">${f.foto ? `<img src="${escapar(f.foto)}" alt="" loading="lazy">` : ICONO_PJ}</span>`;
+
 const ETQ = { fondo: "Fondo", video: "Vídeo", musica: "Música", efecto: "Efecto", paso: "Paso", enemigo: "Enemigo", npc: "NPC", botin: "Botín", articulo: "Artículo", nota: "Nota", enlace: "Enlace" };
 
 // Lo que hay que crear en otra sección (con un enlace) o aquí mismo (con un formulario corto).
@@ -77,7 +87,7 @@ function htmlNuevo(k) {
       <input name="descripcion" placeholder="Quién es, en una línea (opcional)" aria-label="Descripción del NPC">
       ${htmlFoto('name="foto"', "", "Foto (opcional)", 640)}
       <button type="submit" class="pequeno">Crear NPC</button></form>
-    <p class="suave esc-nota">Los enemigos se crean en ${ir("biblioteca", "Personajes › Cartas y enemigos")}. Los NPCs quedan también en Objetos.</p>`;
+    <p class="suave esc-nota">Los enemigos se crean en ${ir("enemigos", "Personajes › Enemigos")}. Los NPCs quedan también en Objetos.</p>`;
   if (k === "obj") return `<p class="suave esc-nota">Los botines se preparan en ${ir("objetos", "Objetos")} y luego salen aquí.</p>`;
   if (k === "mundo") return `<p class="suave esc-nota">Los artículos se escriben en ${ir("mundo", "Mundo")} y luego salen aquí.</p>`;
   if (k === "rec") return `<form class="esc-nuevo" data-nuevo="enlace">
@@ -108,15 +118,47 @@ function htmlLista() {
 function htmlCosa(k, x, i) {
   const caj = CAJONES.find((c) => c.k === k);
   const det = x.tipo === "enemigo" ? ` ×${x.cantidad || 1}` : "";
+  const mini = (x.tipo === "enemigo" || x.tipo === "npc") ? fotoPj(fichaPj(x), "esc-mini") : "";
   return `<li class="esc-cosa">
-    <span class="esc-etq">${escapar(ETQ[x.tipo] || "")}</span>
+    ${mini}<span class="esc-etq">${escapar(ETQ[x.tipo] || "")}</span>
     <span class="esc-cosa-nombre">${escapar(x.nombre || "")}${det}</span>
     ${x.tipo === "enemigo" ? `<input type="number" min="1" max="12" value="${Number(x.cantidad) || 1}" data-cantidad="${i}" data-cajon="${k}" aria-label="Cuántos ${escapar(x.nombre)}">` : ""}
     ${caj.lanzable ? `<button type="button" class="esc-chip" data-accion="auto" data-cajon="${k}" data-i="${i}" aria-pressed="${!!x.auto}" title="Pulsa para cambiarlo">${x.auto ? "Entra con Lanzar todo" : "Lo saco a mano"}</button>` : ""}
     <button type="button" class="pequeno fantasma" data-accion="quitar" data-cajon="${k}" data-i="${i}" aria-label="Quitar ${escapar(x.nombre)}">×</button></li>`;
 }
 
+// Personajes: casillas con foto, como en Objetos y Enemigos. Se queda abierto para añadir varios.
+function htmlSelectorPjs() {
+  const f = sinTildes(busqueda);
+  const todas = opciones("pjs");
+  const enEscena = {};
+  for (const x of borrador.cajones.pjs || []) { const c = x.advId || x.npcId; enEscena[c] = (enEscena[c] || 0) + (x.tipo === "enemigo" ? Number(x.cantidad) || 1 : 1); }
+  const ops = todas.map((o, j) => ({ ...o, j, f: fichaPj(o) }))
+    .filter((o) => filtroPjs === "todos" || (filtroPjs === "npcs") === (o.tipo === "npc"))
+    .filter((o) => sinTildes(`${o.nombre} ${o.f.sub}`).includes(f));
+  const nEn = todas.filter((o) => o.tipo === "enemigo").length;
+  const filtros = [["todos", `Todos (${todas.length})`], ["enemigos", `Enemigos (${nEn})`], ["npcs", `NPCs (${todas.length - nEn})`]];
+  return `<div class="esc-selector">
+    <div class="esc-pjs-barra">
+      <input type="search" data-buscar-opcion placeholder="Buscar por nombre o tipo…" value="${escapar(busqueda)}" aria-label="Buscar enemigos y NPCs">
+      <div class="obj-filtros">${filtros.map(([id, t]) => `<button type="button" class="pequeno" data-accion="filtro-pjs" data-filtro="${id}" aria-pressed="${filtroPjs === id}">${t}</button>`).join("")}</div>
+    </div>
+    <p class="esc-sel-tit">Pulsa para añadir a la escena</p>
+    ${ops.length ? `<div class="obj-casillas esc-pjs-casillas">${ops.slice(0, 60).map((o) => {
+      const c = o.advId || o.npcId;
+      return `<button type="button" class="obj-casilla" data-accion="poner" data-cajon="pjs" data-j="${o.j}" title="Añadir ${escapar(o.nombre)}">
+        ${fotoPj(o.f)}<span>${escapar(o.nombre)}</span><small>${escapar(o.f.sub)}</small>
+        ${o.f.datos ? `<small class="esc-pjs-datos">${escapar(o.f.datos)}</small>` : ""}
+        ${enEscena[c] ? `<span class="marca en-mesa">En la escena ×${enEscena[c]}</span>` : ""}</button>`; }).join("")}</div>
+      ${ops.length > 60 ? `<p class="suave esc-nota">Salen 60 de ${ops.length}. Usa el buscador para encontrar el resto.</p>` : ""}`
+      : `<p class="suave">${todas.length ? "Nada coincide con la búsqueda." : "No hay nada todavía."}</p>`}
+    <p class="esc-sel-tit">Nuevo</p>
+    ${htmlNuevo("pjs")}
+  </div>`;
+}
+
 function htmlSelector(k) {
+  if (k === "pjs") return htmlSelectorPjs();
   const f = sinTildes(busqueda);
   const todas = opciones(k);
   const ops = todas.map((o, j) => ({ ...o, j })).filter((o) => sinTildes(o.nombre).includes(f));
@@ -138,7 +180,7 @@ function htmlEditor() {
       <label class="esc-nombre"><span class="lbl-mini">Nombre de la escena</span><input id="esc-nombre" value="${escapar(borrador.nombre || "")}" placeholder="El callejón" autocomplete="off"></label>
     </div>
     <div class="esc-cajones">${CAJONES.map((caj) => `
-      <section class="esc-cajon" aria-labelledby="esc-caj-${caj.k}">
+      <section class="esc-cajon${abierto === caj.k && caj.k === "pjs" ? " esc-cajon-ancho" : ""}" aria-labelledby="esc-caj-${caj.k}">
         <header><h4 id="esc-caj-${caj.k}">${caj.t}</h4><p class="suave">${caj.sub}</p></header>
         ${(c[caj.k] || []).length ? `<ul class="esc-cosas">${c[caj.k].map((x, i) => htmlCosa(caj.k, x, i)).join("")}</ul>` : ""}
         <button type="button" class="pequeno esc-anadir" data-accion="abrir" data-cajon="${caj.k}" aria-expanded="${abierto === caj.k}">${abierto === caj.k ? "Cerrar" : caj.k === "guion" ? "Añadir paso" : "Añadir"}</button>
@@ -234,7 +276,13 @@ function enlazar() {
     if (d.accion === "elegir") return elegir(d.id);
     if (!borrador) return;
     if (d.accion === "abrir") { abierto = abierto === k ? "" : k; busqueda = ""; }
-    else if (d.accion === "poner") { poner(k, opciones(k)[Number(d.j)]); abierto = ""; }
+    else if (d.accion === "poner") {
+      const o = opciones(k)[Number(d.j)];
+      const ya = o.tipo === "enemigo" && borrador.cajones[k].find((x) => x.tipo === "enemigo" && x.advId === o.advId);
+      if (ya) { ya.cantidad = Math.min(12, (Number(ya.cantidad) || 1) + 1); marcar(); } else poner(k, o);
+      if (k !== "pjs") abierto = "";
+    }
+    else if (d.accion === "filtro-pjs") filtroPjs = d.filtro;
     else if (d.accion === "quitar") { borrador.cajones[k].splice(Number(d.i), 1); marcar(); }
     else if (d.accion === "auto") { const x = borrador.cajones[k][Number(d.i)]; x.auto = !x.auto; marcar(); }
     else if (d.accion === "guardar") return guardar();

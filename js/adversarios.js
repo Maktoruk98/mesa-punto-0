@@ -273,14 +273,6 @@ function mover(paso) {
 }
 
 export function iniciarAdversarios() {
-  // Subpestañas de la biblioteca: Cartas / Adversarios
-  document.querySelector("#seccion-biblioteca .subpestanas").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-bib]");
-    if (!b) return;
-    document.querySelectorAll(".subpestanas [data-bib]").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
-    for (const sub of ["cartas", "adversarios", "eventos"]) $(`bib-${sub}`)?.classList.toggle("oculto", b.dataset.bib !== sub);
-  });
-
   $("adv-buscar").addEventListener("input", (e) => { busqueda = e.target.value; pintarRejilla(); });
   $("adv-filtros").addEventListener("click", (e) => { const b = e.target.closest("[data-filtro]"); if (b) { filtro = b.dataset.filtro; pintarRejilla(); } });
   $("adv-filtros").addEventListener("change", (e) => { if (e.target.id === "adv-tipo") { tipo = e.target.value; pintarRejilla(); } });
@@ -326,13 +318,13 @@ export function iniciarAdversarios() {
   // Ir a un adversario desde el buscador.
   window.addEventListener("puente:ir", (e) => {
     if (e.detail.coleccion !== "adversarios" || !adversarios[e.detail.id]) return;
-    document.querySelector('.subpestanas [data-bib="adversarios"]')?.click();
+    document.querySelector('#secciones [data-seccion="enemigos"]')?.click();
     abrir(e.detail.id);
   });
 
   // Flechas para pasar de ficha y Escape para volver a la cuadrícula
   document.addEventListener("keydown", (e) => {
-    if (vista !== "ficha" || $("bib-adversarios").classList.contains("oculto") || $("seccion-biblioteca").classList.contains("oculto")) return;
+    if (vista !== "ficha" || $("seccion-enemigos").classList.contains("oculto")) return;
     if (e.target.closest("input, textarea, select")) return;
     if (e.key === "ArrowRight") mover(1);
     else if (e.key === "ArrowLeft") mover(-1);

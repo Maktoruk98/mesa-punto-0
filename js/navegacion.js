@@ -1,9 +1,9 @@
-// Navegación de la Vista del DJ: seis espacios (Inicio, Mis escenas, Personajes, Objetos, Mundo, Multimedia)
+// Navegación de la Vista del DJ: siete espacios (Inicio, Mis escenas, Personajes, Objetos, Mundo, Multimedia, Manual)
 // con sus secciones, más la campana (chats y puente).
 // - El botón de una sección (data-seccion) sigue siendo quien la abre (dj.js); aquí solo se decide
 //   qué grupo de pestañas se ve, se recuerda la última sección de cada espacio y se lleva la dirección
 //   (dj.html#mapa), para que Atrás, Adelante y recargar funcionen.
-// - Teclas 1 a 6: cambiar de espacio. Repetir la tecla pasa a la sección siguiente.
+// - Teclas 1 a 7: cambiar de espacio. Repetir la tecla pasa a la sección siguiente.
 // - También guarda lo último abierto, para ofrecerlo en el buscador.
 
 const $ = (id) => document.getElementById(id);

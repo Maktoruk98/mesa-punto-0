@@ -88,3 +88,6 @@ Fase 1 en construcción. Hecho: acceso, usuarios, biblioteca de cartas, creador 
 ## Licencia del contenido de juego
 
 Este proyecto incluye material del Daggerheart System Reference Document 1.0, © Critical Role, LLC, bajo la Darrington Press Community Gaming License (DPCGL): https://darringtonpress.com/license. La traducción al español es no oficial. Daggerheart y sus marcas pertenecen a Critical Role, LLC. Proyecto no afiliado a Critical Role ni a Darrington Press.
+
+- **Manual** (espacio 7 y cuadro en Inicio): la biblioteca de cartas de dominio y personales, clases, subclases, ascendencias y comunidades (`#seccion-biblioteca`, js/biblioteca.js). Los enemigos viven aparte, en Personajes › Enemigos (`#seccion-enemigos`, js/adversarios.js).
+- **Creador de escenas › Personajes**: enemigos y NPCs en casillas con foto, filtros y buscador; añadir un enemigo que ya está suma uno a la cantidad.

@@ -80,3 +80,15 @@
 .vista .adv-casilla-datos { font-variant-numeric: tabular-nums; }
 .vista .adv-casilla .marca { font-size: 11px; }
 .vista .adv-tipo select { min-height: 36px; }
+
+/* ---------- Creador de escenas: personajes con foto ---------- */
+.vista .esc-pjs-barra { display: flex; gap: var(--e-2); flex-wrap: wrap; align-items: center; }
+.vista .esc-pjs-barra input[type="search"] { flex: 1 1 200px; }
+.vista .esc-pjs-casillas { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); max-height: 460px; overflow-y: auto; padding: 4px; }
+.vista .esc-pjs-casillas .obj-foto img { object-fit: cover; }
+.vista .esc-pjs-datos { font-variant-numeric: tabular-nums; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.vista .esc-pjs-casillas .marca { font-size: 11px; }
+.vista .esc-mini { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 8px; overflow: hidden; display: grid; place-items: center; background: #ffffff0d; color: var(--c-tenue, #9AA5B1); }
+.vista .esc-mini img { width: 100%; height: 100%; object-fit: cover; }
+.vista .esc-mini svg { width: 20px; height: 20px; }
+.vista .esc-cajon-ancho { grid-column: 1 / -1; }

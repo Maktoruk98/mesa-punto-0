@@ -372,8 +372,7 @@ function pintarMesa() {
 }
 
 function irABiblioteca(sub) {
-  document.querySelector('.pestanas [data-seccion="biblioteca"]')?.click();
-  document.querySelector(`.subpestanas [data-bib="${sub}"]`)?.click();
+  document.querySelector(`.pestanas [data-seccion="${sub === "adversarios" ? "enemigos" : "biblioteca"}"]`)?.click();
 }
 
 async function alPulsarMesa(e) {

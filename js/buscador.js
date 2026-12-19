@@ -23,7 +23,7 @@ let activo = -1;
 const GRUPOS = [
   ["ir", "Ir a"],
   ["mundo", "Mundo"], ["personajes", "Fichas"], ["mapa", "Mapa"],
-  ["biblioteca", "Cartas"], ["adversarios", "Adversarios"], ["puente", "Puente (pendiente)"]
+  ["biblioteca", "Manual"], ["adversarios", "Adversarios"], ["puente", "Puente (pendiente)"]
 ];
 const POR_GRUPO = 8;
 
@@ -362,7 +362,7 @@ function abrir(r) {
   if (r.grupo === "mundo") ir("mundo", "mundo", r.id, { capa: r.enSecreto ? "secreto" : "publico" });
   else if (r.grupo === "personajes") ir("fichas", "personajes", r.id);
   else if (r.grupo === "biblioteca") ir("biblioteca", "biblioteca", r.id);
-  else if (r.grupo === "adversarios") ir("biblioteca", "adversarios", r.id);
+  else if (r.grupo === "adversarios") ir("enemigos", "adversarios", r.id);
   else if (r.grupo === "mapa") ir("mapa", "mapa", r.id);
   else if (r.grupo === "puente") {
     if (r.aMundo) ir("mundo", "mundo", `puente:${r.id}`);

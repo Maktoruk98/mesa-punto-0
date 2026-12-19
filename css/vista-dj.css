@@ -188,7 +188,7 @@ body.vista::after { content: none; }
 .vista .chips button, .vista .subpestanas button { min-height: 32px; padding: 0 var(--e-3); border: 0; border-radius: var(--r-control); background: transparent; color: var(--c-tenue); font-size: var(--t-s); font-weight: 600; }
 .vista .chips button:hover:not(:disabled), .vista .subpestanas button:hover:not(:disabled) { background: var(--c-papel-3); color: var(--c-tinta); }
 .vista .chips button[aria-pressed="true"], .vista .subpestanas button[aria-selected="true"], .vista .mundo-capas button[aria-selected="true"][data-capa] { background: var(--c-acento-fondo); color: var(--c-acento-vivo); }
-.vista #seccion-biblioteca > .subpestanas { margin-bottom: var(--e-5); }
+.vista #seccion-enemigos > #bib-adversarios > .panel { padding-top: 0; }
 
 /* Bloques plegables: solo una línea hasta que hacen falta. */
 .vista details.plegado, .vista details.registro, .vista details.mesa-fuera { border-top: 1px solid var(--c-linea); padding: 0; background: none; }

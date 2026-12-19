@@ -24,6 +24,7 @@
         <button type="button" data-espacio="objetos" aria-pressed="false" title="Tecla 4">Objetos<span class="aviso-espacio oculto" data-aviso></span></button>
         <button type="button" data-espacio="mundo" aria-pressed="false" title="Tecla 5">Mundo<span class="aviso-espacio oculto" data-aviso></span></button>
         <button type="button" data-espacio="multimedia" aria-pressed="false" title="Tecla 6">Multimedia<span class="aviso-espacio oculto" data-aviso></span></button>
+        <button type="button" data-espacio="manual" aria-pressed="false" title="Tecla 7">Manual<span class="aviso-espacio oculto" data-aviso></span></button>
       </nav>
       <div class="buscador" role="search">
         <input id="buscador" type="search" autocomplete="off" spellcheck="false"
@@ -64,7 +65,7 @@
           <button type="button" role="tab" aria-selected="false" data-seccion="solicitudes"><span class="rail-texto">Solicitudes</span> <span id="solicitudes-contador" class="contador-puente oculto">0</span></button>
           <button type="button" role="tab" aria-selected="false" data-seccion="historial"><span class="rail-texto">Historial</span></button>
           <button type="button" role="tab" aria-selected="false" data-seccion="usuarios"><span class="rail-texto">Usuarios</span></button>
-          <button type="button" role="tab" aria-selected="false" data-seccion="biblioteca"><span class="rail-texto">Cartas y enemigos</span></button>
+          <button type="button" role="tab" aria-selected="false" data-seccion="enemigos"><span class="rail-texto">Enemigos</span></button>
         </div>
         <div class="grupo-secciones" role="presentation" data-grupo="objetos" hidden>
           <button type="button" role="tab" aria-selected="false" data-seccion="objetos"><span class="rail-texto">Objetos</span></button>
@@ -76,6 +77,9 @@
         <div class="grupo-secciones" role="presentation" data-grupo="multimedia" hidden>
           <button type="button" role="tab" aria-selected="false" data-seccion="sonidos"><span class="rail-texto">Sonidos</span></button>
           <button type="button" role="tab" aria-selected="false" data-seccion="multimedia"><span class="rail-texto">Multimedia</span></button>
+        </div>
+        <div class="grupo-secciones" role="presentation" data-grupo="manual" hidden>
+          <button type="button" role="tab" aria-selected="false" data-seccion="biblioteca"><span class="rail-texto">Manual</span></button>
         </div>
         <div class="grupo-secciones" role="presentation" data-grupo="avisos" hidden>
           <button type="button" role="tab" aria-selected="false" data-seccion="chats"><span class="rail-texto">Chats</span> <span id="chats-contador" class="contador-puente oculto">0</span></button>
@@ -173,7 +177,7 @@
         </button>
         <button type="button" class="inicio-cuadro" data-ir-espacio="personajes" style="--c1:#3cc9b0;--c2:#0f5a4f">
           <span class="inicio-icono"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4-6 8-6s7 2 8 6"></path></svg></span>
-          <span class="inicio-nombre">Personajes</span><span class="inicio-sub">Fichas, solicitudes, usuarios y cartas</span>
+          <span class="inicio-nombre">Personajes</span><span class="inicio-sub">Fichas, solicitudes, usuarios y enemigos</span>
         </button>
         <button type="button" class="inicio-cuadro" data-ir-espacio="objetos" style="--c1:#e8a33d;--c2:#7a4a10">
           <span class="inicio-icono"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"></path></svg></span>
@@ -186,6 +190,10 @@
         <button type="button" class="inicio-cuadro" data-ir-espacio="multimedia" style="--c1:#ff8fc0;--c2:#8a2d5a">
           <span class="inicio-icono"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v12M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM19 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"></path></svg></span>
           <span class="inicio-nombre">Multimedia</span><span class="inicio-sub">Sonidos, imágenes y vídeos</span>
+        </button>
+        <button type="button" class="inicio-cuadro" data-ir-espacio="manual" style="--c1:#5aa8ff;--c2:#1d4a8a">
+          <span class="inicio-icono"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 5v16M8 7h7M8 11h7"></path></svg></span>
+          <span class="inicio-nombre">Manual</span><span class="inicio-sub">Cartas, clases, subclases, ascendencias y comunidades</span>
         </button>
       </div>
     </section>
@@ -371,14 +379,10 @@
     </div>
 
     <div class="oculto" id="seccion-biblioteca">
-     <div class="pestanas subpestanas" role="tablist" aria-label="Biblioteca">
-      <button role="tab" aria-selected="true" data-bib="cartas">Cartas</button>
-      <button role="tab" aria-selected="false" data-bib="adversarios">Adversarios</button>
-     </div>
      <div class="columnas maestro" id="bib-cartas">
       <section class="estrecha" aria-labelledby="titulo-biblioteca">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
-          <h2 id="titulo-biblioteca" style="margin:0;font-size:18px">Biblioteca</h2>
+          <h2 id="titulo-biblioteca" style="margin:0;font-size:18px">Manual</h2>
           <button id="bib-nueva" class="principal pequeno" type="button">Nueva entrada</button>
         </div>
         <label>Buscar<input id="bib-buscar" placeholder="Nombre…" autocomplete="off"></label>
@@ -468,7 +472,11 @@
       </section>
      </div>
 
-     <div class="oculto" id="bib-adversarios">
+    </div>
+
+
+    <div class="oculto" id="seccion-enemigos">
+     <div id="bib-adversarios">
       <section class="panel" aria-labelledby="adv-titulo" style="display:flex;flex-direction:column;gap:12px">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
           <h2 id="adv-titulo" style="margin:0;font-size:18px">Adversarios</h2>

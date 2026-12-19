@@ -333,7 +333,6 @@ export function iniciarBiblioteca() {
   // Ir a una carta desde el buscador o el puente.
   window.addEventListener("puente:ir", (e) => {
     if (e.detail.coleccion !== "biblioteca" || !entradas[e.detail.id]) return;
-    document.querySelector('.subpestanas [data-bib="cartas"]')?.click();
     abrir(e.detail.id);
     $("bib-lista").querySelector(`[data-id="${CSS.escape(e.detail.id)}"]`)?.scrollIntoView({ block: "nearest" });
   });

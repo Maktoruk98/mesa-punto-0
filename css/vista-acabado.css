@@ -250,7 +250,7 @@ body.vista[data-seccion="mapa"]::before { content: none; }
 .vista .inicio { display: flex; flex-direction: column; gap: var(--e-5); }
 .vista .inicio h2 { margin: 0; font-size: 32px; font-weight: 800; letter-spacing: -.02em; }
 .vista .inicio .suave { margin: 4px 0 0; }
-.inicio-cuadros { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--e-4); max-width: 1100px; }
+.inicio-cuadros { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: var(--e-4); max-width: 1100px; }
 .vista button.inicio-cuadro { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-height: 180px; padding: var(--e-5) 20px; border: 0; border-radius: 20px; text-align: left; color: #fff;
   background: linear-gradient(160deg, color-mix(in srgb, var(--c1) 55%, transparent), color-mix(in srgb, var(--c2) 40%, transparent) 70%);
   backdrop-filter: blur(6px); box-shadow: inset 0 1px 0 #ffffff59, inset 0 0 0 1px #ffffff26, 0 12px 28px #00000080; }
