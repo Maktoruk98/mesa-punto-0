@@ -222,3 +222,8 @@ body.cabina[data-capa]:not([data-capa=""]) .cb-siguiente { display: none; }
 .cb-prog.hecho strong { text-decoration: line-through; opacity: .6; }
 .cb-prog.descartado strong { opacity: .4; }
 .cb-prog.en-curso strong { color: var(--j-acento-vivo, #cabdff); }
+
+/* Manual (libro dibujado, sin imagen propia) */
+.cabina .mj-herramienta[data-capa="manualDJ"] .mj-herramienta-aro::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a9a3c4' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 5v16M8 7h7M8 11h7'/%3E%3C/svg%3E"); background-size: 56%; background-repeat: no-repeat; background-position: center; }
+.cabina .mj-herramienta[data-capa="manualDJ"] .mj-herramienta-aro::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f2c14e' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 5v16M8 7h7M8 11h7'/%3E%3C/svg%3E"); background-size: 56%; background-repeat: no-repeat; background-position: center; }
+.mj-capa[data-tipo="manualDJ"] > .man-cabina, .mj-capa[data-tipo="manualDJ"] > .mj-capa-cabeza { width: min(1100px, 100%); }

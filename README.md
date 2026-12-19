@@ -91,3 +91,6 @@ Este proyecto incluye material del Daggerheart System Reference Document 1.0, ©
 
 - **Manual** (espacio 7 y cuadro en Inicio): la biblioteca de cartas de dominio y personales, clases, subclases, ascendencias y comunidades (`#seccion-biblioteca`, js/biblioteca.js). Los enemigos viven aparte, en Personajes › Enemigos (`#seccion-enemigos`, js/adversarios.js).
 - **Creador de escenas › Personajes**: enemigos y NPCs en casillas con foto, filtros y buscador; añadir un enemigo que ya está suma uno a la cantidad.
+- **Manual › Lo esencial** (js/manual.js + js/manual-fichas.js, css/manual.css): 25 tarjetas fáciles en tres temas (Jugar, Dirigir, Personajes) con juguetes: dados de Dualidad, daño y umbrales, alcances, cuenta atrás, calculadora de combate, Dificultad con ejemplos, d20 del DJ, ideas de movimientos, puertas de la muerte, creación paso a paso, hoja de personaje con puntos y los 10 tipos de enemigo. Buscador que mira tarjetas y libro.
+- **Manual › El libro** (datos/manual-libro.json): las guías de los capítulos 1–4 con índice y buscador, con los términos de la plataforma (Esperanza, Miedo, PV, Dificultad, DJ…). Se regenera con el script de extracción a partir de los .docx.
+- **Cabina › Manual** (js/cabina-manual.js): las mismas tarjetas y juguetes dentro de la Cabina.

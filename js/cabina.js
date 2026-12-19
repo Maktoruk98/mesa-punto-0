@@ -17,6 +17,7 @@ import "./mesa-ficha.js";
 import "./mesa-equipo.js";
 import "./mesa-botin.js";
 import { ponerEscenaActual } from "./cabina-escenas.js";
+import "./cabina-manual.js";
 import {
   derrotado, verEnemigo, guionActual, ponerGuion, escucharGuion, siguientePaso, ponerMensajes, alCerrarMesa
 } from "./cabina-capas.js";

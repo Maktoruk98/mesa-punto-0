@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="css/vista-dj.css">
   <link rel="stylesheet" href="css/vista-acabado.css">
   <link rel="stylesheet" href="css/escenas.css">
+  <link rel="stylesheet" href="css/manual.css">
 </head>
 <body class="pro vista">
   <div class="app">
@@ -79,7 +80,9 @@
           <button type="button" role="tab" aria-selected="false" data-seccion="multimedia"><span class="rail-texto">Multimedia</span></button>
         </div>
         <div class="grupo-secciones" role="presentation" data-grupo="manual" hidden>
-          <button type="button" role="tab" aria-selected="false" data-seccion="biblioteca"><span class="rail-texto">Manual</span></button>
+          <button type="button" role="tab" aria-selected="false" data-seccion="manual"><span class="rail-texto">Lo esencial</span></button>
+          <button type="button" role="tab" aria-selected="false" data-seccion="libro"><span class="rail-texto">El libro</span></button>
+          <button type="button" role="tab" aria-selected="false" data-seccion="biblioteca"><span class="rail-texto">Cartas y clases</span></button>
         </div>
         <div class="grupo-secciones" role="presentation" data-grupo="avisos" hidden>
           <button type="button" role="tab" aria-selected="false" data-seccion="chats"><span class="rail-texto">Chats</span> <span id="chats-contador" class="contador-puente oculto">0</span></button>
@@ -193,7 +196,7 @@
         </button>
         <button type="button" class="inicio-cuadro" data-ir-espacio="manual" style="--c1:#5aa8ff;--c2:#1d4a8a">
           <span class="inicio-icono"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 5v16M8 7h7M8 11h7"></path></svg></span>
-          <span class="inicio-nombre">Manual</span><span class="inicio-sub">Cartas, clases, subclases, ascendencias y comunidades</span>
+          <span class="inicio-nombre">Manual</span><span class="inicio-sub">Las reglas fáciles, el libro completo y las cartas y clases</span>
         </button>
       </div>
     </section>
@@ -378,11 +381,14 @@
       </section>
     </div>
 
+    <section class="oculto" id="seccion-manual" aria-label="Manual: lo esencial"><div id="manual-esencial"></div></section>
+    <section class="oculto" id="seccion-libro" aria-label="Manual: el libro"><div id="manual-libro"></div></section>
+
     <div class="oculto" id="seccion-biblioteca">
      <div class="columnas maestro" id="bib-cartas">
       <section class="estrecha" aria-labelledby="titulo-biblioteca">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
-          <h2 id="titulo-biblioteca" style="margin:0;font-size:18px">Manual</h2>
+          <h2 id="titulo-biblioteca" style="margin:0;font-size:18px">Cartas y clases</h2>
           <button id="bib-nueva" class="principal pequeno" type="button">Nueva entrada</button>
         </div>
         <label>Buscar<input id="bib-buscar" placeholder="Nombre…" autocomplete="off"></label>
@@ -515,5 +521,6 @@
   <script type="module" src="js/notas-dj.js"></script>
   <script type="module" src="js/guion-escena-dj.js"></script>
   <script type="module" src="js/escenas-dj.js"></script>
+  <script type="module" src="js/manual.js"></script>
 </body>
 </html>
