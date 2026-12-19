@@ -65,3 +65,18 @@
 .vista .obj-datos dt { color: var(--c-tenue); }
 .vista .obj-datos dd { margin: 0; }
 .vista .obj-detalle form, .vista .obj-dar { display: flex; flex-direction: column; gap: 6px; }
+
+/* ---------- Adversarios: el mismo formato que Objetos ---------- */
+.vista .adv-dos { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e-4); align-items: start; }
+.vista .adv-dos.con-ficha { grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); }
+@media (max-width: 960px) { .vista .adv-dos.con-ficha { grid-template-columns: minmax(0, 1fr); } }
+.vista .adv-detalle { max-height: calc(100vh - 160px); overflow-y: auto; }
+.vista .adv-detalle .adv-perfil { max-width: none; }
+.vista .adv-detalle .adv-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.vista .adv-foto-grande { height: 220px; }
+.vista .adv-foto-grande img { object-fit: cover; }
+.vista .adv-casilla .obj-foto img { object-fit: cover; }
+.vista button.adv-casilla.urbano { box-shadow: var(--v-bisel), inset 0 0 0 1px rgba(242, 181, 68, .45), 0 6px 16px #00000066; }
+.vista .adv-casilla-datos { font-variant-numeric: tabular-nums; }
+.vista .adv-casilla .marca { font-size: 11px; }
+.vista .adv-tipo select { min-height: 36px; }

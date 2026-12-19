@@ -1,4 +1,5 @@
-// Biblioteca de adversarios del DJ: cuadrícula, ficha completa (con anterior / siguiente), edición e importación.
+// Biblioteca de adversarios del DJ: cuadrícula con foto (como Objetos), ficha al lado (con anterior / siguiente),
+// edición e importación.
 // Se guardan en la colección «adversarios», que solo puede leer y escribir el DJ.
 import { db, escapar, formatearTexto } from "./firebase.js";
 import {
@@ -16,6 +17,7 @@ const FILTROS = { todos: "Todos", urbanos: "Sugerencias urbanas", oficiales: "Of
 
 let adversarios = {};
 let filtro = "todos";
+let tipo = "";          // filtro por tipo (Estándar, Líder…); "" = todos
 let busqueda = "";
 let vista = "rejilla"; // rejilla | ficha | editar
 let actual = null;      // id abierto; "" = nuevo
@@ -28,32 +30,42 @@ function visibles() {
     if (filtro === "urbanos" && !a.sugerenciaUrbana) return false;
     if (filtro === "oficiales" && a.origen !== "oficial") return false;
     if (filtro === "propios" && a.origen === "oficial") return false;
+    if (tipo && !(a.clase || "").startsWith(tipo)) return false;
     if (!q) return true;
     return [a.nombre, a.nombreOriginal, a.clase].some((t) => (t || "").toLowerCase().includes(q));
   }).sort(ordenar);
 }
 
+// La cuadrícula se ve siempre (como en Objetos); la ficha se abre al lado. Editar ocupa todo el ancho.
 function mostrarVista(v) {
   vista = v;
-  $("adv-rejilla-zona").classList.toggle("oculto", v !== "rejilla");
+  $("adv-dos").classList.toggle("oculto", v === "editar");
+  $("adv-dos").classList.toggle("con-ficha", v === "ficha");
   $("adv-ficha").classList.toggle("oculto", v !== "ficha");
   $("adv-form").classList.toggle("oculto", v !== "editar");
 }
 
 /* ---------- Cuadrícula ---------- */
+const ICONO_ADV = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4-6 8-6s7 2 8 6"/></svg>';
+const fotoAdv = (a, grande) => `<span class="obj-foto${grande ? " adv-foto-grande" : ""}">${a.retrato ? `<img src="${escapar(a.retrato)}" alt="" loading="lazy">` : ICONO_ADV}</span>`;
+
 function pintarRejilla() {
+  const tipos = [...new Set(Object.values(adversarios).map((a) => (a.clase || "").startsWith("Horda") ? "Horda" : a.clase).filter(Boolean))]
+    .sort((x, y) => CLASES_ADV.indexOf(x) - CLASES_ADV.indexOf(y));
   $("adv-filtros").innerHTML = Object.entries(FILTROS).map(([k, t]) =>
-    `<button type="button" data-filtro="${k}" aria-pressed="${filtro === k}">${t}</button>`).join("");
+    `<button type="button" class="pequeno" data-filtro="${k}" aria-pressed="${filtro === k}">${t}</button>`).join("")
+    + `<label class="adv-tipo"><select id="adv-tipo" aria-label="Tipo de adversario"><option value="">Todos los tipos</option>${tipos.map((t) => `<option ${t === tipo ? "selected" : ""}>${escapar(t)}</option>`).join("")}</select></label>`;
   const lista = visibles();
   const total = Object.keys(adversarios).length;
   const enEscena = enEscenaPorAdv();
   $("adv-contador").textContent = total ? `${lista.length} de ${total} adversarios` : "";
   $("adv-rejilla").innerHTML = lista.length ? lista.map(([id, a]) => `
-    <button type="button" class="adv-celda${a.sugerenciaUrbana ? " urbano" : ""}" data-abrir="${escapar(id)}">
-      <span class="adv-celda-nombre">${escapar(a.nombre)}</span>
-      <span class="adv-celda-meta">${escapar(a.clase || "")} · Tier ${escapar(a.tier ?? 1)}</span>
-      <span class="adv-celda-datos"><span>Dif. ${escapar(a.dificultad ?? "—")}</span><span>Vida ${escapar(a.vida ?? "—")}</span></span>
-      <span class="adv-celda-marcas">${enEscena[id] ? `<span class="marca en-mesa">En la mesa ×${enEscena[id]}</span>` : ""}${a.sugerenciaUrbana ? '<span class="marca urbana">Urbano</span>' : ""}${a.origen !== "oficial" ? '<span class="marca">Propio</span>' : a.editado ? '<span class="marca">Editado</span>' : ""}</span>
+    <button type="button" class="obj-casilla adv-casilla${a.sugerenciaUrbana ? " urbano" : ""}" data-abrir="${escapar(id)}" aria-pressed="${vista === "ficha" && id === actual}">
+      ${fotoAdv(a)}
+      <span>${escapar(a.nombre)}</span>
+      <small>${escapar(a.clase || "")} · Tier ${escapar(a.tier ?? 1)}</small>
+      <small class="adv-casilla-datos">Dif. ${escapar(a.dificultad ?? "—")} · Vida ${escapar(a.vida ?? "—")}</small>
+      ${enEscena[id] ? `<span class="marca en-mesa">En la mesa ×${enEscena[id]}</span>` : ""}
     </button>`).join("")
     : `<p class="suave" style="margin:0">${total ? "Ningún adversario coincide con el filtro." : "Aún no hay adversarios. Pulsa «Cargar adversarios oficiales» o crea uno nuevo."}</p>`;
 }
@@ -68,13 +80,14 @@ function pintarFicha() {
   const at = a.ataque || {};
   $("adv-ficha").innerHTML = `
     <div class="adv-nav">
-      <button type="button" data-adv="volver">← Volver a la cuadrícula</button>
+      <button type="button" class="pequeno" data-adv="volver">Cerrar</button>
       <span class="suave">${pos >= 0 ? `${pos + 1} de ${lista.length}` : ""}</span>
       <span style="flex:1"></span>
-      <button type="button" data-adv="anterior" ${pos <= 0 ? "disabled" : ""} aria-label="Adversario anterior">‹ Anterior</button>
-      <button type="button" data-adv="siguiente" ${pos < 0 || pos >= lista.length - 1 ? "disabled" : ""} aria-label="Adversario siguiente">Siguiente ›</button>
+      <button type="button" class="pequeno" data-adv="anterior" ${pos <= 0 ? "disabled" : ""} aria-label="Adversario anterior">‹</button>
+      <button type="button" class="pequeno" data-adv="siguiente" ${pos < 0 || pos >= lista.length - 1 ? "disabled" : ""} aria-label="Adversario siguiente">›</button>
     </div>
     <article class="adv-perfil">
+      ${fotoAdv(a, true)}
       <header>
         <h3>${escapar(a.nombre)}</h3>
         <p class="suave">${[a.nombreOriginal, `Tier ${a.tier ?? 1}`, a.clase].filter(Boolean).map(escapar).join(" · ")}</p>
@@ -252,7 +265,7 @@ async function importar() {
   boton.disabled = false;
 }
 
-function abrir(id) { actual = id; mostrarVista("ficha"); pintarFicha(); $("adv-ficha").querySelector("[data-adv='volver']")?.focus(); }
+function abrir(id) { actual = id; mostrarVista("ficha"); pintarFicha(); pintarRejilla(); $("adv-ficha").scrollTop = 0; }
 function mover(paso) {
   const lista = visibles().map(([id]) => id);
   const i = lista.indexOf(actual) + paso;
@@ -270,6 +283,7 @@ export function iniciarAdversarios() {
 
   $("adv-buscar").addEventListener("input", (e) => { busqueda = e.target.value; pintarRejilla(); });
   $("adv-filtros").addEventListener("click", (e) => { const b = e.target.closest("[data-filtro]"); if (b) { filtro = b.dataset.filtro; pintarRejilla(); } });
+  $("adv-filtros").addEventListener("change", (e) => { if (e.target.id === "adv-tipo") { tipo = e.target.value; pintarRejilla(); } });
   $("adv-rejilla").addEventListener("click", (e) => { const b = e.target.closest("[data-abrir]"); if (b) abrir(b.dataset.abrir); });
   $("adv-importar").addEventListener("click", importar);
   $("adv-nuevo").addEventListener("click", () => {
@@ -329,8 +343,13 @@ export function iniciarAdversarios() {
     adversarios = {};
     instantanea.forEach((d) => { adversarios[d.id] = d.data(); });
     if (vista === "rejilla") pintarRejilla();
-    else if (vista === "ficha") pintarFicha();
+    else if (vista === "ficha") { pintarFicha(); pintarRejilla(); }
   });
-  alCambiarEscena(() => { if (vista === "rejilla") pintarRejilla(); });
+  alCambiarEscena(() => {
+    if (vista === "editar") return;
+    pintarRejilla();
+    const est = $("adv-a-mesa-estado"), n = enEscenaPorAdv()[actual] || 0;
+    if (vista === "ficha" && est && !est.textContent) est.textContent = n ? `Ahora hay ${n} en la mesa.` : "";
+  });
   pintarRejilla();
 }

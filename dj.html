@@ -478,15 +478,17 @@
           </div>
         </div>
         <p id="adv-importar-estado" class="aviso" role="status" style="margin:0"></p>
+        <div class="adv-dos" id="adv-dos">
         <div id="adv-rejilla-zona" style="display:flex;flex-direction:column;gap:10px">
           <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
             <label style="flex:1 1 220px">Buscar<input id="adv-buscar" placeholder="Nombre o tipo…" autocomplete="off"></label>
-            <div id="adv-filtros" class="chips"></div>
+            <div id="adv-filtros" class="obj-filtros adv-filtros"></div>
           </div>
           <p id="adv-contador" class="suave" style="font-size:12px;margin:0"></p>
-          <div id="adv-rejilla" class="adv-rejilla"></div>
+          <div id="adv-rejilla" class="obj-casillas adv-casillas"></div>
         </div>
-        <div id="adv-ficha" class="oculto"></div>
+        <aside id="adv-ficha" class="obj-detalle adv-detalle oculto" aria-label="Ficha del adversario"></aside>
+        </div>
         <form id="adv-form" class="formulario oculto" novalidate></form>
         <p class="suave" style="font-size:12px;margin:0">Los 52 adversarios oficiales de tier 1, traducidos. Solo tú los ves; a los jugadores solo les llegará lo que metas en escena.</p>
       </section>
