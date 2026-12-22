@@ -1,0 +1,15 @@
+{
+  "voz": "simon",
+  "tandas": [
+    { "nombre": "1. Imprescindibles", "palabras": ["Jon", "sí", "no", "hermano", "enano", "soy yo", "Simón", "aquí", "ahora", "corre", "para", "espera", "cuidado", "detrás", "escóndete", "vienen", "no vayas", "vete", "ayuda", "conmigo"] },
+    { "nombre": "2. Peligro", "palabras": ["peligro", "trampa", "mentira", "miente", "te mira", "te siguen", "te oyen", "silencio", "calla", "quieto", "agáchate", "salta", "sal de ahí", "no lo toques", "no abras", "fuego", "sangre", "armas", "bomba", "rápido"] },
+    { "nombre": "3. Dónde", "palabras": ["arriba", "abajo", "delante", "izquierda", "derecha", "dentro", "fuera", "cerca", "lejos", "allí", "puerta", "ventana", "techo", "suelo", "pared", "pasillo", "escalera", "túnel", "calle", "salida"] },
+    { "nombre": "4. Quién", "palabras": ["yo", "tú", "él", "ella", "ellos", "nosotros", "nadie", "alguien", "todos", "hombre", "mujer", "niño", "policía", "enemigo", "amigo", "Álex", "Leopol", "Nyx", "Clank", "Jano"] },
+    { "nombre": "5. Hacer", "palabras": ["mira", "escucha", "sigue", "busca", "coge", "deja", "abre", "cierra", "dispara", "huye", "vuelve", "ven", "entra", "sube", "baja", "habla", "confía", "recuerda", "respira", "despierta"] },
+    { "nombre": "6. Entre hermanos", "palabras": ["perdona", "lo siento", "te quiero", "te echo de menos", "no llores", "no tengas miedo", "estoy aquí", "no estás solo", "lo prometiste", "nuestro pacto", "no mates", "no fue culpa tuya", "te protejo", "tengo frío", "está oscuro", "me duele", "no puedo", "no me sueltes", "no me olvides", "adiós"] },
+    { "nombre": "7. Para unir", "palabras": ["el", "la", "los", "las", "un", "una", "de", "del", "a", "al", "en", "con", "sin", "por", "que", "y", "o", "pero", "si", "me", "te", "se", "lo", "mi", "tu", "su"] },
+    { "nombre": "8. Verbos y preguntas", "palabras": ["es", "está", "están", "hay", "tiene", "tienes", "quiere", "sabe", "sé", "veo", "oigo", "va", "voy", "puede", "murió", "vivo", "muerto", "quién", "qué", "dónde", "cuándo", "por qué"] },
+    { "nombre": "9. Tiempo y cantidad", "palabras": ["ya", "pronto", "tarde", "siempre", "nunca", "antes", "después", "hoy", "noche", "otra vez", "todavía", "uno", "dos", "tres", "cuatro", "cinco", "muchos", "más", "menos", "nada", "todo", "último"] },
+    { "nombre": "10. El mundo", "palabras": ["orfanato", "casa", "metro", "tren", "iglesia", "laboratorio", "ciudad", "chip", "luz", "voz", "sombra", "frecuencia", "cable", "secreto", "verdad", "nombre", "mano", "ojos", "cabeza", "corazón"] }
+  ]
+}

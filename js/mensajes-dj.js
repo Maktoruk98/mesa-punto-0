@@ -295,7 +295,7 @@ function iniciar() {
   onSnapshot(collection(db, "personajes"), (s) => { personajes = {}; s.forEach((d) => { personajes[d.id] = d.data(); }); pintarObjetos(); }, () => {});
   onSnapshot(query(collection(db, "mensajes"), orderBy("en", "desc"), limit(400)), (s) => {
     mensajes = [];
-    s.forEach((d) => mensajes.push({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) }));
+    s.forEach((d) => { if (d.data().tipo !== "voz") mensajes.push({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) }); });
     pintarChats();
   }, () => { avisoChats = "No se pueden leer los mensajes."; pintarChats(); });
   onSnapshot(doc(db, "dj", "objetos"), (s) => { objetos = (s.exists() && s.data().lista) || []; pintarObjetos(); }, () => {});

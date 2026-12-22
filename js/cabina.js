@@ -2,7 +2,7 @@
 // Misma composición que la de los jugadores: ellos a la izquierda, los enemigos a la derecha y abajo su
 // consola. En el medallón, el Miedo; donde el jugador tiene sus recursos, el enemigo elegido; y sus herramientas.
 // Aquí se ve todo lo secreto. Lo que se puede grabar o proyectar es mesa.html.
-// Atajos: Q/W Miedo, A/S cuenta atrás, ←/→ enemigo, 1/2/3 daño, D escribir daño, T tirar, F ficha, G guion.
+// Atajos: Q/W Miedo, A/S cuenta atrás, ←/→ enemigo, 1/2/3 daño, D escribir daño, T tirar, F ficha, G guion, V Voz Simón.
 import { auth, db, DJ_UID, escapar } from "./firebase.js";
 import { LATIDO_MS, MIEDO_MAX, CONDICIONES, crearRastreador, fechaMs, pintarRejillaCartas, htmlNombre } from "./mesa-comun.js";
 import { RECURSOS, valorRecurso, textoRecurso, registrar } from "./comun.js";
@@ -18,6 +18,7 @@ import "./mesa-equipo.js";
 import "./mesa-botin.js";
 import { ponerEscenaActual } from "./cabina-escenas.js";
 import "./cabina-manual.js";
+import "./cabina-voces.js";
 import {
   derrotado, verEnemigo, guionActual, ponerGuion, escucharGuion, siguientePaso, ponerMensajes, alCerrarMesa
 } from "./cabina-capas.js";
@@ -343,7 +344,7 @@ function enlazar() {
       q: () => cambiarMiedo(-1), w: () => cambiarMiedo(1), a: () => cambiarCuenta(-1), s: () => cambiarCuenta(1),
       arrowleft: () => elegirEnemigo(-1), arrowright: () => elegirEnemigo(1),
       1: () => e.elegido && marcarNivel(e.elegido, 1), 2: () => e.elegido && marcarNivel(e.elegido, 2), 3: () => e.elegido && marcarNivel(e.elegido, 3),
-      d: () => $("cb-dano")?.focus(), t: () => (tirarAbierto() ? cerrarTirar() : abrirTirar()), f: () => e.elegido && verEnemigo(e.elegido), g: () => siguientePaso(), "?": () => abrirCapa("ayudaDJ")
+      d: () => $("cb-dano")?.focus(), t: () => (tirarAbierto() ? cerrarTirar() : abrirTirar()), f: () => e.elegido && verEnemigo(e.elegido), g: () => siguientePaso(), v: () => abrirCapa("vozDJ"), "?": () => abrirCapa("ayudaDJ")
     };
     const f = acciones[ev.key.toLowerCase()];
     if (f) { ev.preventDefault(); f(); }

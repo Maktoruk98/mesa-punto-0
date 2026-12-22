@@ -6,7 +6,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const $ = (id) => document.getElementById(id);
-let yo = { uid: null, nombre: () => "" };
+let yo = { uid: null, nombre: () => "", alVoz: () => {} };
 let recibidos = [], enviados = [];
 let abierta = false;
 const vistos = new Set();
@@ -100,8 +100,8 @@ async function responder(texto) {
   }
 }
 
-export function iniciarMensajes({ uid, nombre }) {
-  yo = { uid, nombre };
+export function iniciarMensajes({ uid, nombre, alVoz = () => {} }) {
+  yo = { uid, nombre, alVoz };
   const boton = $("m-mensajes");
   boton?.classList.remove("oculto");
   boton?.addEventListener("click", () => (abierta ? cerrar() : abrir()));
@@ -119,7 +119,13 @@ export function iniciarMensajes({ uid, nombre }) {
 
   const leer = (s) => { const l = []; s.forEach((d) => l.push({ id: d.id, ...d.data({ serverTimestamps: "estimate" }) })); return l; };
   onSnapshot(query(collection(db, "mensajes"), where("para", "in", [uid, "todos"])), (s) => {
-    recibidos = leer(s);
+    const llegan = leer(s);
+    // Una voz (la de Simón) no es un mensaje: suena una vez y no deja rastro en la conversación.
+    llegan.filter((m) => m.tipo === "voz" && !vistos.has(m.id)).sort((a, b) => (a.en?.toMillis?.() || 0) - (b.en?.toMillis?.() || 0)).forEach((m) => {
+      vistos.add(m.id);
+      if (listo.recibidos) yo.alVoz(m);
+    });
+    recibidos = llegan.filter((m) => m.tipo !== "voz");
     for (const m of recibidos) {
       if (vistos.has(m.id)) continue;
       vistos.add(m.id);

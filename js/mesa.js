@@ -26,6 +26,7 @@ import { seguirUltimo } from "./mesa-ultimo.js";
 import { crearNarrador } from "./narrador.js";
 import { iniciarAmbienteMesa, refrescarAmbienteMesa } from "./mesa-ambiente.js";
 import { iniciarMensajes } from "./mesa-mensajes.js";
+import { crearVoz, deMu } from "./voz-audio.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   doc, collection, onSnapshot, setDoc, updateDoc, serverTimestamp, query, orderBy, limit
@@ -546,7 +547,11 @@ function iniciarJugador(uid) {
   prepararSala();
   iniciarVisor({ activo: () => e.dentro, registro: "m-registro" });
   escucharCriticos();
-  iniciarMensajes({ uid, nombre: () => e.personaje?.nombre || e.usuario || "" });
+  const voz = crearVoz();
+  iniciarMensajes({
+    uid, nombre: () => e.personaje?.nombre || e.usuario || "",
+    alVoz: (m) => { if (e.dentro && m.audio) voz.decir(deMu(m.audio.toUint8Array()), { lejos: Number(m.lejos) || 0, volumen: volumen() / 100 }); }
+  });
 
   seguirDatosBotin();
   let dejarFicha = null;
