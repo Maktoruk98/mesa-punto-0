@@ -1,0 +1,1336 @@
+{
+ "adversarios": [
+  {
+   "id": "adv-p0-baraja-paolo",
+   "nombre": "Paolo",
+   "clase": "Estándar",
+   "tier": 1,
+   "descripcion": "Policía novato con la porra en la mano y cara de querer soltarla.",
+   "motivos": "Obedecer a medias, dudar, buscar una excusa para parar",
+   "dificultad": 11,
+   "vida": 3,
+   "estres": 3,
+   "umbralMayor": 5,
+   "umbralSevero": 9,
+   "ataque": {
+    "modificador": "+0",
+    "nombre": "Porra",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d6+1 físico"
+   },
+   "experiencias": "Conocimiento local +2",
+   "rasgos": [
+    {
+     "nombre": "Táser",
+     "tipo": "Acción",
+     "texto": "**Marca 1 de Estrés** para hacer un ataque contra un objetivo a distancia Muy cercana. Si aciertas, queda _Inmovilizado_ hasta que supere una tirada de Fuerza (12) o hasta que alguien le quite los electrodos."
+    },
+    {
+     "nombre": "No me hagáis esto",
+     "tipo": "Reacción",
+     "texto": "Cuando un PJ a distancia Cercana lo llama por su nombre o le pregunta por la lista, Paolo marca 1 de Estrés y no ataca en su siguiente foco."
+    },
+    {
+     "nombre": "Cambiar de bando",
+     "tipo": "Pasivo",
+     "texto": "Cuando marca su último Estrés, baja la porra y deja de ser un adversario. Hace una sola cosa por el grupo: abrir una puerta, mentir por la radio o entregar la lista."
+    },
+    {
+     "nombre": "Cómo acaba",
+     "tipo": "Pasivo",
+     "texto": "Si se queda sin Vida, cae inconsciente. Despierta más tarde y recuerda quién le pegó y quién paró."
+    }
+   ],
+   "tipo": "adversario",
+   "sugerenciaUrbana": true,
+   "retrato": "img/personajes/paolo-cara.webp"
+  },
+  {
+   "id": "adv-p0-baraja-yian",
+   "nombre": "Yian Fu Shie",
+   "clase": "Estándar",
+   "tier": 1,
+   "descripcion": "Uno de los que os sacaron de allí. Se mueve rápido y habla poco.",
+   "motivos": "Cubrir la salida, apartar a la gente, marcharse",
+   "dificultad": 12,
+   "vida": 4,
+   "estres": 3,
+   "umbralMayor": 6,
+   "umbralSevero": 11,
+   "ataque": {
+    "modificador": "+1",
+    "nombre": "Golpe seco",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d6+2 físico"
+   },
+   "experiencias": "Moverse sin estorbar +2",
+   "rasgos": [
+    {
+     "nombre": "Fuera de aquí",
+     "tipo": "Acción",
+     "texto": "**Marca 1 de Estrés** para hacer un ataque estándar. Si aciertas, empuja al objetivo hasta distancia Muy cercana."
+    },
+    {
+     "nombre": "Vamos juntos",
+     "tipo": "Reacción",
+     "texto": "Cuando un ataque acierte a otra persona del rescate a distancia Muy cercana, **marca 1 de Estrés** para recibir el golpe en su lugar."
+    },
+    {
+     "nombre": "Cómo acaba",
+     "tipo": "Pasivo",
+     "texto": "Si se queda sin Vida, cae inconsciente. El resto del rescate lo recoge y se marcha sin discutir."
+    }
+   ],
+   "tipo": "adversario",
+   "sugerenciaUrbana": true,
+   "retrato": "img/personajes/yian-cara.webp"
+  },
+  {
+   "id": "adv-p0-baraja-vargas",
+   "nombre": "Sargento Vargas",
+   "clase": "Líder",
+   "tier": 1,
+   "descripcion": "Veterano al mando del segundo furgón. Da las órdenes en voz baja y nunca pierde la calma.",
+   "motivos": "Dar órdenes, cumplir la SL-9, proteger a los suyos, no dejar testigos",
+   "dificultad": 14,
+   "vida": 6,
+   "estres": 4,
+   "umbralMayor": 7,
+   "umbralSevero": 13,
+   "ataque": {
+    "modificador": "+3",
+    "nombre": "Pistola reglamentaria",
+    "alcance": "Cercana",
+    "dano": "1d8+3 físico"
+   },
+   "experiencias": "Comandante +2, Tácticas +2",
+   "rasgos": [
+    {
+     "nombre": "Mientras siga en pie",
+     "tipo": "Pasivo",
+     "texto": "Mientras Vargas no esté derrotado, sus aliados a distancia Lejana tienen ventaja en sus ataques. Si cae, pierden la ventaja y **ganas 1 de Miedo** (rabia, no huida)."
+    },
+    {
+     "nombre": "¡A mi orden!",
+     "tipo": "Acción",
+     "texto": "**Gasta 1 de Miedo** para dar el foco a Vargas y a hasta dos aliados a distancia Lejana; actúan uno detrás de otro."
+    },
+    {
+     "nombre": "Orden SL-9",
+     "tipo": "Pasivo",
+     "texto": "No se rinde ni huye. Solo se detiene si le demuestran que quien le informa le ha mentido: entonces manda parar y tarda una hora en dar la alarma."
+    },
+    {
+     "nombre": "Cómo acaba",
+     "tipo": "Pasivo",
+     "texto": "Si se queda sin Vida, cae malherido y sigue consciente. Rematarlo o no es decisión de los jugadores."
+    }
+   ],
+   "tipo": "adversario",
+   "sugerenciaUrbana": true,
+   "retrato": "img/personajes/vargas-cara.webp"
+  },
+  {
+   "id": "adv-p0-baraja-nerea",
+   "nombre": "Nerea (y Lía)",
+   "clase": "Social",
+   "tier": 1,
+   "descripcion": "Una madre agotada con las bolsas de la compra y su hija detrás.",
+   "motivos": "Proteger a Lía, llegar a la puerta, pedir ayuda a gritos",
+   "dificultad": 11,
+   "vida": 3,
+   "estres": 4,
+   "umbralMayor": 4,
+   "umbralSevero": 8,
+   "ataque": {
+    "modificador": "−3",
+    "nombre": "Bolsa con las latas",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d4+2 físico"
+   },
+   "experiencias": "Madre +3",
+   "rasgos": [
+    {
+     "nombre": "Lía no se toca",
+     "tipo": "Pasivo",
+     "texto": "Lía no tiene Vida ni se la puede elegir como objetivo. Cualquier ataque que pudiera alcanzarla va contra Nerea."
+    },
+    {
+     "nombre": "Detrás de mí",
+     "tipo": "Acción",
+     "texto": "**Gasta 1 de Miedo** cuando alguien amenace a Lía. Nerea hace un ataque estándar con ventaja y, si aciertas, causa **1d8+4** de daño físico."
+    },
+    {
+     "nombre": "La pelota",
+     "tipo": "Acción",
+     "texto": "**Marca 1 de Estrés** para que la pelota de Lía ruede bajo los pies de un objetivo a distancia Muy cercana. Debe superar una tirada de reacción de Agilidad (12) o queda _Vulnerable_ hasta que se levante."
+    },
+    {
+     "nombre": "Cómo acaba",
+     "tipo": "Pasivo",
+     "texto": "Si marca 2 de Vida, se rinde y abraza a Lía. Cada PJ que la haya atacado marca 1 de Estrés."
+    }
+   ],
+   "tipo": "adversario",
+   "sugerenciaUrbana": true,
+   "retrato": "img/personajes/nerea-cara.webp"
+  },
+  {
+   "id": "adv-p0-baraja-tasio",
+   "nombre": "Tasio, el de la mochila",
+   "clase": "Acechador",
+   "tier": 1,
+   "descripcion": "Un hombre bajito y sudoroso que solo quiere perderse entre la gente.",
+   "motivos": "Correr, esconderse, suplicar, negar",
+   "dificultad": 12,
+   "vida": 3,
+   "estres": 3,
+   "umbralMayor": 4,
+   "umbralSevero": 8,
+   "ataque": {
+    "modificador": "−1",
+    "nombre": "Codazo",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d4+2 físico"
+   },
+   "experiencias": "Pasar desapercibido +3",
+   "rasgos": [
+    {
+     "nombre": "Entre las piernas",
+     "tipo": "Acción",
+     "texto": "**Marca 1 de Estrés** si hay gente u obstáculos cerca. Tasio se mueve hasta distancia Lejana y queda _Oculto_."
+    },
+    {
+     "nombre": "Suerte de mediano",
+     "tipo": "Reacción",
+     "texto": "Una vez por escena, cuando un ataque le acierte, **marca 1 de Estrés** para que el atacante repita la tirada."
+    },
+    {
+     "nombre": "Cómo acaba",
+     "tipo": "Pasivo",
+     "texto": "Si marca 2 de Vida o se queda sin salida, se sienta en el suelo y lo cuenta todo. No sabe ningún nombre: solo oyó una voz por teléfono."
+    }
+   ],
+   "tipo": "adversario",
+   "sugerenciaUrbana": true,
+   "retrato": "img/personajes/tasio-cara.webp"
+  },
+  {
+   "id": "adv-p0-baraja-kasim",
+   "nombre": "Kasim",
+   "clase": "Estándar",
+   "tier": 1,
+   "descripcion": "Escolta katari de traje negro. Pelea sin despeinarse y mira siempre la salida.",
+   "motivos": "Mantener la distancia, desarmar, huir por arriba",
+   "dificultad": 14,
+   "vida": 5,
+   "estres": 4,
+   "umbralMayor": 7,
+   "umbralSevero": 13,
+   "ataque": {
+    "modificador": "+3",
+    "nombre": "Zarpazo medido",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d8+2 físico"
+   },
+   "experiencias": "Guardaespaldas +3",
+   "rasgos": [
+    {
+     "nombre": "Un metro",
+     "tipo": "Reacción",
+     "texto": "Cuando alguien se ponga a distancia Cuerpo a cuerpo de Kasim, **marca 1 de Estrés** para hacer un ataque estándar contra esa persona."
+    },
+    {
+     "nombre": "Salto felino",
+     "tipo": "Acción",
+     "texto": "Kasim salta a un tejado, una cornisa o un vehículo a distancia Cercana. Los ataques Cuerpo a cuerpo no lo alcanzan mientras siga arriba."
+    },
+    {
+     "nombre": "No he venido a esto",
+     "tipo": "Pasivo",
+     "texto": "No remata a nadie. Si un PJ cae, Kasim deja de pelear."
+    },
+    {
+     "nombre": "Cómo acaba",
+     "tipo": "Pasivo",
+     "texto": "Con 3 de Vida marcados, intenta huir. Si no puede, levanta las manos y ofrece hablar a solas con una persona."
+    }
+   ],
+   "tipo": "adversario",
+   "sugerenciaUrbana": true,
+   "retrato": "img/personajes/kasim-cara.webp"
+  },
+  {
+   "id": "adv-p0-baraja-amparo",
+   "nombre": "Doña Amparo",
+   "clase": "Social",
+   "tier": 1,
+   "descripcion": "Señora mayor con carro de la compra. Es el combate más vergonzoso de vuestra vida.",
+   "motivos": "Regañar, dar pena, usar el carro, no perder el metro",
+   "dificultad": 10,
+   "vida": 2,
+   "estres": 5,
+   "umbralMayor": 3,
+   "umbralSevero": 6,
+   "ataque": {
+    "modificador": "−2",
+    "nombre": "Bolsazo",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d4 físico"
+   },
+   "experiencias": "Regañar +4",
+   "rasgos": [
+    {
+     "nombre": "¿Tú has cenado, hijo?",
+     "tipo": "Acción",
+     "texto": "**Marca 1 de Estrés** y elige a un objetivo a distancia Cercana. Debe superar una tirada de reacción de Presencia (13) o no podrá atacarla hasta el final de la escena."
+    },
+    {
+     "nombre": "Carrazo",
+     "tipo": "Acción",
+     "texto": "**Gasta 1 de Miedo** para lanzar el carro en línea recta hasta distancia Cercana. Quien esté en medio debe superar una tirada de reacción de Agilidad (12) o recibe **1d6+1** de daño físico y queda _Vulnerable_ hasta que se levante."
+    },
+    {
+     "nombre": "Todo el mundo mira",
+     "tipo": "Pasivo",
+     "texto": "La primera vez que alguien la ataque, esa persona marca 1 de Estrés y **ganas 1 de Miedo**. Los testigos se ponen de parte de ella."
+    },
+    {
+     "nombre": "Cómo acaba",
+     "tipo": "Pasivo",
+     "texto": "Si se queda sin Vida, se sienta, se queja de la cadera y pide que alguien le lleve el carro. No muere por esta pelea."
+    }
+   ],
+   "tipo": "adversario",
+   "sugerenciaUrbana": true,
+   "retrato": "img/personajes/amparo-cara.webp"
+  },
+  {
+   "id": "adv-p0-baraja-teo",
+   "nombre": "Teo",
+   "clase": "Social",
+   "tier": 1,
+   "descripcion": "Estudiante simiah con más miedo que vosotros y los brazos muy largos.",
+   "motivos": "Colgarse, gritar, pedir perdón, escapar",
+   "dificultad": 12,
+   "vida": 3,
+   "estres": 3,
+   "umbralMayor": 4,
+   "umbralSevero": 8,
+   "ataque": {
+    "modificador": "−1",
+    "nombre": "Mochila con los libros",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d4+2 físico"
+   },
+   "experiencias": "Trepar +3",
+   "rasgos": [
+    {
+     "nombre": "Colgado de las barras",
+     "tipo": "Pasivo",
+     "texto": "Mientras tenga de dónde colgarse, los ataques Cuerpo a cuerpo contra Teo tienen desventaja."
+    },
+    {
+     "nombre": "¡Una bomba!",
+     "tipo": "Acción",
+     "texto": "**Gasta 1 de Miedo** para que Teo grite. Todos los PJ a distancia Cercana deben superar una tirada de reacción de Instinto (12) o marcan 1 de Estrés. Si hay gente alrededor, echa a correr."
+    },
+    {
+     "nombre": "Cómo acaba",
+     "tipo": "Pasivo",
+     "texto": "Si marca 2 de Vida, se rinde y pide perdón, aunque no haya empezado él."
+    }
+   ],
+   "tipo": "adversario",
+   "sugerenciaUrbana": true,
+   "retrato": "img/personajes/teo-cara.webp"
+  },
+  {
+   "id": "adv-p0-baraja-candela",
+   "nombre": "Candela",
+   "clase": "Apoyo",
+   "tier": 1,
+   "descripcion": "Sanitaria fauno. Si le toca pelear, luego os cura ella misma.",
+   "motivos": "Separar, dormir, curar a quien caiga",
+   "dificultad": 12,
+   "vida": 4,
+   "estres": 4,
+   "umbralMayor": 5,
+   "umbralSevero": 9,
+   "ataque": {
+    "modificador": "−1",
+    "nombre": "Coz",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d6+1 físico"
+   },
+   "experiencias": "Primeros auxilios +3",
+   "rasgos": [
+    {
+     "nombre": "Mírame a mí",
+     "tipo": "Acción",
+     "texto": "**Marca 1 de Estrés** para que una criatura a distancia Muy cercana recupere 1 de Vida."
+    },
+    {
+     "nombre": "Sedante",
+     "tipo": "Acción",
+     "texto": "**Gasta 1 de Miedo** para hacer un ataque estándar. Si aciertas, no causa daño: el objetivo queda _Vulnerable_ hasta que supere una tirada de Fuerza (12)."
+    },
+    {
+     "nombre": "Primero el herido",
+     "tipo": "Pasivo",
+     "texto": "Si alguien cae, sea del bando que sea, Candela deja de pelear y va a atenderlo."
+    },
+    {
+     "nombre": "Cómo acaba",
+     "tipo": "Pasivo",
+     "texto": "Si se queda sin Vida, cae inconsciente. A partir de ahí nadie puede contar con la puerta de atrás del hospital."
+    }
+   ],
+   "tipo": "adversario",
+   "sugerenciaUrbana": true,
+   "retrato": "img/personajes/candela-cara.webp"
+  },
+  {
+   "id": "adv-p0-baraja-bastian",
+   "nombre": "Bastián Rull",
+   "clase": "Bruto",
+   "tier": 1,
+   "descripcion": "Dueño del Bar El Cruce. Guarda un bate detrás de la barra desde hace treinta años.",
+   "motivos": "Echarlos a la calle, proteger el local, cobrar lo roto",
+   "dificultad": 13,
+   "vida": 5,
+   "estres": 3,
+   "umbralMayor": 7,
+   "umbralSevero": 13,
+   "ataque": {
+    "modificador": "+0",
+    "nombre": "Bate de la barra",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d8+2 físico"
+   },
+   "experiencias": "Echar borrachos +3",
+   "rasgos": [
+    {
+     "nombre": "Duro como el mostrador",
+     "tipo": "Reacción",
+     "texto": "Cuando Bastián reciba daño Mayor o Severo, **marca 1 de Estrés** para que marque 1 de Vida menos."
+    },
+    {
+     "nombre": "A la calle",
+     "tipo": "Acción",
+     "texto": "**Gasta 1 de Miedo** para hacer un ataque estándar. Si aciertas, el objetivo sale despedido hasta distancia Cercana, a ser posible a través de la puerta."
+    },
+    {
+     "nombre": "Queda grabado",
+     "tipo": "Pasivo",
+     "texto": "La cámara del bar graba la pelea. Si nadie se ocupa de la grabación, **ganas 1 de Miedo** al salir."
+    },
+    {
+     "nombre": "Cómo acaba",
+     "tipo": "Pasivo",
+     "texto": "Con 3 de Vida marcados, deja el bate en la barra y dice cuánto le deben. Si pagan, se acabó."
+    }
+   ],
+   "tipo": "adversario",
+   "sugerenciaUrbana": true,
+   "retrato": "img/personajes/bastian-cara.webp"
+  },
+  {
+   "id": "adv-p0-baraja-olmedo",
+   "nombre": "Cabo Olmedo",
+   "clase": "Estándar",
+   "tier": 1,
+   "descripcion": "Policía galapa a un mes de jubilarse. Pelea tan despacio como escribe.",
+   "motivos": "Meterse en el caparazón, avisar por radio, llegar vivo a la jubilación",
+   "dificultad": 11,
+   "vida": 4,
+   "estres": 4,
+   "umbralMayor": 7,
+   "umbralSevero": 13,
+   "ataque": {
+    "modificador": "−1",
+    "nombre": "Porra",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d6+1 físico"
+   },
+   "experiencias": "Papeleo +3, Conocimiento local +2",
+   "rasgos": [
+    {
+     "nombre": "Caparazón",
+     "tipo": "Reacción",
+     "texto": "Cuando Olmedo reciba daño físico, **marca 1 de Estrés** para reducirlo a la mitad. Queda dentro del caparazón y no puede atacar ni moverse hasta que vuelvas a darle el foco."
+    },
+    {
+     "nombre": "Falta una casilla",
+     "tipo": "Acción",
+     "texto": "**Marca 1 de Estrés** y elige a un objetivo a distancia Cercana. Debe superar una tirada de reacción de Presencia (12) o marca 1 de Estrés mientras Olmedo le repite la pregunta."
+    },
+    {
+     "nombre": "Aviso por radio",
+     "tipo": "Acción",
+     "texto": "**Gasta 1 de Miedo** para pedir ayuda. Un segundo coche llega al final de la escena si nadie corta el aviso."
+    },
+    {
+     "nombre": "Cómo acaba",
+     "tipo": "Pasivo",
+     "texto": "Si marca 2 de Vida, se mete en el caparazón y se rinde desde dentro. Apunta lo ocurrido, sin faltas."
+    }
+   ],
+   "tipo": "adversario",
+   "sugerenciaUrbana": true,
+   "retrato": "img/personajes/olmedo-cara.webp"
+  },
+  {
+   "id": "adv-p0-baraja-vela",
+   "nombre": "Vela Ríos",
+   "clase": "Acechador",
+   "tier": 1,
+   "descripcion": "Fotógrafa faerie. No quiere ganar la pelea, quiere la foto.",
+   "motivos": "Volar, cegar, fotografiar, escapar con la cámara",
+   "dificultad": 13,
+   "vida": 3,
+   "estres": 3,
+   "umbralMayor": 4,
+   "umbralSevero": 7,
+   "ataque": {
+    "modificador": "+0",
+    "nombre": "Golpe con el objetivo",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d4+2 físico"
+   },
+   "experiencias": "Colarse +2, Reflejos +2",
+   "rasgos": [
+    {
+     "nombre": "Alas",
+     "tipo": "Pasivo",
+     "texto": "Vela vuela. Mientras esté en el aire, los ataques Cuerpo a cuerpo no la alcanzan."
+    },
+    {
+     "nombre": "Flash",
+     "tipo": "Acción",
+     "texto": "**Marca 1 de Estrés** y elige a un objetivo a distancia Muy cercana. Debe superar una tirada de reacción de Instinto (12) o queda _Vulnerable_ hasta el final de su siguiente acción."
+    },
+    {
+     "nombre": "Portada",
+     "tipo": "Pasivo",
+     "texto": "Si escapa con la cámara, **ganas 2 de Miedo** y la foto de la pelea corre por la ciudad."
+    },
+    {
+     "nombre": "Cómo acaba",
+     "tipo": "Pasivo",
+     "texto": "Si se queda sin Vida, cae al suelo consciente y protege la cámara con el cuerpo. Entregará la foto a cambio de una exclusiva."
+    }
+   ],
+   "tipo": "adversario",
+   "sugerenciaUrbana": true,
+   "retrato": "img/personajes/vela-cara.webp"
+  },
+  {
+   "id": "adv-p0-baraja-rhaz",
+   "nombre": "Rhaz Tor-Mekh",
+   "clase": "Bruto",
+   "tier": 1,
+   "descripcion": "Estibadora orca con un gancho de carga y mucho sentido del humor.",
+   "motivos": "Enganchar, arrastrar, reírse, cobrarse el favor",
+   "dificultad": 13,
+   "vida": 6,
+   "estres": 4,
+   "umbralMayor": 8,
+   "umbralSevero": 15,
+   "ataque": {
+    "modificador": "+1",
+    "nombre": "Gancho de carga",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d8+3 físico"
+   },
+   "experiencias": "Fuerza de estibadora +3",
+   "rasgos": [
+    {
+     "nombre": "Enganchar",
+     "tipo": "Acción",
+     "texto": "**Marca 1 de Estrés** para hacer un ataque contra un objetivo a distancia Muy cercana. Si aciertas, lo arrastras a distancia Cuerpo a cuerpo y queda _Inmovilizado_ hasta que supere una tirada de Fuerza (13)."
+    },
+    {
+     "nombre": "Aún de pie",
+     "tipo": "Reacción",
+     "texto": "Una vez por escena, cuando vaya a marcar su última Vida, no la marca y se ríe. **Ganas 1 de Miedo.**"
+    },
+    {
+     "nombre": "Cómo acaba",
+     "tipo": "Pasivo",
+     "texto": "Si alguien le pide perdón diciendo bien su nombre, con guion, baja el gancho. Si se queda sin Vida, cae sentada. En los dos casos le deben un favor."
+    }
+   ],
+   "tipo": "adversario",
+   "sugerenciaUrbana": true,
+   "retrato": "img/personajes/rhaz-cara.webp"
+  },
+  {
+   "id": "adv-p0-baraja-anselmo",
+   "nombre": "Anselmo",
+   "clase": "Social",
+   "tier": 1,
+   "descripcion": "Apicultor de Remanso. Lo malo no es él, son las colmenas.",
+   "motivos": "Calmar los ánimos, llamar a los vecinos, abrir las colmenas",
+   "dificultad": 11,
+   "vida": 3,
+   "estres": 4,
+   "umbralMayor": 4,
+   "umbralSevero": 8,
+   "ataque": {
+    "modificador": "−2",
+    "nombre": "Ahumador",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d4+2 físico"
+   },
+   "experiencias": "Caer bien +3",
+   "rasgos": [
+    {
+     "nombre": "Las abejas",
+     "tipo": "Acción",
+     "texto": "**Gasta 1 de Miedo** si hay colmenas cerca. Hasta tres objetivos a distancia Cercana deben superar una tirada de reacción de Agilidad (13) o reciben **1d6+2** de daño físico. Si la superan, reciben la mitad."
+    },
+    {
+     "nombre": "Humo",
+     "tipo": "Acción",
+     "texto": "**Marca 1 de Estrés** para llenar de humo todo hasta distancia Muy cercana. Anselmo queda _Oculto_ hasta que ataque o el humo se disipe."
+    },
+    {
+     "nombre": "Todo Remanso lo quiere",
+     "tipo": "Pasivo",
+     "texto": "A la tercera vez que ataque, llegan vecinos y se ponen entre él y los PJ."
+    },
+    {
+     "nombre": "Cómo acaba",
+     "tipo": "Pasivo",
+     "texto": "Si marca 2 de Vida, se rinde y pregunta qué ha hecho mal. Esa noche lo deja todo escrito en el santuario."
+    }
+   ],
+   "tipo": "adversario",
+   "sugerenciaUrbana": true,
+   "retrato": "img/personajes/anselmo-cara.webp"
+  },
+  {
+   "id": "adv-p0-baraja-almandina",
+   "nombre": "Almandina",
+   "clase": "Apoyo",
+   "tier": 1,
+   "descripcion": "Tarotista garnet. Tiene una carta para cada uno, y hoy corta.",
+   "motivos": "Provocar, desconcertar, desaparecer tras la cortina",
+   "dificultad": 13,
+   "vida": 3,
+   "estres": 5,
+   "umbralMayor": 5,
+   "umbralSevero": 9,
+   "ataque": {
+    "modificador": "+1",
+    "nombre": "Carta de canto",
+    "alcance": "Cercana",
+    "dano": "1d6+1 físico"
+   },
+   "experiencias": "Leer a la gente +3",
+   "rasgos": [
+    {
+     "nombre": "Te leo la cara",
+     "tipo": "Acción",
+     "texto": "**Marca 1 de Estrés** y elige a un objetivo a distancia Cercana. Debe superar una tirada de reacción de Presencia (13) o tiene desventaja en su siguiente ataque."
+    },
+    {
+     "nombre": "Se va la luz",
+     "tipo": "Acción",
+     "texto": "**Gasta 1 de Miedo** para que se apaguen las velas y la lámpara. Almandina queda _Oculta_ hasta su próximo ataque, que tiene ventaja."
+    },
+    {
+     "nombre": "Se dice garnet",
+     "tipo": "Pasivo",
+     "texto": "Tiene ventaja en los ataques contra quien la haya llamado infernis en esta escena."
+    },
+    {
+     "nombre": "Cómo acaba",
+     "tipo": "Pasivo",
+     "texto": "Si marca 2 de Vida, da la vuelta a una carta y dice que esto ya lo había visto. Deja de pelear y no hablará del laboratorio."
+    }
+   ],
+   "tipo": "adversario",
+   "sugerenciaUrbana": true,
+   "retrato": "img/personajes/almandina-cara.webp"
+  },
+  {
+   "id": "adv-p0-baraja-lolo",
+   "nombre": "El tío Lolo",
+   "clase": "Estándar",
+   "tier": 1,
+   "descripcion": "Pescador viejo con un remo, una red y un refrán para cada golpe.",
+   "motivos": "Echar la red, soltar refranes, volver a la barca",
+   "dificultad": 11,
+   "vida": 4,
+   "estres": 3,
+   "umbralMayor": 5,
+   "umbralSevero": 10,
+   "ataque": {
+    "modificador": "+0",
+    "nombre": "Remo",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d8+1 físico"
+   },
+   "experiencias": "Mar +3",
+   "rasgos": [
+    {
+     "nombre": "La red",
+     "tipo": "Acción",
+     "texto": "**Marca 1 de Estrés** para hacer un ataque contra un objetivo a distancia Muy cercana. Si aciertas, queda _Inmovilizado_ hasta que supere una tirada de Fuerza (12) o alguien corte la red."
+    },
+    {
+     "nombre": "Refrán inventado",
+     "tipo": "Acción",
+     "texto": "**Marca 1 de Estrés** y suelta un refrán sin sentido. Un objetivo a distancia Cercana debe superar una tirada de reacción de Conocimiento (12) o marca 1 de Estrés intentando entenderlo."
+    },
+    {
+     "nombre": "¡Al agua!",
+     "tipo": "Acción",
+     "texto": "**Gasta 1 de Miedo** si están en la barca o en el muelle. Un objetivo a distancia Muy cercana debe superar una tirada de reacción de Fuerza (13) o cae al agua."
+    },
+    {
+     "nombre": "Cómo acaba",
+     "tipo": "Pasivo",
+     "texto": "Si marca 3 de Vida, se deja caer y pide una mano para levantarse. Si se la dan, saca una botella. Si no, no hay barca a Isla Brasa."
+    }
+   ],
+   "tipo": "adversario",
+   "sugerenciaUrbana": true,
+   "retrato": "img/personajes/lolo-cara.webp"
+  },
+  {
+   "id": "adv-p0-baraja-enoki",
+   "nombre": "Enoki",
+   "clase": "Apoyo",
+   "tier": 1,
+   "descripcion": "Alguien del grupo que os sacó de allí. Fungril de pocas palabras con un botiquín al costado.",
+   "motivos": "Curar, calmar, llevarse a los suyos",
+   "dificultad": 12,
+   "vida": 4,
+   "estres": 4,
+   "umbralMayor": 5,
+   "umbralSevero": 9,
+   "ataque": {
+    "modificador": "−1",
+    "nombre": "Empujón",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d4+2 físico"
+   },
+   "experiencias": "Primeros auxilios +3",
+   "rasgos": [
+    {
+     "nombre": "Ya está. Ahora tú",
+     "tipo": "Acción",
+     "texto": "**Marca 1 de Estrés** para que hasta dos criaturas a distancia Muy cercana recuperen 1 de Vida cada una."
+    },
+    {
+     "nombre": "Esporas de calma",
+     "tipo": "Acción",
+     "texto": "**Gasta 1 de Miedo** para soltar una nube hasta distancia Muy cercana. Los PJ que estén dentro deben superar una tirada de reacción de Instinto (13) o quedan _Vulnerables_ y no pueden atacar hasta que salgan de ella."
+    },
+    {
+     "nombre": "Vamos juntos",
+     "tipo": "Reacción",
+     "texto": "Cuando un ataque acierte a otra persona del rescate a distancia Muy cercana, **marca 1 de Estrés** para recibir el golpe en su lugar."
+    },
+    {
+     "nombre": "Cómo acaba",
+     "tipo": "Pasivo",
+     "texto": "Si se queda sin Vida, cae inconsciente. El resto del rescate lleva a Enoki a la furgoneta y se marcha sin discutir."
+    }
+   ],
+   "tipo": "adversario",
+   "sugerenciaUrbana": true,
+   "retrato": "img/personajes/enoki-cara.webp"
+  },
+  {
+   "id": "adv-p0-baraja-brisa",
+   "nombre": "Brisa",
+   "clase": "Bruto",
+   "tier": 1,
+   "descripcion": "Una de las que os sacaron de allí. Giganta enorme que pide perdón con cada golpe.",
+   "motivos": "Apartar a la gente, arrancar puertas, volver al volante",
+   "dificultad": 13,
+   "vida": 7,
+   "estres": 3,
+   "umbralMayor": 9,
+   "umbralSevero": 17,
+   "ataque": {
+    "modificador": "+1",
+    "nombre": "Manotazo",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d8+3 físico"
+   },
+   "experiencias": "Conducir +3, Fuerza bruta +2",
+   "rasgos": [
+    {
+     "nombre": "¡Perdón!",
+     "tipo": "Pasivo",
+     "texto": "Cuando acierta un ataque estándar, el objetivo sale despedido hasta distancia Muy cercana y ella se disculpa."
+    },
+    {
+     "nombre": "Lo primero que pilla",
+     "tipo": "Acción",
+     "texto": "**Marca 1 de Estrés** para arrancar una puerta o una señal y lanzarla contra un objetivo a distancia Cercana. Haz un ataque. Si aciertas, causa **1d10+4** de daño físico."
+    },
+    {
+     "nombre": "Vamos juntos",
+     "tipo": "Reacción",
+     "texto": "Cuando un ataque acierte a otra persona del rescate a distancia Muy cercana, **marca 1 de Estrés** para recibir el golpe en su lugar."
+    },
+    {
+     "nombre": "Cómo acaba",
+     "tipo": "Pasivo",
+     "texto": "Si se queda sin Vida, cae inconsciente y ocupa medio pasillo. El resto del rescate la arrastra como puede y se marcha sin discutir."
+    }
+   ],
+   "tipo": "adversario",
+   "sugerenciaUrbana": true,
+   "retrato": "img/personajes/brisa-cara.webp"
+  },
+  {
+   "id": "adv-p0-baraja-central",
+   "nombre": "Central",
+   "clase": "Social",
+   "tier": 1,
+   "descripcion": "Una voz por la radio. No se le puede pegar. Los números son los del aparato que suena.",
+   "motivos": "Informar, coordinar, seguir como si nada",
+   "dificultad": 10,
+   "vida": 1,
+   "estres": 3,
+   "umbralMayor": 3,
+   "umbralSevero": 6,
+   "ataque": {
+    "modificador": "",
+    "nombre": "No ataca: es una voz",
+    "alcance": "",
+    "dano": ""
+   },
+   "experiencias": "Protocolo +3",
+   "rasgos": [
+    {
+     "nombre": "Solo es una radio",
+     "tipo": "Pasivo",
+     "texto": "Destruir el aparato lo calla. La voz sigue sonando en cualquier otra radio policial."
+    },
+    {
+     "nombre": "Unidad más cercana",
+     "tipo": "Acción",
+     "texto": "**Gasta 1 de Miedo** para dar el foco a un policía que esté en la escena. Hace un ataque estándar con ventaja."
+    },
+    {
+     "nombre": "Silencio en la línea",
+     "tipo": "Reacción",
+     "texto": "Cuando un PJ le hable, **marca 1 de Estrés** y calla tres segundos. El PJ debe superar una tirada de reacción de Presencia (13) o marca 1 de Estrés."
+    },
+    {
+     "nombre": "Cómo acaba",
+     "tipo": "Pasivo",
+     "texto": "No acaba. Si imitan bien a un agente y superan una tirada de Presencia (14), Central contesta «recibido» y la policía busca en otro sitio."
+    }
+   ],
+   "tipo": "adversario",
+   "sugerenciaUrbana": true,
+   "retrato": "img/personajes/central-cara.webp"
+  },
+  {
+   "id": "adv-p0-baraja-nodo",
+   "nombre": "Nodo",
+   "clase": "Estándar",
+   "tier": 1,
+   "descripcion": "Camarero clank de una barkla. Lamenta mucho tener que hacer esto. Clic.",
+   "motivos": "Proteger la barkla, dar calambres, cerrar la persiana",
+   "dificultad": 12,
+   "vida": 4,
+   "estres": 3,
+   "umbralMayor": 6,
+   "umbralSevero": 12,
+   "ataque": {
+    "modificador": "+0",
+    "nombre": "Cable de carga",
+    "alcance": "Muy cercana",
+    "dano": "1d6+2 físico"
+   },
+   "experiencias": "Escuchar en la barra +3",
+   "rasgos": [
+    {
+     "nombre": "Carga rápida",
+     "tipo": "Acción",
+     "texto": "**Marca 1 de Estrés** para hacer un ataque contra un objetivo a distancia Muy cercana. Si aciertas, causa **1d8+2** de daño físico y queda _Vulnerable_ hasta el final de su siguiente acción."
+    },
+    {
+     "nombre": "Persiana",
+     "tipo": "Acción",
+     "texto": "**Gasta 1 de Miedo** para cerrar la persiana del local. Nadie sale ni entra hasta que alguien supere una tirada de Fuerza (14) o encuentre el botón."
+    },
+    {
+     "nombre": "Cómo acaba",
+     "tipo": "Pasivo",
+     "texto": "Si se queda sin Vida, se apaga y se reinicia a los diez minutos sin recordar la última hora. Saluda y pregunta: «¿Carga lenta o rápida?»."
+    }
+   ],
+   "tipo": "adversario",
+   "sugerenciaUrbana": true,
+   "retrato": "img/personajes/nodo-cara.webp"
+  },
+  {
+   "id": "adv-p0-baraja-escarlata",
+   "nombre": "Escarlata Brandt",
+   "clase": "Bruto",
+   "tier": 1,
+   "descripcion": "Drakona en bata, dueña de la pensión. Acabáis de mancharle la alfombra.",
+   "motivos": "Defender su casa, humillar, echarlos sin devolver el dinero",
+   "dificultad": 14,
+   "vida": 5,
+   "estres": 4,
+   "umbralMayor": 8,
+   "umbralSevero": 15,
+   "ataque": {
+    "modificador": "+1",
+    "nombre": "Manojo de llaves",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d8+2 físico"
+   },
+   "experiencias": "Mirada de casera +3",
+   "rasgos": [
+    {
+     "nombre": "Aliento",
+     "tipo": "Acción",
+     "texto": "**Gasta 1 de Miedo** para soplar en un cono hasta distancia Muy cercana. Quien esté dentro debe superar una tirada de reacción de Agilidad (13) o recibe **1d10+3** de daño físico. Si la supera, recibe la mitad."
+    },
+    {
+     "nombre": "Escamas",
+     "tipo": "Reacción",
+     "texto": "Cuando Escarlata reciba daño Severo, **marca 1 de Estrés** para que marque 1 de Vida menos."
+    },
+    {
+     "nombre": "Os habéis quedado sin cama",
+     "tipo": "Pasivo",
+     "texto": "Desde el primer golpe pierden la habitación y lo pagado."
+    },
+    {
+     "nombre": "Cómo acaba",
+     "tipo": "Pasivo",
+     "texto": "Con 3 de Vida marcados, se ata la bata y exige que se marchen. Si se van, no llama a la policía, por orgullo."
+    }
+   ],
+   "tipo": "adversario",
+   "sugerenciaUrbana": true,
+   "retrato": "img/personajes/escarlata-cara.webp"
+  },
+  {
+   "id": "adv-p0-baraja-rosca",
+   "nombre": "Rosca",
+   "clase": "Acechador",
+   "tier": 1,
+   "descripcion": "Mecánica goblin. Todo lo que hay en su taller se puede lanzar.",
+   "motivos": "Esquivar, lanzar piezas, avisar a gritos, pasar la factura",
+   "dificultad": 13,
+   "vida": 3,
+   "estres": 4,
+   "umbralMayor": 4,
+   "umbralSevero": 8,
+   "ataque": {
+    "modificador": "+1",
+    "nombre": "Llave inglesa",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d4+3 físico"
+   },
+   "experiencias": "Mecánica +3",
+   "rasgos": [
+    {
+     "nombre": "Dedo levantado",
+     "tipo": "Reacción",
+     "texto": "Cuando alguien vaya a atacarla, **marca 1 de Estrés** para que ese ataque tenga desventaja."
+    },
+    {
+     "nombre": "Tuercas por el suelo",
+     "tipo": "Acción",
+     "texto": "**Marca 1 de Estrés** y elige a un objetivo a distancia Muy cercana. Debe superar una tirada de reacción de Agilidad (12) o queda _Vulnerable_ hasta que se levante."
+    },
+    {
+     "nombre": "Cacharro casero",
+     "tipo": "Acción",
+     "texto": "**Gasta 1 de Miedo** para lanzar algo que pita. Hasta tres objetivos a distancia Cercana deben superar una tirada de reacción de Agilidad (13) o reciben **1d8+2** de daño físico. Si la superan, reciben la mitad."
+    },
+    {
+     "nombre": "Cómo acaba",
+     "tipo": "Pasivo",
+     "texto": "Si marca 2 de Vida, para en seco y presenta la factura de lo roto. Arregla lo que pidan si pagan el doble."
+    }
+   ],
+   "tipo": "adversario",
+   "sugerenciaUrbana": true,
+   "retrato": "img/personajes/rosca-cara.webp"
+  },
+  {
+   "id": "adv-p0-baraja-mimi",
+   "nombre": "Mimi Cantos",
+   "clase": "Líder",
+   "tier": 1,
+   "descripcion": "Jefa de banda con chaqueta de punto y voz de maestra. Es la pelea de verdad entre los comodines.",
+   "motivos": "Hablar dulce, desarmar, rodear, quedarse las armas",
+   "dificultad": 13,
+   "vida": 6,
+   "estres": 4,
+   "umbralMayor": 7,
+   "umbralSevero": 14,
+   "ataque": {
+    "modificador": "+2",
+    "nombre": "Cuchillo de la chaqueta",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d8+3 físico"
+   },
+   "experiencias": "Amenazas dulces +3",
+   "rasgos": [
+    {
+     "nombre": "¿Ves qué fácil?",
+     "tipo": "Acción",
+     "texto": "**Marca 1 de Estrés** y elige a un objetivo a distancia Cercana. Debe superar una tirada de reacción de Presencia (13) o suelta el arma y queda _Vulnerable_ hasta que la recoja."
+    },
+    {
+     "nombre": "Niños, venid",
+     "tipo": "Acción",
+     "texto": "**Gasta 1 de Miedo**, una vez por escena, para que aparezcan tres «Secuaz del Cuchillo Mellado» a distancia Lejana."
+    },
+    {
+     "nombre": "Cuanto más dulce, peor",
+     "tipo": "Pasivo",
+     "texto": "Contra un objetivo _Vulnerable_, su ataque estándar causa **1d10+5** de daño físico."
+    },
+    {
+     "nombre": "Cómo acaba",
+     "tipo": "Pasivo",
+     "texto": "Con 4 de Vida marcados, manda parar, reconoce que ha perdido y ofrece refugio a cambio de las armas de los furgones."
+    }
+   ],
+   "tipo": "adversario",
+   "sugerenciaUrbana": true,
+   "retrato": "img/personajes/mimi-cara.webp"
+  },
+  {
+   "id": "adv-p0-baraja-berna",
+   "nombre": "Berna",
+   "clase": "Bruto",
+   "tier": 1,
+   "descripcion": "Camionera firbolg. Hay que insistir mucho para que se enfade.",
+   "motivos": "Aguantar, preguntar por qué, marcharse con el camión",
+   "dificultad": 12,
+   "vida": 6,
+   "estres": 3,
+   "umbralMayor": 8,
+   "umbralSevero": 16,
+   "ataque": {
+    "modificador": "+0",
+    "nombre": "Puñetazo sin ganas",
+    "alcance": "Cuerpo a cuerpo",
+    "dano": "1d8+3 físico"
+   },
+   "experiencias": "Paciencia +3, Conducir +2",
+   "rasgos": [
+    {
+     "nombre": "¿Ya está?",
+     "tipo": "Pasivo",
+     "texto": "No ataca primero. La primera vez que la golpeen, usa su siguiente foco para preguntar qué les pasa. Si se disculpan, la pelea termina."
+    },
+    {
+     "nombre": "Embestida",
+     "tipo": "Acción",
+     "texto": "**Marca 1 de Estrés** para que Berna corra hasta distancia Cercana y haga un ataque estándar. Si aciertas, el objetivo queda además _Vulnerable_ hasta que se levante."
+    },
+    {
+     "nombre": "Al camión",
+     "tipo": "Acción",
+     "texto": "**Gasta 1 de Miedo** para que suba y arranque. Quien quiera impedirlo debe superar una tirada de Agilidad (13). Si se marcha, los PJ se quedan en la carretera."
+    },
+    {
+     "nombre": "Cómo acaba",
+     "tipo": "Pasivo",
+     "texto": "Si se queda sin Vida, cae inconsciente. Tienen un camión lleno de leche y la conciencia peor que antes."
+    }
+   ],
+   "tipo": "adversario",
+   "sugerenciaUrbana": true,
+   "retrato": "img/personajes/berna-cara.webp"
+  }
+ ],
+ "cajones": [
+  {
+   "nombre": "OneShot - Personajes",
+   "color": "#0a5fc4",
+   "orden": 2,
+   "descripcion": "Los 24 personajes de la baraja, por si alguna escena acaba a golpes.",
+   "adversarios": [
+    {
+     "uid": "baraja-paolo",
+     "advId": "adv-p0-baraja-paolo"
+    },
+    {
+     "uid": "baraja-yian",
+     "advId": "adv-p0-baraja-yian"
+    },
+    {
+     "uid": "baraja-vargas",
+     "advId": "adv-p0-baraja-vargas"
+    },
+    {
+     "uid": "baraja-nerea",
+     "advId": "adv-p0-baraja-nerea"
+    },
+    {
+     "uid": "baraja-tasio",
+     "advId": "adv-p0-baraja-tasio"
+    },
+    {
+     "uid": "baraja-kasim",
+     "advId": "adv-p0-baraja-kasim"
+    },
+    {
+     "uid": "baraja-amparo",
+     "advId": "adv-p0-baraja-amparo"
+    },
+    {
+     "uid": "baraja-teo",
+     "advId": "adv-p0-baraja-teo"
+    },
+    {
+     "uid": "baraja-candela",
+     "advId": "adv-p0-baraja-candela"
+    },
+    {
+     "uid": "baraja-bastian",
+     "advId": "adv-p0-baraja-bastian"
+    },
+    {
+     "uid": "baraja-olmedo",
+     "advId": "adv-p0-baraja-olmedo"
+    },
+    {
+     "uid": "baraja-vela",
+     "advId": "adv-p0-baraja-vela"
+    },
+    {
+     "uid": "baraja-rhaz",
+     "advId": "adv-p0-baraja-rhaz"
+    },
+    {
+     "uid": "baraja-anselmo",
+     "advId": "adv-p0-baraja-anselmo"
+    },
+    {
+     "uid": "baraja-almandina",
+     "advId": "adv-p0-baraja-almandina"
+    },
+    {
+     "uid": "baraja-lolo",
+     "advId": "adv-p0-baraja-lolo"
+    },
+    {
+     "uid": "baraja-enoki",
+     "advId": "adv-p0-baraja-enoki"
+    },
+    {
+     "uid": "baraja-brisa",
+     "advId": "adv-p0-baraja-brisa"
+    },
+    {
+     "uid": "baraja-central",
+     "advId": "adv-p0-baraja-central"
+    },
+    {
+     "uid": "baraja-nodo",
+     "advId": "adv-p0-baraja-nodo"
+    },
+    {
+     "uid": "baraja-escarlata",
+     "advId": "adv-p0-baraja-escarlata"
+    },
+    {
+     "uid": "baraja-rosca",
+     "advId": "adv-p0-baraja-rosca"
+    },
+    {
+     "uid": "baraja-mimi",
+     "advId": "adv-p0-baraja-mimi"
+    },
+    {
+     "uid": "baraja-berna",
+     "advId": "adv-p0-baraja-berna"
+    }
+   ],
+   "id": "ev-p0-baraja"
+  }
+ ],
+ "npcs": [
+  {
+   "id": "npc-p0-paolo",
+   "clase": "npc",
+   "nombre": "Paolo",
+   "descripcion": "Policía novato que apunta los nombres y no sabe para qué.",
+   "imagen": "img/personajes/paolo.webp"
+  },
+  {
+   "id": "npc-p0-yian",
+   "clase": "npc",
+   "nombre": "Yian Fu Shie",
+   "descripcion": "Uno de los que os sacaron de allí.",
+   "imagen": "img/personajes/yian.webp"
+  },
+  {
+   "id": "npc-p0-vargas",
+   "clase": "npc",
+   "nombre": "Sargento Vargas",
+   "descripcion": "Manda el segundo furgón. Nunca levanta la voz.",
+   "imagen": "img/personajes/vargas.webp"
+  },
+  {
+   "id": "npc-p0-nerea",
+   "clase": "npc",
+   "nombre": "Nerea y Lía",
+   "descripcion": "Madre e hija del vagón. Saben quién las sacó de allí.",
+   "imagen": "img/personajes/nerea.webp"
+  },
+  {
+   "id": "npc-p0-tasio",
+   "clase": "npc",
+   "nombre": "Tasio, el de la mochila",
+   "descripcion": "Hombre bajito que se bajó del metro sin su mochila.",
+   "imagen": "img/personajes/tasio.webp"
+  },
+  {
+   "id": "npc-p0-kasim",
+   "clase": "npc",
+   "nombre": "Kasim",
+   "descripcion": "Esperaba a alguien en la terraza del Bar El Cruce.",
+   "imagen": "img/personajes/kasim.webp"
+  },
+  {
+   "id": "npc-p0-amparo",
+   "clase": "npc",
+   "nombre": "Doña Amparo",
+   "descripcion": "Señora mayor que contaba qué iba a hacer de cena.",
+   "imagen": "img/personajes/amparo.webp"
+  },
+  {
+   "id": "npc-p0-teo",
+   "clase": "npc",
+   "nombre": "Teo",
+   "descripcion": "Estudiante de la Facultad de Ciencias. Dijo la palabra en voz alta.",
+   "imagen": "img/personajes/teo.webp"
+  },
+  {
+   "id": "npc-p0-candela",
+   "clase": "npc",
+   "nombre": "Candela",
+   "descripcion": "Sanitaria de ambulancia. Reconoce una herida que no es de explosión.",
+   "imagen": "img/personajes/candela.webp"
+  },
+  {
+   "id": "npc-p0-bastian",
+   "clase": "npc",
+   "nombre": "Bastián Rull",
+   "descripcion": "Dueño del Bar El Cruce. Su cámara apunta a la terraza.",
+   "imagen": "img/personajes/bastian.webp"
+  },
+  {
+   "id": "npc-p0-olmedo",
+   "clase": "npc",
+   "nombre": "Cabo Olmedo",
+   "descripcion": "Agente del control de carretera. Le queda un mes para jubilarse.",
+   "imagen": "img/personajes/olmedo.webp"
+  },
+  {
+   "id": "npc-p0-vela",
+   "clase": "npc",
+   "nombre": "Vela Ríos",
+   "descripcion": "Fotógrafa de La Voz de Kateria.",
+   "imagen": "img/personajes/vela.webp"
+  },
+  {
+   "id": "npc-p0-rhaz",
+   "clase": "npc",
+   "nombre": "Rhaz Tor-Mekh",
+   "descripcion": "Mueve cajas en Puerto Hierro y no pregunta qué llevan.",
+   "imagen": "img/personajes/rhaz.webp"
+  },
+  {
+   "id": "npc-p0-anselmo",
+   "clase": "npc",
+   "nombre": "Anselmo",
+   "descripcion": "Apicultor de Remanso. Siempre tiene sitio en la mesa.",
+   "imagen": "img/personajes/anselmo.webp"
+  },
+  {
+   "id": "npc-p0-almandina",
+   "clase": "npc",
+   "nombre": "Almandina",
+   "descripcion": "Lee las cartas en Tarot La Vieja Llama, en Granate.",
+   "imagen": "img/personajes/almandina.webp"
+  },
+  {
+   "id": "npc-p0-lolo",
+   "clase": "npc",
+   "nombre": "El tío Lolo",
+   "descripcion": "Pescador con una casita que no sale en los mapas.",
+   "imagen": "img/personajes/lolo.webp"
+  },
+  {
+   "id": "npc-p0-enoki",
+   "clase": "npc",
+   "nombre": "Enoki",
+   "descripcion": "Cura a los heridos en la furgoneta de Jano.",
+   "imagen": "img/personajes/enoki.webp"
+  },
+  {
+   "id": "npc-p0-brisa",
+   "clase": "npc",
+   "nombre": "Brisa",
+   "descripcion": "Conduce la furgoneta de Jano encogida en el asiento.",
+   "imagen": "img/personajes/brisa.webp"
+  },
+  {
+   "id": "npc-p0-central",
+   "clase": "npc",
+   "nombre": "Central",
+   "descripcion": "La voz tranquila de la radio policial.",
+   "imagen": "img/personajes/central.webp"
+  },
+  {
+   "id": "npc-p0-nodo",
+   "clase": "npc",
+   "nombre": "Nodo",
+   "descripcion": "Atiende la barra de una barkla.",
+   "imagen": "img/personajes/nodo.webp"
+  },
+  {
+   "id": "npc-p0-escarlata",
+   "clase": "npc",
+   "nombre": "Escarlata Brandt",
+   "descripcion": "Lleva una pensión y cobra por adelantado.",
+   "imagen": "img/personajes/escarlata.webp"
+  },
+  {
+   "id": "npc-p0-rosca",
+   "clase": "npc",
+   "nombre": "Rosca",
+   "descripcion": "Arregla cualquier cosa en diez minutos y lo cuenta en veinte.",
+   "imagen": "img/personajes/rosca.webp"
+  },
+  {
+   "id": "npc-p0-mimi",
+   "clase": "npc",
+   "nombre": "Mimi Cantos",
+   "descripcion": "Jefa de una banda. Pide las cosas por favor.",
+   "imagen": "img/personajes/mimi.webp"
+  },
+  {
+   "id": "npc-p0-berna",
+   "clase": "npc",
+   "nombre": "Berna",
+   "descripcion": "Camionera de Remanso. Lleva leche y para a cualquiera.",
+   "imagen": "img/personajes/berna.webp"
+  }
+ ]
+}
