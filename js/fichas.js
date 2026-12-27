@@ -565,14 +565,17 @@ async function guardar(evento) {
     lote.set(doc(db, "personajes", id), datos);
   }
   // Asignación al usuario: el personaje activo anterior de ese usuario pasa a archivados.
-  if (anterior?.jugadorUid && anterior.jugadorUid !== datos.jugadorUid && usuarios[anterior.jugadorUid]?.personajeActivo === id) {
-    lote.update(doc(db, "usuarios", anterior.jugadorUid), { personajeActivo: null, personajeActivoNombre: null });
+  // Se mira en el borrador: en `datos` solo está el jugador si ha cambiado.
+  const jugador = borrador.jugadorUid || "";
+  const antes = anterior?.jugadorUid || "";
+  if (antes && antes !== jugador && usuarios[antes]?.personajeActivo === id) {
+    lote.update(doc(db, "usuarios", antes), { personajeActivo: null, personajeActivoNombre: null });
   }
-  if (datos.jugadorUid) {
-    const u = usuarios[datos.jugadorUid];
+  const activo = usuarios[jugador]?.personajeActivo;
+  if (jugador && (antes !== jugador || !activo || activo === id)) {
     const cambios = { personajeActivo: id, personajeActivoNombre: datos.nombre };
-    if (u?.personajeActivo && u.personajeActivo !== id) cambios.archivados = arrayUnion(u.personajeActivo);
-    lote.update(doc(db, "usuarios", datos.jugadorUid), cambios);
+    if (activo && activo !== id) cambios.archivados = arrayUnion(activo);
+    lote.update(doc(db, "usuarios", jugador), cambios);
   }
   const eraNueva = !seleccion;
   try {
@@ -583,13 +586,37 @@ async function guardar(evento) {
     referencia = JSON.stringify(borrador);
     try { localStorage.setItem("p0-ficha", id); } catch { /* sin almacén */ }
     marcarCambios();
-    aviso.textContent = datos.jugadorUid
-      ? `Ficha guardada y asignada a ${usuarios[datos.jugadorUid]?.usuario}.`
+    aviso.textContent = jugador
+      ? `Ficha guardada y asignada a ${usuarios[jugador]?.usuario}.`
       : "Ficha guardada.";
   } catch (e) {
     error.textContent = e.code === "permission-denied"
       ? "Firebase ha bloqueado el guardado. ¿Has pegado las reglas nuevas de firestore.rules?"
       : "No se ha podido guardar la ficha.";
+  }
+}
+
+// Un fallo antiguo dejaba al jugador sin personaje activo al guardar su ficha, aunque la ficha siguiera
+// siendo suya. Al abrir la vista del DJ se vuelven a unir; si hay dudas entre varias fichas, no se toca nada.
+let personajesListos = false;
+let usuariosListos = false;
+let reparado = false;
+async function repararAsignaciones() {
+  if (!personajesListos || !usuariosListos || reparado) return;
+  reparado = true;
+  const lote = writeBatch(db);
+  let cuantos = 0;
+  for (const [uid, u] of Object.entries(usuarios)) {
+    if (u.personajeActivo) continue;
+    const suyas = Object.entries(personajes).filter(([id, p]) => p.jugadorUid === uid && !(u.archivados || []).includes(id));
+    if (suyas.length !== 1) continue;
+    const [id, p] = suyas[0];
+    lote.update(doc(db, "usuarios", uid), { personajeActivo: id, personajeActivoNombre: p.nombre || "" });
+    cuantos++;
+  }
+  if (!cuantos) return;
+  try { await lote.commit(); } catch {
+    $("ficha-error").textContent = "Hay jugadores sin su personaje y no se ha podido arreglar. Recarga la página.";
   }
 }
 
@@ -732,12 +759,16 @@ export function iniciarFichas() {
     s.forEach((d) => { personajes[d.id] = d.data(); });
     pintarLista();
     ponerAlDia();
+    personajesListos = true;
+    repararAsignaciones();
   });
   onSnapshot(collection(db, "usuarios"), (s) => {
     usuarios = {};
     s.forEach((d) => { usuarios[d.id] = d.data(); });
     pintarLista();
     abrirPrimera();
+    usuariosListos = true;
+    repararAsignaciones();
   });
   onSnapshot(collection(db, "biblioteca"), (s) => {
     bib = {};
