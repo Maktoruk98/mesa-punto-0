@@ -265,7 +265,10 @@ async function importar() {
   boton.disabled = false;
 }
 
-function abrir(id) { actual = id; mostrarVista("ficha"); pintarFicha(); pintarRejilla(); $("adv-ficha").scrollTop = 0; }
+function abrir(id) { actual = id; mostrarVista("ficha"); pintarFicha(); pintarRejilla(); $("adv-ficha").scrollTop = 0;
+  // En el móvil la ficha queda debajo de toda la cuadrícula: sin bajar hasta ella parece que no se abre nada.
+  if (matchMedia("(max-width: 960px)").matches) $("adv-ficha").scrollIntoView({ block: "start" });
+}
 function mover(paso) {
   const lista = visibles().map(([id]) => id);
   const i = lista.indexOf(actual) + paso;

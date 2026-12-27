@@ -264,6 +264,8 @@ function enlazarObjetos() {
     else if (d.borrarObjeto) { if (b.dataset.seguro) { elegido = null; return guardarObjetos(objetos.filter((o) => o.id !== d.borrarObjeto)); } b.dataset.seguro = "1"; b.textContent = "¿Seguro? Pulsa otra vez"; return; }
     else return;
     pintarObjetos();
+    // En el móvil el detalle queda debajo de las casillas.
+    if ((d.elegirObj || d.nuevoObj) && matchMedia("(max-width: 900px)").matches) caja.querySelector("#obj-detalle")?.scrollIntoView({ block: "start" });
     if (d.nuevoObj) caja.querySelector('#obj-detalle input[name="nombre"]')?.focus();
   });
   // Buscar: solo se repintan las casillas, para no perder lo que escribes.

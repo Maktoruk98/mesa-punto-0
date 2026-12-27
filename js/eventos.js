@@ -87,14 +87,35 @@ function htmlFormEvento() {
     </form>`;
 }
 
+// En La mesa, solo los números y los nombres de los rasgos.
+function htmlResumen(d) {
+  return `
+      <div class="ev-adv-datos"><span>Dif. ${escapar(d.dificultad ?? "—")}</span><span>Umbrales ${escapar(d.umbralMayor ?? "—")}/${escapar(d.umbralSevero ?? "—")}</span><span>Vida ${escapar(d.vida ?? "—")}</span><span>Estrés ${escapar(d.estres ?? "—")}</span></div>
+      <p class="ev-adv-ataque">${escapar(resumenAtaque(d.ataque))}</p>
+      ${(d.rasgos || []).length ? `<p class="suave ev-adv-rasgos">${(d.rasgos || []).map((r) => escapar(r.nombre)).join(" · ")}</p>` : ""}`;
+}
+
+// En el cajón, la ficha entera y seguida, con el mismo orden que los adversarios del Manual.
+function htmlBloque(d) {
+  const at = d.ataque || {};
+  const umbrales = d.umbralMayor == null && d.umbralSevero == null ? "ninguno" : `${d.umbralMayor ?? "—"}/${d.umbralSevero ?? "—"}`;
+  const ataque = [at.modificador, [at.nombre, at.alcance].filter(Boolean).join(": "), at.dano].filter(Boolean).join(" | ");
+  return `<div class="ev-bloque">
+        ${d.descripcion ? formatearTexto(d.descripcion) : ""}
+        ${d.motivos ? `<p><strong>Motivos y tácticas.</strong> ${escapar(d.motivos)}</p>` : ""}
+        <p>Dificultad: ${escapar(d.dificultad ?? "—")} | Umbrales: ${escapar(umbrales)} | PV: ${escapar(d.vida ?? "—")} | Estrés: ${escapar(d.estres ?? "—")}</p>
+        <p>ATK: ${escapar(ataque || "—")}</p>
+        ${d.experiencias ? `<p>Experiencia: ${escapar(d.experiencias)}</p>` : ""}
+        ${(d.rasgos || []).map((r) => formatearTexto(`**${r.nombre}${r.tipo ? ` (${r.tipo === "Pasivo" ? "Pasiva" : r.tipo})` : ""}.** ${r.texto || ""}`)).join("")}
+      </div>`;
+}
+
 function htmlAdvEvento(a, enMesa = false) {
   const d = a.datos || {};
   return `
     <article class="ev-adv">
       <header><strong>${escapar(d.nombre || "Sin nombre")}</strong><span class="suave">${escapar([d.clase, `Tier ${d.tier ?? 1}`].filter(Boolean).join(" · "))}</span></header>
-      <div class="ev-adv-datos"><span>Dif. ${escapar(d.dificultad ?? "—")}</span><span>Umbrales ${escapar(d.umbralMayor ?? "—")}/${escapar(d.umbralSevero ?? "—")}</span><span>Vida ${escapar(d.vida ?? "—")}</span><span>Estrés ${escapar(d.estres ?? "—")}</span></div>
-      <p class="ev-adv-ataque">${escapar(resumenAtaque(d.ataque))}</p>
-      ${(d.rasgos || []).length ? `<p class="suave ev-adv-rasgos">${(d.rasgos || []).map((r) => escapar(r.nombre)).join(" · ")}</p>` : ""}
+      ${enMesa ? htmlResumen(d) : htmlBloque(d)}
       <div class="ev-adv-botones">
         <button type="button" class="pequeno principal" data-ev="${enMesa ? "mesa-uno" : "a-mesa"}" data-uid="${escapar(a.uid)}">A la mesa</button>
         ${enMesa ? "" : `<button type="button" class="pequeno" data-ev="editar-adv" data-uid="${escapar(a.uid)}">Editar</button>
