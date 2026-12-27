@@ -14,11 +14,11 @@ const $ = (id) => document.getElementById(id);
 export const CLASES_ADV = ["Estándar", "Esbirro", "Bruto", "Acechador", "A distancia", "Apoyo", "Social", "Líder", "Solitario", "Horda"];
 const TIPOS_RASGO = ["Pasivo", "Acción", "Reacción"];
 const ALCANCES = ["Cuerpo a cuerpo", "Muy cercana", "Cercana", "Lejana", "Muy lejana"];
-const FILTROS = { todos: "Todos", propios: "Mis NPCs", oficiales: "Del manual", urbanos: "Sugerencias urbanas" };
+const FILTROS = { propios: "Mis NPCs", oficiales: "Del manual", todos: "Todos", urbanos: "Sugerencias urbanas" };
 
 let adversarios = {};
 let trasladado = false;
-let filtro = "todos";
+let filtro = "propios"; // se abre con los del DJ, sin mezclar los del manual
 let tipo = "";          // filtro por tipo (Estándar, Líder…); "" = todos
 let busqueda = "";
 let vista = "rejilla"; // rejilla | ficha | editar
@@ -71,7 +71,7 @@ function pintarRejilla() {
       <small class="adv-casilla-datos">${tieneFicha(a) ? `Dif. ${escapar(a.dificultad ?? "—")} · Vida ${escapar(a.vida)}` : "Sin ficha de combate"}</small>
       ${enEscena[id] ? `<span class="marca en-mesa">En la mesa ×${enEscena[id]}</span>` : ""}
     </button>`).join("")
-    : `<p class="suave" style="margin:0">${total ? "Nadie coincide con la búsqueda." : "Aún no hay NPCs. Pulsa «Cargar adversarios oficiales» o crea uno nuevo."}</p>`;
+    : `<p class="suave" style="margin:0">${total ? "No hay nadie así en este filtro. Prueba con «Todos»." : "Aún no hay NPCs. Pulsa «Cargar adversarios oficiales» o crea uno nuevo."}</p>`;
 }
 
 /* ---------- Ficha completa ---------- */
@@ -278,7 +278,7 @@ async function importar() {
   boton.disabled = false;
 }
 
-function abrir(id) { actual = id; mostrarVista("ficha"); pintarFicha(); pintarRejilla(); $("adv-ficha").scrollTop = 0;
+function abrir(id) { actual = id; if (!visibles().some(([x]) => x === id)) { filtro = "todos"; tipo = ""; busqueda = $("adv-buscar").value = ""; } mostrarVista("ficha"); pintarFicha(); pintarRejilla(); $("adv-ficha").scrollTop = 0;
   // En el móvil la ficha queda debajo de toda la cuadrícula: sin bajar hasta ella parece que no se abre nada.
   if (matchMedia("(max-width: 960px)").matches) $("adv-ficha").scrollIntoView({ block: "start" });
 }
