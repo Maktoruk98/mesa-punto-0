@@ -10,7 +10,8 @@
 //       obj:    { tipo: "botin", botinId }               mundo: { tipo: "articulo", articuloId }
 //       rec:    { tipo: "nota", notaId } | { tipo: "enlace", url }
 //   notasPartida/{id}: { texto, escena, en } — las que apuntas en la Cabina mientras juegas.
-// Lee (sin cambiarlos): ambiente/biblioteca, adversarios, mundo, botines, notasDJ y dj/objetos (los NPCs).
+// Lee (sin cambiarlos): ambiente/biblioteca, adversarios, mundo, botines y notasDJ; los NPCs están en adversarios (js/npcs.js).
+import { esPersona, tieneFicha, comoNpc, buscarNpc } from "./npcs.js";
 import { auth, db, DJ_UID, escapar } from "./firebase.js";
 import { htmlFoto } from "./foto-enemigo.js";
 import { formatearFecha } from "./comun.js";
@@ -27,7 +28,7 @@ export const CAJONES = [
   { k: "visual", t: "Visual", sub: "Fondo de la Mesa o vídeo a pantalla completa", auto: true, lanzable: true },
   { k: "audio", t: "Audio", sub: "Música en bucle o efectos de sonido", auto: true, lanzable: true },
   { k: "guion", t: "Guion y progreso", sub: "Lo que tiene que pasar. Solo lo ves tú", auto: false, lanzable: true },
-  { k: "pjs", t: "Personajes", sub: "Enemigos de tu biblioteca y NPCs", auto: true, lanzable: true },
+  { k: "pjs", t: "Personajes", sub: "Los de Personajes › NPCs", auto: true, lanzable: true },
   { k: "obj", t: "Objetos y botín", sub: "Botines preparados en Objetos", auto: false, lanzable: true },
   { k: "mundo", t: "Del mundo", sub: "Artículos de Mundo, para consultarlos jugando", auto: false, lanzable: false },
   { k: "rec", t: "Recursos", sub: "Notas y enlaces, para consultarlos jugando", auto: false, lanzable: false }
@@ -35,14 +36,28 @@ export const CAJONES = [
 export const vacia = () => Object.fromEntries(CAJONES.map((c) => [c.k, []]));
 
 let escenas = {}, elegida = null, borrador = null, sucio = false, abierto = "", aviso = "", confirmarBorrar = false;
-let bib = { sonidos: [], videos: [] }, adversarios = {}, articulos = {}, botines = {}, notas = {}, npcs = [], notasPartida = [];
+let bib = { sonidos: [], videos: [] }, adversarios = {}, articulos = {}, botines = {}, notas = {}, notasPartida = [];
 let busqueda = "";
-let filtroPjs = "todos";   // en el cajón de Personajes: todos | enemigos | npcs
+let filtroPjs = "todos";   // en el cajón de Personajes: todos | propios | manual
 
 const tipoMedio = (url) => /\.(png|jpe?g|webp|gif|avif)(\?|$)/i.test(String(url)) || String(url).startsWith("data:image") ? "imagen" : "video";
 const ordenadas = () => Object.entries(escenas).sort(([, a], [, b]) => (a.orden || 0) - (b.orden || 0) || String(a.nombre).localeCompare(String(b.nombre), "es"));
 
 /* ---------- lo que se puede añadir a cada cajón ---------- */
+
+// Los NPCs con nombre propio entran enseñando su foto; el resto, a pelear. Se cambia en cada escena con un botón.
+const porNombre = ([, a], [, b]) => String(a.nombre).localeCompare(String(b.nombre), "es");
+const opcionNpc = ([id, a]) => (esPersona(a) || !tieneFicha(a)
+  ? { tipo: "npc", npcId: a.npcId || id, nombre: a.nombre, etq: "NPC" }
+  : { tipo: "enemigo", advId: id, nombre: a.nombre, cantidad: 1, etq: "Enemigo" });
+const entradaDe = (x) => Object.entries(adversarios).find(([id, a]) => (x.tipo === "enemigo" ? id === x.advId : id === x.npcId || a.npcId === x.npcId));
+// El mismo NPC, cambiado de foto a combate o al revés. null si no tiene las dos cosas.
+function alReves(x) {
+  const e = entradaDe(x);
+  if (!e || !tieneFicha(e[1])) return null;
+  const { cantidad, advId, npcId, ...resto } = x;
+  return x.tipo === "npc" ? { ...resto, tipo: "enemigo", advId: e[0], cantidad: 1 } : { ...resto, tipo: "npc", npcId: e[1].npcId || e[0] };
+}
 
 function opciones(k) {
   if (k === "visual") return bib.videos.map((v) => {
@@ -51,9 +66,8 @@ function opciones(k) {
   });
   if (k === "audio") return bib.sonidos.map((s) => ({ tipo: s.tipo === "musica" ? "musica" : "efecto", nombre: s.nombre, url: s.url, etq: s.tipo === "musica" ? "Música" : "Efecto" }));
   if (k === "pjs") return [
-    ...Object.entries(adversarios).sort(([, a], [, b]) => String(a.nombre).localeCompare(String(b.nombre), "es"))
-      .map(([id, a]) => ({ tipo: "enemigo", advId: id, nombre: a.nombre, cantidad: 1, etq: "Enemigo" })),
-    ...npcs.map((n) => ({ tipo: "npc", npcId: n.id, nombre: n.nombre, etq: "NPC" }))
+    ...Object.entries(adversarios).filter(([, a]) => a.origen !== "oficial").sort(porNombre).map(opcionNpc),
+    ...Object.entries(adversarios).filter(([, a]) => a.origen === "oficial").sort(porNombre).map(opcionNpc)
   ];
   if (k === "obj") return Object.entries(botines).map(([id, b]) => ({ tipo: "botin", botinId: id, nombre: b.nombre || "Botín", etq: "Botín", extra: (b.objetos || []).map((o) => `${o.cantidad || 1} ${o.nombre}`).join(", ") }));
   if (k === "mundo") return Object.entries(articulos).sort(([, a], [, b]) => (a.orden || 0) - (b.orden || 0)).map(([id, a]) => ({ tipo: "articulo", articuloId: id, nombre: a.titulo || "Sin título", etq: "Artículo" }));
@@ -65,7 +79,7 @@ function opciones(k) {
 const ICONO_PJ = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4-6 8-6s7 2 8 6"/></svg>';
 function fichaPj(x) {
   if (x.tipo === "enemigo") { const a = adversarios[x.advId] || {}; return { foto: a.retrato || "", sub: [a.clase, a.tier ? `Tier ${a.tier}` : ""].filter(Boolean).join(" · ") || "Enemigo", datos: a.dificultad != null ? `Dif. ${a.dificultad} · Vida ${a.vida ?? "—"}` : "" }; }
-  const n = npcs.find((o) => o.id === x.npcId) || {};
+  const n = buscarNpc(adversarios, x.npcId) || {};
   return { foto: n.imagen || "", sub: "NPC", datos: n.descripcion || "" };
 }
 const fotoPj = (f, cls = "obj-foto") => `<span class="${cls}">${f.foto ? `<img src="${escapar(f.foto)}" alt="" loading="lazy">` : ICONO_PJ}</span>`;
@@ -84,10 +98,10 @@ function htmlNuevo(k) {
   if (k === "guion") return `<form class="esc-nuevo" data-nuevo="guion"><input name="nombre" placeholder="Qué tiene que pasar…" aria-label="Nuevo paso del guion" autocomplete="off"><button type="submit" class="pequeno">Añadir paso</button></form>`;
   if (k === "pjs") return `<form class="esc-nuevo" data-nuevo="npc">
       <input name="nombre" placeholder="Nombre del NPC nuevo" aria-label="Nombre del NPC nuevo">
-      <input name="descripcion" placeholder="Quién es, en una línea (opcional)" aria-label="Descripción del NPC">
+      <input name="descripcion" placeholder="Quién es, en una línea (opcional)" aria-label="Quién es">
       ${htmlFoto('name="foto"', "", "Foto (opcional)", 640)}
       <button type="submit" class="pequeno">Crear NPC</button></form>
-    <p class="suave esc-nota">Los enemigos se crean en ${ir("enemigos", "Personajes › Enemigos")}. Los NPCs quedan también en Objetos.</p>`;
+    <p class="suave esc-nota">Los que crees aquí quedan en ${ir("enemigos", "Personajes › NPCs")}, donde puedes ponerles ficha de combate.</p>`;
   if (k === "obj") return `<p class="suave esc-nota">Los botines se preparan en ${ir("objetos", "Objetos")} y luego salen aquí.</p>`;
   if (k === "mundo") return `<p class="suave esc-nota">Los artículos se escriben en ${ir("mundo", "Mundo")} y luego salen aquí.</p>`;
   if (k === "rec") return `<form class="esc-nuevo" data-nuevo="enlace">
@@ -123,6 +137,7 @@ function htmlCosa(k, x, i) {
     ${mini}<span class="esc-etq">${escapar(ETQ[x.tipo] || "")}</span>
     <span class="esc-cosa-nombre">${escapar(x.nombre || "")}${det}</span>
     ${x.tipo === "enemigo" ? `<input type="number" min="1" max="12" value="${Number(x.cantidad) || 1}" data-cantidad="${i}" data-cajon="${k}" aria-label="Cuántos ${escapar(x.nombre)}">` : ""}
+    ${k === "pjs" && alReves(x) ? `<button type="button" class="esc-chip" data-accion="al-reves" data-i="${i}" title="Pulsa para cambiarlo">${x.tipo === "npc" ? "Sale su foto" : "Entra a pelear"}</button>` : ""}
     ${caj.lanzable ? `<button type="button" class="esc-chip" data-accion="auto" data-cajon="${k}" data-i="${i}" aria-pressed="${!!x.auto}" title="Pulsa para cambiarlo">${x.auto ? "Entra con Lanzar todo" : "Lo saco a mano"}</button>` : ""}
     <button type="button" class="pequeno fantasma" data-accion="quitar" data-cajon="${k}" data-i="${i}" aria-label="Quitar ${escapar(x.nombre)}">×</button></li>`;
 }
@@ -132,20 +147,20 @@ function htmlSelectorPjs() {
   const f = sinTildes(busqueda);
   const todas = opciones("pjs");
   const enEscena = {};
-  for (const x of borrador.cajones.pjs || []) { const c = x.advId || x.npcId; enEscena[c] = (enEscena[c] || 0) + (x.tipo === "enemigo" ? Number(x.cantidad) || 1 : 1); }
+  for (const x of borrador.cajones.pjs || []) { const c = entradaDe(x)?.[0]; enEscena[c] = (enEscena[c] || 0) + (x.tipo === "enemigo" ? Number(x.cantidad) || 1 : 1); }
   const ops = todas.map((o, j) => ({ ...o, j, f: fichaPj(o) }))
-    .filter((o) => filtroPjs === "todos" || (filtroPjs === "npcs") === (o.tipo === "npc"))
+    .filter((o) => filtroPjs === "todos" || (filtroPjs === "propios") === (entradaDe(o)?.[1].origen !== "oficial"))
     .filter((o) => sinTildes(`${o.nombre} ${o.f.sub}`).includes(f));
-  const nEn = todas.filter((o) => o.tipo === "enemigo").length;
-  const filtros = [["todos", `Todos (${todas.length})`], ["enemigos", `Enemigos (${nEn})`], ["npcs", `NPCs (${todas.length - nEn})`]];
+  const nMios = todas.filter((o) => entradaDe(o)?.[1].origen !== "oficial").length;
+  const filtros = [["todos", `Todos (${todas.length})`], ["propios", `Mis NPCs (${nMios})`], ["manual", `Del manual (${todas.length - nMios})`]];
   return `<div class="esc-selector">
     <div class="esc-pjs-barra">
-      <input type="search" data-buscar-opcion placeholder="Buscar por nombre o tipo…" value="${escapar(busqueda)}" aria-label="Buscar enemigos y NPCs">
+      <input type="search" data-buscar-opcion placeholder="Buscar por nombre o tipo…" value="${escapar(busqueda)}" aria-label="Buscar NPCs">
       <div class="obj-filtros">${filtros.map(([id, t]) => `<button type="button" class="pequeno" data-accion="filtro-pjs" data-filtro="${id}" aria-pressed="${filtroPjs === id}">${t}</button>`).join("")}</div>
     </div>
     <p class="esc-sel-tit">Pulsa para añadir a la escena</p>
     ${ops.length ? `<div class="obj-casillas esc-pjs-casillas">${ops.slice(0, 60).map((o) => {
-      const c = o.advId || o.npcId;
+      const c = entradaDe(o)?.[0];
       return `<button type="button" class="obj-casilla" data-accion="poner" data-cajon="pjs" data-j="${o.j}" title="Añadir ${escapar(o.nombre)}">
         ${fotoPj(o.f)}<span>${escapar(o.nombre)}</span><small>${escapar(o.f.sub)}</small>
         ${o.f.datos ? `<small class="esc-pjs-datos">${escapar(o.f.datos)}</small>` : ""}
@@ -256,13 +271,12 @@ function poner(k, x) {
 }
 
 async function crearNpc(nombre, descripcion, foto) {
-  const npc = { id: nuevoId("npc"), clase: "npc", nombre, descripcion, imagen: foto || "" };
-  // Sin el catálogo cargado no se escribe: se borraría lo que ya hay.
-  if (!Array.isArray(window.__catalogoObjetos)) { aviso = "Todavía se está cargando el catálogo. Prueba otra vez en un momento."; return null; }
+  const id = nuevoId("npc");
+  const a = { nombre, quien: descripcion, retrato: foto || "", clase: "", tier: 1, rasgos: [], tipo: "adversario", origen: "propio", editado: false };
   try {
-    await setDoc(doc(db, "dj", "objetos"), { lista: [...(window.__catalogoObjetos || []), npc] });
-    npcs = [...npcs, npc];
-    return npc;
+    await setDoc(doc(db, "adversarios", id), { ...a, actualizado: serverTimestamp() });
+    adversarios[id] = a;
+    return comoNpc(id, a);
   } catch { aviso = "No se ha podido crear el NPC."; return null; }
 }
 
@@ -293,6 +307,9 @@ function enlazar() {
         elegida = null; borrador = null; sucio = false; confirmarBorrar = false;
         if (escenas[id]) await deleteDoc(doc(db, "escenasDJ", id)).catch(() => { aviso = "No se ha podido borrar."; });
       }
+    } else if (d.accion === "al-reves") {
+      const nuevo = alReves(borrador.cajones.pjs[Number(d.i)]);
+      if (nuevo) { borrador.cajones.pjs = borrador.cajones.pjs.map((x, i) => (i === Number(d.i) ? nuevo : x)); marcar(); }
     } else if (d.accion === "no-borrar") confirmarBorrar = false;
     else if (d.accion === "borrar-nota") { await deleteDoc(doc(db, "notasPartida", d.id)).catch(() => {}); return; }
     pintar();
@@ -345,7 +362,6 @@ function iniciar() {
   onSnapshot(collection(db, "mundo"), (s) => { articulos = {}; s.forEach((d) => { articulos[d.id] = d.data(); }); repintar(); }, () => {});
   onSnapshot(collection(db, "botines"), (s) => { botines = {}; s.forEach((d) => { botines[d.id] = d.data(); }); repintar(); }, () => {});
   onSnapshot(collection(db, "notasDJ"), (s) => { notas = {}; s.forEach((d) => { notas[d.id] = d.data(); }); repintar(); }, () => {});
-  onSnapshot(doc(db, "dj", "objetos"), (s) => { const l = (s.exists() && s.data().lista) || []; window.__catalogoObjetos = l; npcs = l.filter((o) => o.clase === "npc"); repintar(); }, () => {});
   onSnapshot(query(collection(db, "notasPartida"), orderBy("en", "desc"), limit(60)), (s) => { notasPartida = s.docs.map((d) => ({ id: d.id, ...d.data() })); repintar(); }, () => {});
 }
 

@@ -335,7 +335,7 @@ async function modalEnemigos() {
     try {
       const s = await getDocs(collection(db, "adversarios"));
       biblioteca = [];
-      s.forEach((d) => biblioteca.push({ id: d.id, ...d.data() }));
+      s.forEach((d) => { if (d.data().vida != null) biblioteca.push({ id: d.id, ...d.data() }); });
       biblioteca.sort((a, b) => String(a.nombre).localeCompare(String(b.nombre), "es"));
     } catch { modal('<h2>Añadir enemigos</h2><p>No se ha podido cargar la biblioteca.</p><div class="cb-botones-fila"><button type="button" class="cb-boton" data-cerrar-modal>Cerrar</button></div>'); return; }
   }

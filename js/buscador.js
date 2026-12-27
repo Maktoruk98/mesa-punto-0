@@ -23,7 +23,7 @@ let activo = -1;
 const GRUPOS = [
   ["ir", "Ir a"],
   ["mundo", "Mundo"], ["personajes", "Fichas"], ["mapa", "Mapa"],
-  ["biblioteca", "Manual"], ["adversarios", "Adversarios"], ["puente", "Puente (pendiente)"]
+  ["biblioteca", "Manual"], ["adversarios", "NPCs"], ["puente", "Puente (pendiente)"]
 ];
 const POR_GRUPO = 8;
 
@@ -95,7 +95,7 @@ function fragmento(t, terminos, ancho = 70) {
 }
 
 // Todas las cadenas de un objeto, con la ruta del campo, saltándose ids, enlaces y fechas.
-const CLAVES_FUERA = /(^id$|Id$|Uid$|^uid$|^retrato$|^imagen$|^url$|^color$|^icono$|^ruta$|^x$|^y$|^creado$|^actualizado$|^resuelto$|^cuando$|^estado$|^origen$|^ancla$|^auto$)/;
+const CLAVES_FUERA = /(^id$|Id$|Uid$|^uid$|^retrato$|^foto$|^imagen$|^url$|^color$|^icono$|^ruta$|^x$|^y$|^creado$|^actualizado$|^resuelto$|^cuando$|^estado$|^origen$|^ancla$|^auto$)/;
 function cadenas(obj, ruta = "", salida = []) {
   if (obj == null) return salida;
   if (typeof obj === "string") { if (obj.trim() && !/^https?:\/\//.test(obj)) salida.push([ruta, obj]); return salida; }

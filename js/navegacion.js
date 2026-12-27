@@ -63,6 +63,13 @@ function mostrar(seccion) {
   document.querySelectorAll("#secciones [data-seccion]").forEach((x) => { x.tabIndex = x === b ? 0 : -1; });
   document.body.dataset.seccion = seccion;
   document.title = `${b.querySelector(".rail-texto").textContent.trim()} · Punto 0`;
+  // Personajes tiene dos niveles: Jugadores (con sus secciones) y NPCs.
+  const sub = b.closest("[data-subgrupo]");
+  if (grupo === "personajes") {
+    document.querySelector('[data-subgrupo="jugadores"]').hidden = !sub;
+    document.querySelector("[data-ir-jugadores]").setAttribute("aria-pressed", String(!!sub));
+    if (sub) memoria.ultima.jugadores = seccion;
+  }
   memoria.ultima[grupo] = seccion;
   guardar();
 }
@@ -109,6 +116,7 @@ export function iniciarNavegacion() {
     if (cambia) document.querySelector(".app-contenido").scrollTop = 0;
     if (!desdeHistorial && deLaDireccion() !== s) history.pushState(null, "", `#${s}`);
   });
+  document.querySelector("[data-ir-jugadores]").addEventListener("click", () => irA(memoria.ultima.jugadores || "fichas"));
   $("espacios").addEventListener("click", (e) => {
     const g = e.target.closest("[data-espacio]")?.dataset.espacio;
     if (g) abrirEspacio(g);

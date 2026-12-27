@@ -75,6 +75,7 @@
 .vista .adv-detalle .adv-perfil { max-width: none; }
 .vista .adv-detalle .adv-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .vista .adv-foto-grande { height: 220px; }
+.vista .obj-detalle .adv-foto-entera { height: 320px; }
 .vista .adv-foto-grande img { object-fit: cover; }
 .vista .adv-casilla .obj-foto img { object-fit: cover; }
 .vista button.adv-casilla.urbano { box-shadow: var(--v-bisel), inset 0 0 0 1px rgba(242, 181, 68, .45), 0 6px 16px #00000066; }

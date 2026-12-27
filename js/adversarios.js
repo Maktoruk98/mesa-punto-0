@@ -1,4 +1,4 @@
-// Biblioteca de adversarios del DJ: cuadrícula con foto (como Objetos), ficha al lado (con anterior / siguiente),
+// Personajes › NPCs: todos juntos, los del DJ primero (js/npcs.js). Cuadrícula con foto (como Objetos), ficha al lado (con anterior / siguiente),
 // edición e importación.
 // Se guardan en la colección «adversarios», que solo puede leer y escribir el DJ.
 import { db, escapar, formatearTexto } from "./firebase.js";
@@ -7,15 +7,17 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 import { htmlFoto } from "./foto-enemigo.js";
+import { esPersona, tieneFicha, trasladarNpcs } from "./npcs.js";
 import { introducirEnMesa, enEscenaPorAdv, alCambiarEscena } from "./escena-dj.js";
 
 const $ = (id) => document.getElementById(id);
 export const CLASES_ADV = ["Estándar", "Esbirro", "Bruto", "Acechador", "A distancia", "Apoyo", "Social", "Líder", "Solitario", "Horda"];
 const TIPOS_RASGO = ["Pasivo", "Acción", "Reacción"];
 const ALCANCES = ["Cuerpo a cuerpo", "Muy cercana", "Cercana", "Lejana", "Muy lejana"];
-const FILTROS = { todos: "Todos", urbanos: "Sugerencias urbanas", oficiales: "Oficiales", propios: "Propios" };
+const FILTROS = { todos: "Todos", propios: "Mis NPCs", oficiales: "Del manual", urbanos: "Sugerencias urbanas" };
 
 let adversarios = {};
+let trasladado = false;
 let filtro = "todos";
 let tipo = "";          // filtro por tipo (Estándar, Líder…); "" = todos
 let busqueda = "";
@@ -23,7 +25,9 @@ let vista = "rejilla"; // rejilla | ficha | editar
 let actual = null;      // id abierto; "" = nuevo
 let borrador = null;    // copia en edición
 
-const ordenar = (a, b) => a[1].nombre.localeCompare(b[1].nombre, "es");
+// Primero los personajes, luego el resto de los propios y al final los del manual.
+const rango = (a) => (esPersona(a) ? 0 : a.origen !== "oficial" ? 1 : 2);
+const ordenar = (a, b) => rango(a[1]) - rango(b[1]) || a[1].nombre.localeCompare(b[1].nombre, "es");
 function visibles() {
   const q = busqueda.trim().toLowerCase();
   return Object.entries(adversarios).filter(([, a]) => {
@@ -32,7 +36,7 @@ function visibles() {
     if (filtro === "propios" && a.origen === "oficial") return false;
     if (tipo && !(a.clase || "").startsWith(tipo)) return false;
     if (!q) return true;
-    return [a.nombre, a.nombreOriginal, a.clase].some((t) => (t || "").toLowerCase().includes(q));
+    return [a.nombre, a.nombreOriginal, a.clase, a.quien].some((t) => (t || "").toLowerCase().includes(q));
   }).sort(ordenar);
 }
 
@@ -58,16 +62,16 @@ function pintarRejilla() {
   const lista = visibles();
   const total = Object.keys(adversarios).length;
   const enEscena = enEscenaPorAdv();
-  $("adv-contador").textContent = total ? `${lista.length} de ${total} adversarios` : "";
+  $("adv-contador").textContent = total ? lista.length === total ? `${total} NPCs` : `${lista.length} de ${total}` : "";
   $("adv-rejilla").innerHTML = lista.length ? lista.map(([id, a]) => `
     <button type="button" class="obj-casilla adv-casilla${a.sugerenciaUrbana ? " urbano" : ""}" data-abrir="${escapar(id)}" aria-pressed="${vista === "ficha" && id === actual}">
       ${fotoAdv(a)}
       <span>${escapar(a.nombre)}</span>
-      <small>${escapar(a.clase || "")} · Tier ${escapar(a.tier ?? 1)}</small>
-      <small class="adv-casilla-datos">Dif. ${escapar(a.dificultad ?? "—")} · Vida ${escapar(a.vida ?? "—")}</small>
+      ${esPersona(a) ? `<small>${escapar(a.quien || a.descripcion || "")}</small>` : `<small>${escapar(a.clase || "")} · Tier ${escapar(a.tier ?? 1)}</small>`}
+      <small class="adv-casilla-datos">${tieneFicha(a) ? `Dif. ${escapar(a.dificultad ?? "—")} · Vida ${escapar(a.vida)}` : "Sin ficha de combate"}</small>
       ${enEscena[id] ? `<span class="marca en-mesa">En la mesa ×${enEscena[id]}</span>` : ""}
     </button>`).join("")
-    : `<p class="suave" style="margin:0">${total ? "Ningún adversario coincide con el filtro." : "Aún no hay adversarios. Pulsa «Cargar adversarios oficiales» o crea uno nuevo."}</p>`;
+    : `<p class="suave" style="margin:0">${total ? "Nadie coincide con la búsqueda." : "Aún no hay NPCs. Pulsa «Cargar adversarios oficiales» o crea uno nuevo."}</p>`;
 }
 
 /* ---------- Ficha completa ---------- */
@@ -78,31 +82,34 @@ function pintarFicha() {
   const pos = lista.indexOf(actual);
   const umbrales = [a.umbralMayor ?? "—", a.umbralSevero ?? "—"].join(" / ");
   const at = a.ataque || {};
+  const ficha = tieneFicha(a);
   $("adv-ficha").innerHTML = `
     <div class="adv-nav">
       <button type="button" class="pequeno" data-adv="volver">Cerrar</button>
       <span class="suave">${pos >= 0 ? `${pos + 1} de ${lista.length}` : ""}</span>
       <span style="flex:1"></span>
-      <button type="button" class="pequeno" data-adv="anterior" ${pos <= 0 ? "disabled" : ""} aria-label="Adversario anterior">‹</button>
-      <button type="button" class="pequeno" data-adv="siguiente" ${pos < 0 || pos >= lista.length - 1 ? "disabled" : ""} aria-label="Adversario siguiente">›</button>
+      <button type="button" class="pequeno" data-adv="anterior" ${pos <= 0 ? "disabled" : ""} aria-label="Anterior">‹</button>
+      <button type="button" class="pequeno" data-adv="siguiente" ${pos < 0 || pos >= lista.length - 1 ? "disabled" : ""} aria-label="Siguiente">›</button>
     </div>
     <article class="adv-perfil">
-      ${fotoAdv(a, true)}
+      ${a.foto ? `<span class="obj-foto adv-foto-entera"><img src="${escapar(a.foto)}" alt=""></span>` : fotoAdv(a, true)}
       <header>
         <h3>${escapar(a.nombre)}</h3>
-        <p class="suave">${[a.nombreOriginal, `Tier ${a.tier ?? 1}`, a.clase].filter(Boolean).map(escapar).join(" · ")}</p>
+        <p class="suave">${[a.nombreOriginal, ficha && `Tier ${a.tier ?? 1}`, a.clase].filter(Boolean).map(escapar).join(" · ")}</p>
         <div class="adv-celda-marcas">${a.sugerenciaUrbana ? '<span class="marca urbana">Sugerencia urbana</span>' : ""}${a.origen !== "oficial" ? '<span class="marca">Propio</span>' : a.editado ? '<span class="marca">Oficial, editado</span>' : '<span class="marca">Oficial</span>'}</div>
       </header>
+      ${a.quien ? `<p>${escapar(a.quien)}</p>` : ""}
+      ${ficha && a.quien ? "<h4>Ficha de combate</h4>" : ""}
       ${a.descripcion ? `<div class="adv-desc">${formatearTexto(a.descripcion)}</div>` : ""}
       ${a.motivos ? `<p><strong>Motivos y tácticas:</strong> ${escapar(a.motivos)}</p>` : ""}
-      <div class="adv-stats">
+      ${!ficha ? '<p class="suave">Sin ficha de combate. Si la necesitas, ponle los números en Editar.</p>' : `<div class="adv-stats">
         <div><span>Dificultad</span><strong>${escapar(a.dificultad ?? "—")}</strong></div>
         <div><span>Umbrales</span><strong>${escapar(umbrales)}</strong><small>Mayor / Severo</small></div>
         <div><span>Vida</span><strong>${escapar(a.vida ?? "—")}</strong></div>
         <div><span>Estrés</span><strong>${escapar(a.estres ?? "—")}</strong></div>
       </div>
       <p class="adv-ataque"><strong>Ataque:</strong> ${[at.modificador, at.nombre, at.alcance, at.dano].filter(Boolean).map(escapar).join(" · ") || "—"}</p>
-      <p><strong>Experiencias:</strong> ${escapar(a.experiencias || "Ninguna")}</p>
+      <p><strong>Experiencias:</strong> ${escapar(a.experiencias || "Ninguna")}</p>`}
       ${(a.rasgos || []).length ? `<h4>Rasgos</h4>${a.rasgos.map((r) => `
         <div class="adv-rasgo">
           <div><strong>${escapar(r.nombre)}</strong> <span class="marca tipo-${escapar((r.tipo || "").toLowerCase())}">${escapar(r.tipo || "")}</span></div>
@@ -110,13 +117,13 @@ function pintarFicha() {
         </div>`).join("")}` : ""}
       ${a.nota ? `<p class="aviso">${escapar(a.nota)}</p>` : ""}
     </article>
-    <div class="adv-acciones adv-a-mesa">
+    ${ficha ? `<div class="adv-acciones adv-a-mesa">
       <label class="adv-cantidad">Cantidad
         <select id="adv-cantidad">${[1, 2, 3, 4, 5, 6, 8, 10].map((n) => `<option>${n}</option>`).join("")}</select>
       </label>
       <button type="button" class="principal" data-adv="a-mesa">Introducir en la mesa</button>
       <span id="adv-a-mesa-estado" class="suave" role="status">${(enEscenaPorAdv()[actual] || 0) ? `Ahora hay ${enEscenaPorAdv()[actual]} en la mesa.` : ""}</span>
-    </div>
+    </div>` : ""}
     <div class="adv-acciones">
       <button type="button" data-adv="editar">Editar</button>
       <button type="button" data-adv="duplicar">Duplicar como propio</button>
@@ -130,23 +137,26 @@ const campo = (etq, id, valor, tipo = "text", extra = "") =>
 const selector = (etq, id, opciones, valor) =>
   `<label>${etq}<select id="${id}">${opciones.map((o) => `<option ${o === valor ? "selected" : ""}>${escapar(o)}</option>`).join("")}</select></label>`;
 
+const SIN_FICHA = "Sin ficha de combate";
 function pintarFormulario() {
   const a = borrador;
   const at = a.ataque || {};
-  const claseBase = (a.clase || "Estándar").startsWith("Horda") ? "Horda" : a.clase;
+  const propio = a.origen !== "oficial";
+  const claseBase = (a.clase || "").startsWith("Horda") ? "Horda" : a.clase || (propio ? SIN_FICHA : "Estándar");
   const porVida = ((a.clase || "").match(/\((\d+)\/Vida\)/) || [])[1] || "";
   $("adv-form").innerHTML = `
     <div class="adv-nav">
       <button type="button" data-adv="cancelar">← ${actual ? "Volver a la ficha" : "Volver a la cuadrícula"}</button>
     </div>
-    <h3 style="margin:0">${actual ? "Editar adversario" : "Nuevo adversario"}</h3>
+    <h3 style="margin:0">${actual ? "Editar NPC" : "Nuevo NPC"}</h3>
     <div class="rejilla-2">
       ${campo("Nombre", "a-nombre", a.nombre)}
       ${campo("Nombre original (opcional)", "a-nombreOriginal", a.nombreOriginal)}
     </div>
+    ${propio ? campo("Quién es, en una línea", "a-quien", a.quien) : ""}
     ${htmlFoto('id="a-retrato"', a.retrato)}
     <div class="rejilla-3">
-      ${selector("Tipo", "a-clase", CLASES_ADV, claseBase)}
+      ${selector("Tipo", "a-clase", propio ? [SIN_FICHA, ...CLASES_ADV] : CLASES_ADV, claseBase)}
       ${campo("Horda: criaturas por punto de Vida", "a-porVida", porVida, "number", 'min="1" max="20"')}
       ${campo("Tier", "a-tier", a.tier ?? 1, "number", 'min="1" max="4"')}
     </div>
@@ -190,7 +200,7 @@ function pintarFormulario() {
 
 function leerFormulario() {
   const num = (id) => { const v = $(id).value.trim(); return v === "" ? null : Number(v); };
-  const claseBase = $("a-clase").value;
+  const claseBase = $("a-clase").value === SIN_FICHA ? "" : $("a-clase").value;
   const porVida = $("a-porVida").value.trim();
   const rasgos = [...document.querySelectorAll("#a-rasgos .adv-rasgo-edit")].map((bloque) => ({
     nombre: bloque.querySelector('[data-r="nombre"]').value.trim(),
@@ -204,6 +214,9 @@ function leerFormulario() {
     clase: claseBase === "Horda" && porVida ? `Horda (${porVida}/Vida)` : claseBase,
     tier: num("a-tier") ?? 1,
     retrato: $("a-retrato").value.trim(),
+    ...($("a-quien") ? { quien: $("a-quien").value.trim() } : {}),
+    // Al cambiar la foto, el retrato entero de antes ya no vale.
+    ...(borrador.foto && $("a-retrato").value.trim() !== (borrador.retrato || "") ? { foto: "" } : {}),
     descripcion: $("a-descripcion").value.trim(),
     motivos: $("a-motivos").value.trim(),
     dificultad: num("a-dificultad"), umbralMayor: num("a-umbralMayor"), umbralSevero: num("a-umbralSevero"),
@@ -220,7 +233,7 @@ const slug = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").rep
 async function guardar(evento) {
   evento.preventDefault();
   const datos = leerFormulario();
-  if (!datos.nombre) { $("adv-error").textContent = "Ponle un nombre al adversario."; return; }
+  if (!datos.nombre) { $("adv-error").textContent = "Ponle un nombre."; return; }
   const existente = actual ? adversarios[actual] : null;
   const id = actual || `adv-propio-${slug(datos.nombre)}-${Date.now().toString(36)}`;
   const origen = existente?.origen || "propio";
@@ -282,7 +295,7 @@ export function iniciarAdversarios() {
   $("adv-rejilla").addEventListener("click", (e) => { const b = e.target.closest("[data-abrir]"); if (b) abrir(b.dataset.abrir); });
   $("adv-importar").addEventListener("click", importar);
   $("adv-nuevo").addEventListener("click", () => {
-    actual = ""; borrador = { nombre: "", tier: 1, clase: "Estándar", ataque: { alcance: "Cuerpo a cuerpo" }, rasgos: [], sugerenciaUrbana: false };
+    actual = ""; borrador = { nombre: "", tier: 1, clase: "", quien: "", ataque: { alcance: "Cuerpo a cuerpo" }, rasgos: [], sugerenciaUrbana: false };
     mostrarVista("editar"); pintarFormulario(); $("a-nombre").focus();
   });
 
@@ -305,7 +318,7 @@ export function iniciarAdversarios() {
     }
     else if (accion === "editar") { borrador = JSON.parse(JSON.stringify({ ...adversarios[actual], actualizado: null })); mostrarVista("editar"); pintarFormulario(); }
     else if (accion === "duplicar") {
-      const base = adversarios[actual];
+      const { npcId, ...base } = adversarios[actual];
       actual = ""; borrador = JSON.parse(JSON.stringify({ ...base, actualizado: null, nombre: `${base.nombre} (copia)`, nombreOriginal: base.nombreOriginal ? `Basado en ${base.nombreOriginal}` : "", origen: "propio", editado: false }));
       mostrarVista("editar"); pintarFormulario(); $("a-nombre").focus();
     }
@@ -339,6 +352,10 @@ export function iniciarAdversarios() {
     instantanea.forEach((d) => { adversarios[d.id] = d.data(); });
     if (vista === "rejilla") pintarRejilla();
     else if (vista === "ficha") { pintarFicha(); pintarRejilla(); }
+    if (!trasladado) {
+      trasladado = true;
+      trasladarNpcs().catch(() => { $("adv-importar-estado").textContent = "No se han podido traer los NPCs que estaban en Objetos. Recarga la página para intentarlo otra vez."; });
+    }
   });
   alCambiarEscena(() => {
     if (vista === "editar") return;

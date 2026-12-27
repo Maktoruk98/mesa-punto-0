@@ -457,3 +457,14 @@ body.vista[data-seccion="mapa"] .app-licencia { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .vista *, .vista *::before, .vista *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* Personajes: arriba Jugadores y NPCs; debajo, las secciones de Jugadores. */
+.vista .grupo-secciones.dos-niveles:not([hidden]) { flex-wrap: wrap; height: auto; row-gap: 0; }
+.vista .dos-niveles > button { font-weight: 700; min-height: 44px; }
+.vista .dos-niveles > button[aria-pressed="true"] { color: var(--c-tinta); }
+.vista .dos-niveles > button[aria-pressed="true"]::after { content: ""; position: absolute; inset: auto 0 -1px; height: 3px; border-radius: 3px; background: linear-gradient(180deg, #efe9ff, #9a82ff); }
+.vista .subgrupo { order: 3; flex: 0 0 100%; display: flex; gap: var(--e-5); height: 40px; overflow-x: auto; scrollbar-width: none; }
+.vista .subgrupo[hidden] { display: none; }
+@media (min-width: 861px) {
+  body.vista:is([data-seccion="fichas"], [data-seccion="solicitudes"], [data-seccion="historial"], [data-seccion="usuarios"]) .app { grid-template-rows: 56px 88px minmax(0, 1fr); }
+}

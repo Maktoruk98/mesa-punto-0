@@ -61,12 +61,15 @@
           <button type="button" role="tab" aria-selected="false" data-seccion="progreso"><span class="rail-texto">Progreso</span></button>
           <button type="button" role="tab" aria-selected="false" data-seccion="notas"><span class="rail-texto">Notas</span></button>
         </div>
-        <div class="grupo-secciones" role="presentation" data-grupo="personajes" hidden>
+        <div class="grupo-secciones dos-niveles" role="presentation" data-grupo="personajes" hidden>
+          <button type="button" data-ir-jugadores aria-pressed="false"><span>Jugadores</span></button>
+          <div class="subgrupo" role="presentation" data-subgrupo="jugadores">
           <button type="button" role="tab" aria-selected="false" data-seccion="fichas"><span class="rail-texto">Fichas</span></button>
           <button type="button" role="tab" aria-selected="false" data-seccion="solicitudes"><span class="rail-texto">Solicitudes</span> <span id="solicitudes-contador" class="contador-puente oculto">0</span></button>
           <button type="button" role="tab" aria-selected="false" data-seccion="historial"><span class="rail-texto">Historial</span></button>
           <button type="button" role="tab" aria-selected="false" data-seccion="usuarios"><span class="rail-texto">Usuarios</span></button>
-          <button type="button" role="tab" aria-selected="false" data-seccion="enemigos"><span class="rail-texto">Enemigos</span></button>
+          </div>
+          <button type="button" role="tab" aria-selected="false" data-seccion="enemigos"><span class="rail-texto">NPCs</span></button>
         </div>
         <div class="grupo-secciones" role="presentation" data-grupo="objetos" hidden>
           <button type="button" role="tab" aria-selected="false" data-seccion="objetos"><span class="rail-texto">Objetos</span></button>
@@ -151,7 +154,7 @@
     </section>
 
     <section class="oculto" id="seccion-objetos" aria-labelledby="titulo-objetos" style="display:flex;flex-direction:column;gap:14px">
-      <header class="titular"><h2 id="titulo-objetos">Objetos</h2><p class="suave">Tus objetos, NPCs y el arsenal, con su foto. Pincha uno para verlo, dárselo a un jugador o meterlo en un botín.</p></header>
+      <header class="titular"><h2 id="titulo-objetos">Objetos</h2><p class="suave">Tus objetos y el arsenal, con su foto. Pincha uno para verlo, dárselo a un jugador o meterlo en un botín.</p></header>
       <div id="objetos-panel"></div>
       <div class="amb" id="botines-panel"></div>
     </section>
@@ -180,7 +183,7 @@
         </button>
         <button type="button" class="inicio-cuadro" data-ir-espacio="personajes" style="--c1:#3cc9b0;--c2:#0f5a4f">
           <span class="inicio-icono"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4-6 8-6s7 2 8 6"></path></svg></span>
-          <span class="inicio-nombre">Personajes</span><span class="inicio-sub">Fichas, solicitudes, usuarios y enemigos</span>
+          <span class="inicio-nombre">Personajes</span><span class="inicio-sub">Jugadores, NPCs, solicitudes y usuarios</span>
         </button>
         <button type="button" class="inicio-cuadro" data-ir-espacio="objetos" style="--c1:#e8a33d;--c2:#7a4a10">
           <span class="inicio-icono"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"></path></svg></span>
@@ -485,9 +488,9 @@
      <div id="bib-adversarios">
       <section class="panel" aria-labelledby="adv-titulo" style="display:flex;flex-direction:column;gap:12px">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-          <h2 id="adv-titulo" style="margin:0;font-size:18px">Adversarios</h2>
+          <h2 id="adv-titulo" style="margin:0;font-size:18px">NPCs</h2>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button id="adv-nuevo" class="principal pequeno" type="button">Nuevo adversario</button>
+            <button id="adv-nuevo" class="principal pequeno" type="button">Nuevo NPC</button>
             <button id="adv-importar" class="pequeno" type="button">Cargar adversarios oficiales</button>
           </div>
         </div>
@@ -501,10 +504,10 @@
           <p id="adv-contador" class="suave" style="font-size:12px;margin:0"></p>
           <div id="adv-rejilla" class="obj-casillas adv-casillas"></div>
         </div>
-        <aside id="adv-ficha" class="obj-detalle adv-detalle oculto" aria-label="Ficha del adversario"></aside>
+        <aside id="adv-ficha" class="obj-detalle adv-detalle oculto" aria-label="Ficha del NPC"></aside>
         </div>
         <form id="adv-form" class="formulario oculto" novalidate></form>
-        <p class="suave" style="font-size:12px;margin:0">Los 52 adversarios oficiales de tier 1, traducidos. Solo tú los ves; a los jugadores solo les llegará lo que metas en escena.</p>
+        <p class="suave" style="font-size:12px;margin:0">Los tuyos salen primero y después los 52 adversarios del manual, traducidos. Solo tú los ves; a los jugadores solo les llega lo que metas en escena.</p>
       </section>
      </div>
     </div>

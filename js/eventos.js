@@ -87,6 +87,9 @@ function htmlFormEvento() {
     </form>`;
 }
 
+const ICONO_ADV = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4-6 8-6s7 2 8 6"/></svg>';
+const fotoAdv = (d) => `<span class="ev-foto">${d.retrato ? `<img src="${escapar(d.retrato)}" alt="" loading="lazy">` : ICONO_ADV}</span>`;
+
 // En La mesa, solo los números y los nombres de los rasgos.
 function htmlResumen(d) {
   return `
@@ -114,7 +117,7 @@ function htmlAdvEvento(a, enMesa = false) {
   const d = a.datos || {};
   return `
     <article class="ev-adv">
-      <header><strong>${escapar(d.nombre || "Sin nombre")}</strong><span class="suave">${escapar([d.clase, `Tier ${d.tier ?? 1}`].filter(Boolean).join(" · "))}</span></header>
+      <header class="ev-adv-cab">${fotoAdv(d)}<span><strong>${escapar(d.nombre || "Sin nombre")}</strong><span class="suave">${escapar([d.clase, `Tier ${d.tier ?? 1}`].filter(Boolean).join(" · "))}</span></span></header>
       ${enMesa ? htmlResumen(d) : htmlBloque(d)}
       <div class="ev-adv-botones">
         <button type="button" class="pequeno principal" data-ev="${enMesa ? "mesa-uno" : "a-mesa"}" data-uid="${escapar(a.uid)}">A la mesa</button>
@@ -151,6 +154,7 @@ function htmlEvento() {
 function htmlElegir() {
   const q = busqueda.trim().toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
   const lista = Object.entries(adversarios)
+    .filter(([, a]) => a.vida != null)
     .filter(([, a]) => !q || `${a.nombre} ${a.nombreOriginal || ""} ${a.clase || ""}`.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").includes(q))
     .sort(([, a], [, b]) => (b.sugerenciaUrbana ? 1 : 0) - (a.sugerenciaUrbana ? 1 : 0) || a.nombre.localeCompare(b.nombre, "es"));
   return `
@@ -160,6 +164,7 @@ function htmlElegir() {
     <p class="suave" style="font-size:12px;margin:0">Pulsa un adversario para añadir una copia al cajón. Puedes añadir el mismo varias veces.</p>
     <div class="adv-rejilla">${lista.map(([id, a]) => `
       <button type="button" class="adv-celda${a.sugerenciaUrbana ? " urbano" : ""}" data-ev="anadir" data-id="${escapar(id)}">
+        ${fotoAdv(a)}
         <span class="adv-celda-nombre">${escapar(a.nombre)}</span>
         <span class="adv-celda-meta">${escapar(a.clase || "")} · Tier ${escapar(a.tier ?? 1)}</span>
         <span class="adv-celda-datos"><span>Dif. ${escapar(a.dificultad ?? "—")}</span><span>Vida ${escapar(a.vida ?? "—")}</span></span>

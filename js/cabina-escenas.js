@@ -4,6 +4,7 @@
 // para consultarlos (cada uno en su ventana, o todos juntos en una flotante que queda siempre encima).
 // Debajo, el progreso de la campaña (dj/progreso), que solo ves tú y puedes ir marcando.
 // Notas: apuntes rápidos mientras juegas. Se guardan en notasPartida y se consultan en Mis escenas.
+import { buscarNpc } from "./npcs.js";
 import { db, escapar, formatearTexto } from "./firebase.js";
 import { registrarCapa, cabeza, refrescarCapa, errorEnCapa } from "./mesa-capas.js";
 import { introducirEnMesa } from "./escena-dj.js";
@@ -64,8 +65,8 @@ async function lanzar(x, e) {
     return introducirEnMesa(x.advId, s.data(), Math.max(1, Math.min(12, Number(x.cantidad) || 1)));
   }
   if (x.tipo === "npc") {
-    const s = await getDoc(doc(db, "dj", "objetos"));
-    const n = ((s.exists() && s.data().lista) || []).find((o) => o.id === x.npcId) || { nombre: x.nombre };
+    const s = await getDocs(collection(db, "adversarios"));
+    const n = buscarNpc(Object.fromEntries(s.docs.map((d) => [d.id, d.data()])), x.npcId) || { nombre: x.nombre };
     if (n.imagen) return setDoc(doc(db, "mesa", "multimedia"), { id: nuevoId("m"), url: n.imagen, nombre: n.nombre, tipo: "imagen", en: serverTimestamp() });
     return addDoc(collection(db, "mensajes"), { de: "dj", para: "todos", texto: `Entra en escena: ${n.nombre}${n.descripcion ? `. ${n.descripcion}` : ""}`, autor: "DJ", tipo: "mensaje", en: serverTimestamp(), leido: false });
   }

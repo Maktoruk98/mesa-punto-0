@@ -20,7 +20,7 @@ Mesa de juego online para la campaña de Daggerheart **Punto 0**: fichas vivas, 
 | Archivo | Qué hace |
 | --- | --- |
 | `index.html` | Pantalla de acceso. El DJ va a la Vista del DJ (`dj.html`); los jugadores, a La Mesa (`mesa.html`) |
-| `dj.html` | Vista del DJ: preparar y gestionar (Partida, Fichas, Solicitudes, Historial, Sonidos, Multimedia, Chats, Objetos, Biblioteca, Mundo, Mapa, Puente, Usuarios, Progreso, Notas). Desde aquí se abren la Cabina y La Mesa |
+| `dj.html` | Vista del DJ: preparar y gestionar (Partida, Fichas, NPCs, Solicitudes, Historial, Sonidos, Multimedia, Chats, Objetos, Biblioteca, Mundo, Mapa, Puente, Usuarios, Progreso, Notas). Desde aquí se abren la Cabina y La Mesa |
 | `dj-nueva.html` | Dirección antigua: redirige a `dj.html` |
 | `mesa.html` | La Mesa: sala de espera (quién está, prueba de sonido, entrar o abrir la mesa) y partida. La escena llena la pantalla (imagen, plano de calles, mapa o imagen del DJ); encima, medallones con aro de Vida (compañeros a la izquierda, adversarios a la derecha, sin números) y abajo tu personaje: casillas a mano y herramientas (Acciones, Ficha, Equipo, Mapa, Notas, y Botín cuando hay uno) y foco. Las cinemáticas lo tapan todo. El DJ ve lo mismo sin nada secreto y añade Miedo, Escena, Cuenta atrás, «Botín», «Abrir cambio de cartas» (`mesa/estado.cambioCartas`), «Bloquear equipo», «Mapa a todos» (`mesa/estado.vista`) y «Modo grabación» |
 | `js/mesa.js` | La Mesa: presencia (sala y mesa), foco (`presencia.foco`), pintado de la pantalla y controles del DJ (`mesa/estado.escena`, `ambiente`, `cuentaAtras`) |
@@ -52,7 +52,7 @@ Mesa de juego online para la campaña de Daggerheart **Punto 0**: fichas vivas, 
 | `jugador.html` | Mi ficha (jugador): ficha completa, solicitudes de cambio e historial, con un botón para entrar en La Mesa |
 | `js/escenas-dj.js`, `css/escenas.css` | Mis escenas › Escenas: el creador de escenas (siete cajones: Visual, Audio, Guion, Personajes, Objetos y botín, Del mundo, Recursos; cada cosa marca si entra con «Lanzar todo»), guardado en `escenasDJ/{id}`, y las notas de partida (`notasPartida`) |
 | `js/cabina-escenas.js` | Cabina: herramientas Escenas (lanza las escenas preparadas: «Sacar» cada cosa o «Lanzar todo»; Del mundo y Recursos se abren en ventanas) y Notas (notas de partida en `notasPartida`). La antigua herramienta Escena ahora se llama Narrar |
-| `js/mensajes-dj.js` (Objetos) | Objetos en cuadrícula: catálogo propio (objetos y NPCs, en `dj/objetos`) y arsenal (`datos/arsenal.json`) con foto, filtros Armas, Armaduras, Objetos y NPCs, y ficha al pinchar (cambiar foto, dar a un jugador, meter en un botín) |
+| `js/mensajes-dj.js` (Objetos) | Objetos en cuadrícula: catálogo propio (en `dj/objetos`) y arsenal (`datos/arsenal.json`) con foto, filtros Armas, Armaduras y Objetos, y ficha al pinchar (cambiar foto, dar a un jugador, meter en un botín) |
 | `js/navegacion.js`, `css/vista-dj.css` | Vista del DJ: Inicio con cinco cuadros y seis espacios (Inicio, Mis escenas, Personajes, Objetos, Mundo, Multimedia) con sus pestañas, más la campana (chats y puente), teclas 1 a 6, dirección por sección (`dj.html#mapa`, con Atrás y Adelante), lo último abierto y el aspecto propio de esta pantalla |
 | `js/firebase.js` | Configuración común y utilidades |
 | `js/config.js` | Interruptores generales. `JUGADORES_A_MANO = true`: los jugadores marcan sus recursos a mano y tiran con sus dados; quedan apagados su panel de tiradas, el aviso de Armadura y el daño automático del DJ a personajes |
@@ -89,8 +89,8 @@ Fase 1 en construcción. Hecho: acceso, usuarios, biblioteca de cartas, creador 
 
 Este proyecto incluye material del Daggerheart System Reference Document 1.0, © Critical Role, LLC, bajo la Darrington Press Community Gaming License (DPCGL): https://darringtonpress.com/license. La traducción al español es no oficial. Daggerheart y sus marcas pertenecen a Critical Role, LLC. Proyecto no afiliado a Critical Role ni a Darrington Press.
 
-- **Manual** (espacio 7 y cuadro en Inicio): la biblioteca de cartas de dominio y personales, clases, subclases, ascendencias y comunidades (`#seccion-biblioteca`, js/biblioteca.js). Los enemigos viven aparte, en Personajes › Enemigos (`#seccion-enemigos`, js/adversarios.js).
-- **Creador de escenas › Personajes**: enemigos y NPCs en casillas con foto, filtros y buscador; añadir un enemigo que ya está suma uno a la cantidad.
+- **Manual** (espacio 7 y cuadro en Inicio): la biblioteca de cartas de dominio y personales, clases, subclases, ascendencias y comunidades (`#seccion-biblioteca`, js/biblioteca.js). Los enemigos viven aparte, en Personajes › NPCs (`#seccion-enemigos`, js/adversarios.js), junto con el resto de NPCs (js/npcs.js). Personajes tiene dos niveles: Jugadores (Fichas, Solicitudes, Historial y Usuarios) y NPCs.
+- **Creador de escenas › Personajes**: los NPCs en casillas con foto, filtros y buscador; cada uno entra enseñando su foto o a pelear; añadir un enemigo que ya está suma uno a la cantidad.
 - **Manual › Lo esencial** (js/manual.js + js/manual-fichas.js, css/manual.css): 25 tarjetas fáciles en tres temas (Jugar, Dirigir, Personajes) con juguetes: dados de Dualidad, daño y umbrales, alcances, cuenta atrás, calculadora de combate, Dificultad con ejemplos, d20 del DJ, ideas de movimientos, puertas de la muerte, creación paso a paso, hoja de personaje con puntos y los 10 tipos de enemigo. Buscador que mira tarjetas y libro.
 - **Manual › El libro** (datos/manual-libro.json): las guías de los capítulos 1–4 con índice y buscador, con los términos de la plataforma (Esperanza, Miedo, PV, Dificultad, DJ…).
 - **Cabina › Manual** (js/cabina-manual.js): las mismas tarjetas y juguetes dentro de la Cabina.

@@ -53,7 +53,7 @@ registrarCapa("enemigosDJ", {
     if (biblioteca) return;
     const leer = async (n) => (await getDocs(collection(db, n)).catch(() => ({ docs: [] }))).docs.map((d) => ({ id: d.id, ...d.data() }));
     const [a, e] = await Promise.all([leer("adversarios"), leer("eventos")]);
-    biblioteca = a.sort((x, y) => String(x.nombre).localeCompare(String(y.nombre), "es"));
+    biblioteca = a.filter((x) => x.vida != null).sort((x, y) => String(x.nombre).localeCompare(String(y.nombre), "es"));
     encuentros = e.filter((x) => (x.adversarios || []).length).sort((x, y) => (x.orden || 0) - (y.orden || 0));
     if (raizCapa().dataset.tipo === "enemigosDJ" && raizCapa().querySelector("#cb-biblioteca")) abrirCapa("enemigosDJ");
   },
